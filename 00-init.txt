@@ -1,1 +1,0 @@
-ln -sfhn /Users/frankel/Documents/Agents .agents
