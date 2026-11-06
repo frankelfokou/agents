@@ -18,8 +18,7 @@
 - Each class is a **single box** (`rx=6`), divided by full-width hairlines into up to three compartments. Compartment heights follow content — never pad to a uniform height.
   1. **Name** — class name in the `node-name` role, 12px, weight 600, **centered**. An interface carries an `eyebrow`-role 8px `«interface»` stereotype line above the name. An abstract class sets the name in *italic*.
   2. **Attributes** — one line each, `sublabel` role 9px, left-aligned: `+ name: Type`. Visibility markers: `+` public, `-` private, `#` protected.
-  3. **Operations** — one line each, `sublabel` role 9px, left-aligned: `+ method(arg): Return`.
-  Omit a compartment entirely when a class has no members in it (an interface with no attributes skips that compartment).
+  3. **Operations** — one line each, `sublabel` role 9px, left-aligned: `+ method(arg): Return`. Omit a compartment entirely when a class has no members in it (an interface with no attributes skips that compartment).
 - Attribute/operation lines are a single combined string, not the two-column field/type layout ER uses — that visual distinction keeps the two types from reading the same.
 - Coral (accent) is reserved for the class being implemented or extended (the focal type) — accent-tint fill, accent stroke. Its inbound inheritance/realization edges count as **one** additional accent element (treated as a group), for 2 accent elements total per diagram.
 

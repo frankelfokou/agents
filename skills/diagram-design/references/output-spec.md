@@ -56,15 +56,9 @@ The preset sets the SVG `viewBox`. Every value below is divisible by 4, so the g
 
 ### Holding the canvas on a narrow screen
 
-The SVG keeps its readable width on a phone instead of shrinking into it, so
-`min-width` is **the viewBox width of the preset in use** — not a fixed number.
-Pin it lower and the whole drawing scales down and takes the type ramp with it:
-a 12px node name on a `doc-wide` 1280 viewBox pinned at 900 draws at 8.4px,
-under every floor this spec sets, and nothing on screen says so.
+The SVG keeps its readable width on a phone instead of shrinking into it, so `min-width` is **the viewBox width of the preset in use** — not a fixed number. Pin it lower and the whole drawing scales down and takes the type ramp with it: a 12px node name on a `doc-wide` 1280 viewBox pinned at 900 draws at 8.4px, under every floor this spec sets, and nothing on screen says so.
 
-A canvas that wide has to scroll somewhere. Put it in a wrapper that scrolls on
-its own, or the document scrolls sideways and the right-hand nodes are gone
-unless the reader thinks to look for them:
+A canvas that wide has to scroll somewhere. Put it in a wrapper that scrolls on its own, or the document scrolls sideways and the right-hand nodes are gone unless the reader thinks to look for them:
 
 ```html
 <div class="diagram-container">
@@ -77,18 +71,9 @@ unless the reader thinks to look for them:
 svg { width: 100%; min-width: 960px; display: block; }
 ```
 
-Two shapes need extra care. A centred grid or flex item sizes itself to the
-SVG's max-content width, so the wrapper's `width: 100%` resolves against the
-wide item and never scrolls — give that item `max-width: 100%; min-width: 0`.
-And when an ancestor is `overflow: hidden` (window chrome, a clipped card), the
-SVG is cut off instead of scrolled: no scrollbar, no page overflow, and a
-page-overflow check reports the file clean because the content was destroyed
-rather than spilled. The wrapper has to sit **inside** that ancestor.
+Two shapes need extra care. A centred grid or flex item sizes itself to the SVG's max-content width, so the wrapper's `width: 100%` resolves against the wide item and never scrolls — give that item `max-width: 100%; min-width: 0`. And when an ancestor is `overflow: hidden` (window chrome, a clipped card), the SVG is cut off instead of scrolled: no scrollbar, no page overflow, and a page-overflow check reports the file clean because the content was destroyed rather than spilled. The wrapper has to sit **inside** that ancestor.
 
-Paper has no scrollbar, so on a sheet the same wrapper clips instead of
-scrolls. Release both in print and let the drawing scale to fit — smaller but
-whole beats sharp but cut off. The rule has to come **after** the `svg` rule,
-because a media query adds no specificity and a later plain rule would win:
+Paper has no scrollbar, so on a sheet the same wrapper clips instead of scrolls. Release both in print and let the drawing scale to fit — smaller but whole beats sharp but cut off. The rule has to come **after** the `svg` rule, because a media query adds no specificity and a later plain rule would win:
 
 ```css
 @media print {
@@ -97,10 +82,7 @@ because a media query adds no specificity and a later plain rule would win:
 }
 ```
 
-`scripts/lint-render.py --all` renders every template at 390px and fails on
-page overflow, an unreachable clipped SVG, a missing local scroller, or a
-`min-width` that disagrees with the viewBox — including an absent one, which
-lets the SVG shrink into the phone and takes the type ramp with it.
+`scripts/lint-render.py --all` renders every template at 390px and fails on page overflow, an unreachable clipped SVG, a missing local scroller, or a `min-width` that disagrees with the viewBox — including an absent one, which lets the SVG shrink into the phone and takes the type ramp with it.
 
 ### Deriving `fit`
 

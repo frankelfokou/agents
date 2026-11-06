@@ -6,8 +6,7 @@ Turn Mermaid source into an editorial-quality diagram at the format, size, and d
 
 ## Trigger
 
-Load this file for `.mmd`, `.mermaid`, or Markdown containing fenced `mermaid` blocks when the user asks to convert, redraw, simplify, or present the diagram, or uses `/diagram-design:import-mermaid`.
-UTF-8 source files with or without a byte-order mark are accepted.
+Load this file for `.mmd`, `.mermaid`, or Markdown containing fenced `mermaid` blocks when the user asks to convert, redraw, simplify, or present the diagram, or uses `/diagram-design:import-mermaid`. UTF-8 source files with or without a byte-order mark are accepted.
 
 ---
 
@@ -130,6 +129,4 @@ Markdown is the Mermaid analogue of multi-page draw.io. The header lists every f
 | Dropping sequence fragments or ER cardinality | Those structures carry meaning, not styling |
 | Silently dropping content | Every import ships a fidelity ledger |
 
-Bare state declarations are retained even when disconnected from transitions.
-Multiline state notes are opaque annotation text through `end note`; a missing
-terminator exits with the extractor's exit-2 diagnostic and the opening line number.
+Bare state declarations are retained even when disconnected from transitions. Multiline state notes are opaque annotation text through `end note`; a missing terminator exits with the extractor's exit-2 diagnostic and the opening line number.

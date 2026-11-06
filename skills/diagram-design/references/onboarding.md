@@ -95,7 +95,7 @@ Prefer CSS custom properties when the site exposes them (`:root { --accent: …;
 Read the rendered `font-family` stack of:
 
 - `<h1>` → `title` family
-- `<body>` → `node-name` family  
+- `<body>` → `node-name` family
 - `<code>`, `<pre>`, or any mono-styled element → `sublabel` family
 
 If the site has only one family, keep the schematic defaults for the missing roles (Instrument Serif for title, Geist Mono for mono). Don't force-pick a mono font that isn't on the site.
@@ -268,8 +268,7 @@ Read all matches and merge — CSS custom properties take priority over inferred
 
 ### Step 3 — extract colors and fonts
 
-**From CSS custom properties:**
-Map variable names to semantic roles using name-heuristics:
+**From CSS custom properties:** Map variable names to semantic roles using name-heuristics:
 
 | If the variable name contains… | Map to role |
 |---|---|
