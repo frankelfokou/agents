@@ -30,8 +30,7 @@ Optional displacement filter that wobbles every stroke and edge slightly — tur
 | `scale` | 1–6 | 1 barely-there, 1.5 default, 2 visible, 4+ cartoon. |
 | `seed` | integer | Swap for a different random pattern. |
 
-## Critical rule
-Filter shapes, NOT text. Displacement-mapped text becomes illegible. Structure your SVG so text is in a sibling group outside the filtered group.
+## Critical rule Filter shapes, NOT text. Displacement-mapped text becomes illegible. Structure your SVG so text is in a sibling group outside the filtered group.
 
 ## When to use
 - Essay / blog post / newsletter where the diagram is the hero of a narrative page.

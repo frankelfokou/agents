@@ -95,7 +95,7 @@ Fresh layout on the 4px grid, per the type reference and SKILL.md §6–§7. Exp
 | `#f5f5f5` / grey | infrastructure / background | Store/State, or a zone container |
 | no fill | unstyled | Backend/API |
 
-  Source color is a *signal about role*, not a color to keep. Six fill colors in the source do not become six fills in the output — the palette is one accent plus the ink ramp (SKILL.md §5).
+Source color is a *signal about role*, not a color to keep. Six fill colors in the source do not become six fills in the output — the palette is one accent plus the ink ramp (SKILL.md §5).
 
 - **Map shapes to treatments**, not to lookalikes:
 

@@ -19,14 +19,14 @@
 - **Left margin:** 96px for layer labels. Geist Mono 8px, uppercase, horizontal, `text-anchor="end"` at x=88. **Never** `writing-mode: vertical`.
 - **Stage grid:** 4–6 columns. The worked example is 5 × 208px with 16px gutters (`col_x = 96 + i·224`). Each header carries `data-stage` on a rect at the column origin; every cell in that column uses the same `x`.
 - **Layer order, top to bottom:**
-  1. Physical evidence (optional) — 48px
-  2. Customer actions (required) — 64px
-  3. Line of interaction (hairline)
-  4. Frontstage actions — onstage staff or the visible product (required) — 64px
-  5. **Line of visibility** (load-bearing; heavier than the other lines)
-  6. Backstage actions (required) — 64px
-  7. Line of internal interaction (hairline)
-  8. Support processes (optional) — 48px
+1. Physical evidence (optional) — 48px
+2. Customer actions (required) — 64px
+3. Line of interaction (hairline)
+4. Frontstage actions — onstage staff or the visible product (required) — 64px
+5. **Line of visibility** (load-bearing; heavier than the other lines)
+6. Backstage actions (required) — 64px
+7. Line of internal interaction (hairline)
+8. Support processes (optional) — 48px
 - **Hairlines:** 8px band including stroke. Interaction and internal-interaction are 1px `rule` (`data-role="interaction"` / `data-role="internal-interaction"`). Visibility is 2px `ink` at 0.55 opacity (`data-role="visibility"`), which must clear 3:1 on paper — 0.45 fails that bar on light paper, so do not go thinner.
 - **Cells:** one action per stage per layer. Geist 12px, one line, centered on the column. A second muted mono line is allowed for a system or wait (`dunning-job · 4h`). Empty required cells are allowed only with an explicit `—` or `Not applicable` as `data-name` and as the printed text.
 - **Fills:** customer and frontstage are paper/white with `ink` stroke. Backstage and support take a light `ink` tint so the below-the-line band reads as hidden work, not another onstage row.

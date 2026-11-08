@@ -56,10 +56,10 @@ Everything else — paper, dot pattern, typography, legend strip, 4px grid, comp
 - **Cell description**: `node-name` role, 11px, `muted`, 1–3 lines, left-aligned inside the cell.
 - **Corner tag**: `eyebrow` role, 8px, uppercase, tracked `0.18em`, `muted` (or `accent` on focal). Format: `NN · DIMENSION-A / DIMENSION-B` — the two axis-dimension words must match the axis labels exactly.
 - **Axis labels**: `eyebrow` role 9px **regular weight** (not bold), tracked `0.18em`, uppercase, `ink`. **One word per tip.** No arrow glyphs in the label, no `HIGH / LOW` parentheticals, no multi-line sublabels. The word itself *is* the label. Position labels *beyond* the arrow tips (not on the axis line):
-  - Top tip: `text-anchor="middle"`, ~12px above the arrow tip
-  - Bottom tip: `text-anchor="middle"`, ~20px below the arrow tip
-  - Left tip: `text-anchor="end"`, ~12px left of the arrow tip, `dominant-baseline="middle"`
-  - Right tip: `text-anchor="start"`, ~12px right of the arrow tip, `dominant-baseline="middle"`
+- Top tip: `text-anchor="middle"`, ~12px above the arrow tip
+- Bottom tip: `text-anchor="middle"`, ~20px below the arrow tip
+- Left tip: `text-anchor="end"`, ~12px left of the arrow tip, `dominant-baseline="middle"`
+- Right tip: `text-anchor="start"`, ~12px right of the arrow tip, `dominant-baseline="middle"`
 
 ### Layout conventions
 

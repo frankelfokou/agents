@@ -39,7 +39,6 @@ python3 ./scripts/crosslink.py <file-o-cartella>
 
 ## Che cosa viene linkato
 
-
 | Elemento                                      | Diventa un link                           | Note                                                                                                           |
 | ----------------------------------------------- | ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
 | Titolo di pagina                              | sì, verso il file                        | anche gli `aliases` del frontmatter                                                                            |
