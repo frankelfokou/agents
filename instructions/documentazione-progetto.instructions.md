@@ -6,24 +6,20 @@ applyTo: '**'
 
 # AGENTS.md e README.md: due documenti, due lettori
 
-Ogni progetto ha in radice **due file**, entrambi mantenuti aggiornati insieme al
-codice:
+Ogni progetto ha in radice **due file**, entrambi mantenuti aggiornati insieme al codice:
 
 | File | Lettore | Che cosa contiene |
 | --- | --- | --- |
 | `AGENTS.md` | l'agente AI che lavora al progetto | dettagli tecnici e implementativi, motivati, con schemi |
 | `README.md` | chi usa il progetto | come si installa, si avvia e si usa |
 
-Non sono due versioni dello stesso testo: se dicono le stesse cose, uno dei due
-è di troppo.
+Non sono due versioni dello stesso testo: se dicono le stesse cose, uno dei due è di troppo.
 
 ## AGENTS.md
 
 ### A che cosa serve
 
-Deve mettere un agente che non conosce il progetto nella condizione di lavorarci
-senza indovinare. Nessuna informazione «ovvia», nessun passaggio implicito.
-Scrivilo per chi arriva domani e non ha il contesto della conversazione di oggi.
+Deve mettere un agente che non conosce il progetto nella condizione di lavorarci senza indovinare. Nessuna informazione «ovvia», nessun passaggio implicito. Scrivilo per chi arriva domani e non ha il contesto della conversazione di oggi.
 
 ### Contenuti minimi
 
@@ -37,9 +33,7 @@ Scrivilo per chi arriva domani e non ha il contesto della conversazione di oggi.
 
 ### Diagrammi
 
-`AGENTS.md` contiene **schemi Mermaid**: struttura e collegamenti devono essere
-visibili, non solo descritti. Il testo da solo non permette di ricostruire le
-frecce.
+`AGENTS.md` contiene **schemi Mermaid**: struttura e collegamenti devono essere visibili, non solo descritti. Il testo da solo non permette di ricostruire le frecce.
 
 - Almeno un **flowchart della pipeline**: chi produce che cosa, in che ordine.
 - Almeno un **flowchart o sequence diagram dei flussi**: dati, chiamate, eventi, con le fonti in ingresso e le uscite finali.
@@ -58,13 +52,11 @@ flowchart LR
     E --> F
 ```
 
-Un diagramma utile dice cose che il codice non dice a colpo d'occhio: confini,
-responsabilità, ordine delle operazioni, alternative scartate.
+Un diagramma utile dice cose che il codice non dice a colpo d'occhio: confini, responsabilità, ordine delle operazioni, alternative scartate.
 
 ### Quando diventa troppo grande: `AGENTS-D/`
 
-Oltre le ~200 righe, o quando gli argomenti distinti sono più di tre e si perde
-la vista d'insieme, si spezza così:
+Oltre le ~200 righe, o quando gli argomenti distinti sono più di tre e si perde la vista d'insieme, si spezza così:
 
 ```
 AGENTS.md          mappa: obiettivo, struttura, comandi, regole, diagrammi principali, indice
@@ -88,8 +80,7 @@ Regole dello spezzatino:
 
 ### A che cosa serve
 
-È la guida di chi usa il progetto, non di chi lo modifica. Deve bastare per
-arrivare al primo risultato senza aprire il codice.
+È la guida di chi usa il progetto, non di chi lo modifica. Deve bastare per arrivare al primo risultato senza aprire il codice.
 
 ### Contenuti minimi
 
@@ -102,8 +93,7 @@ arrivare al primo risultato senza aprire il codice.
 
 ### Livello di dettaglio
 
-Si adatta al progetto; un README troppo lungo per un caso semplice è un difetto
-quanto uno troppo corto per un caso complesso.
+Si adatta al progetto; un README troppo lungo per un caso semplice è un difetto quanto uno troppo corto per un caso complesso.
 
 | Progetto | Che cosa mettere nel README |
 | --- | --- |
@@ -113,8 +103,7 @@ quanto uno troppo corto per un caso complesso.
 | documento o presentazione | struttura, come si rigenera, dipendenze |
 | dati o pipeline | sorgenti, come si esegue, dove finiscono gli output |
 
-Nel README non vanno note interne di sviluppo, decisioni di progetto, elenchi di
-file o dettagli implementativi: quelli stanno in `AGENTS.md`.
+Nel README non vanno note interne di sviluppo, decisioni di progetto, elenchi di file o dettagli implementativi: quelli stanno in `AGENTS.md`.
 
 ## Verifica prima di considerare finito un lavoro
 
