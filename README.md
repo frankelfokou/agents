@@ -1,36 +1,65 @@
-# Cartella agenti condivisa
+# ~/.agents
 
-Questa cartella raccoglie le personalizzazioni per gli agenti AI usate nei progetti. Si trova in `~/.agents` ed è raggiungibile dai progetti tramite symlink `.agents`.
+Fonte unica, versionata su GitHub, degli elementi **cross-agent** delle mie macchine. Oggi contiene solo le skill.
 
 ## Struttura
 
 ```
 ~/.agents/
-├── README.md          # questo file
-├── skills/            # competenze riutilizzabili (una cartella per skill, con SKILL.md)
-├── hooks/             # script di automazione eseguiti prima/dopo azioni dell'agente
-├── agents/            # definizioni di sub-agent specializzati
-└── instructions/      # istruzioni riutilizzabili, applicabili per pattern di file
+├── README.md            # questo file
+├── SKILLS.md            # convenzioni, fonti, adattamenti, dipendenze
+├── validate-skill.py    # verifica il formato delle skill
+└── skills/
+    └── <id>/
+        └── SKILL.md
 ```
 
-## Uso in un nuovo progetto
+`skills/` contiene **solo cartelle di skill**. Niente README, script o file di servizio: opencode registrerebbe `skills/README.md` come skill `README`.
+
+## Cosa è cross-compatibile
+
+| Elemento | Percorso | Chi lo legge |
+|---|---|---|
+| Skill | `skills/<id>/SKILL.md` | opencode, Codex e Cursor da `~/.agents/skills/`; Claude Code e Copilot da una cartella propria |
+
+Lo standard è [Agent Skills](https://agentskills.io/specification): frontmatter con `name` (kebab-case, uguale al nome della cartella) e `description` che spiega **quando** usare la skill.
+
+Claude Code e Copilot non leggono `~/.agents/skills`. Se servono anche lì, un symlink per skill:
 
 ```bash
-cd /percorso/nuovo-progetto
-ln -s ~/.agents .agents
-mkdir -p .agents-local/{skills,hooks,agents,instructions}
+mkdir -p "$HOME/.claude/skills" "$HOME/.copilot/skills"
+for d in ~/.agents/skills/*/; do
+  ln -sfn "$d" "$HOME/.claude/skills/$(basename "$d")"
+  ln -sfn "$d" "$HOME/.copilot/skills/$(basename "$d")"
+done
 ```
 
-Il progetto eredita subito skills, hook e sub-agent condivisi e può aggiungere i propri elementi in `.agents-local/`.
+## Nuova macchina
 
-## Convenzioni
+```bash
+git clone git@github.com:frankelfokou/agents.git ~/.agents
+python3 ~/.agents/validate-skill.py
+```
 
-- **skills/**: una sottocartella per skill, contenente `SKILL.md` con frontmatter YAML (`name`, `description`) e corpo Markdown con le istruzioni operative.
-- **hooks/**: script eseguibili, con nome che indica il momento di esecuzione (es. `pre-commit.sh`, `post-edit.sh`). Devono essere idempotenti e non distruttivi.
-- **agents/**: un file Markdown per sub-agent, con frontmatter (`name`, `description`, `tools`) e istruzioni operative.
-- **instructions/**: file `*.instructions.md` con frontmatter `applyTo` per applicare regole a specifici pattern di file.
-- **Documentazione dei progetti**: ogni progetto mantiene in radice `AGENTS.md` (dettagli tecnici per l'agente, con diagrammi Mermaid) e `README.md` (guida per chi usa il progetto); se `AGENTS.md` cresce troppo, i dettagli vanno nella cartella `AGENTS-D/`. Criteri e verifica in `instructions/documentazione-progetto.instructions.md`.
+Nessun altro passaggio: `~/.agents/skills/` è già un percorso di scoperta globale di opencode, Codex e Cursor.
 
-## Nota sullo standard
+## Uso in un progetto (opzionale)
 
-`AGENTS.md` è lo standard aperto per le istruzioni agli agenti: Markdown semplice, senza campi obbligatori, con file annidati per sottoprogetti e precedenza al file più vicino al file modificato. La cartella `.agents` con skills, hooks e sub-agent è una convenzione aggiuntiva, non parte dello standard AGENTS.md.
+```bash
+cd /percorso/progetto
+link-agents          # crea ./.agents -> ~/.agents
+```
+
+Serve solo per rendere visibili le skill a livello di repository (`.agents/skills`) agli agenti che lo leggono. Le skill globali sono già disponibili senza symlink.
+
+## Verifica
+
+```bash
+python3 validate-skill.py
+```
+
+Controlla `SKILL.md`, frontmatter, coerenza `name`/cartella, link relativi e path di altre macchine.
+
+## Cosa non c'è (di proposito)
+
+Sub-agent, comandi, istruzioni con `applyTo`, hook, plugin e temi non hanno uno standard condiviso: restano nelle cartelle native di ogni agente (`~/.config/opencode/`, `~/.claude/`, `~/.codex/`, `.cursor/`, `.github/`). Le istruzioni portabili, se serviranno, si scrivono in `AGENTS.md`.

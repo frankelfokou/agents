@@ -40,14 +40,9 @@ if [ "$SELF" != "$BIN_DIR/$INSTALL_NAME" ]; then
 fi
 
 # ------------------------------------------------------------------
-# 2. RISOLUZIONE SORGENTE IN BASE ALL'OS
+# 2. SORGENTE
 # ------------------------------------------------------------------
-OS="$(uname -s)"
-case "$OS" in
-  Darwin) SRC="/Users/frankel/.agents" ;;
-  Linux)  SRC="/home/frankel/.agents" ;;
-  *) echo "OS non supportato: $OS" >&2; exit 1 ;;
-esac
+SRC="$HOME/.agents"
 
 if [ ! -e "$SRC" ]; then
   echo "ERRORE: sorgente non trovata: $SRC" >&2
