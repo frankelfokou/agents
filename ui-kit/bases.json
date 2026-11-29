@@ -117,8 +117,10 @@
       "license": "MIT",
       "origin": "community",
       "fits": [
-        "React",
-        "controllo totale del markup"
+        "app",
+        "form",
+        "wizard",
+        "pagina singola"
       ],
       "why": "i componenti si copiano nel repo: sono tuoi, personalizzabili, senza dipendenza runtime",
       "caveat": "è la fonte più frequente del look 'generato da AI': va vincolato da DESIGN.md",
@@ -130,9 +132,9 @@
       "license": "MIT",
       "origin": "Cloudflare",
       "fits": [
-        "React",
-        "tool interni",
-        "dashboard"
+        "dashboard",
+        "console",
+        "tabelle"
       ],
       "why": "libreria React scritta per i tool interni di Cloudflare",
       "caveat": "giovane, ecosystem piccolo",
@@ -144,9 +146,10 @@
       "license": "MIT",
       "origin": "community",
       "fits": [
-        "React",
-        "app complete",
-        "form"
+        "app",
+        "form",
+        "wizard",
+        "pagina singola"
       ],
       "why": "copertura ampia (form, date, notifiche), theming a token",
       "caveat": "pesante se usi 4 componenti",
@@ -158,10 +161,10 @@
       "license": "Apache-2.0",
       "origin": "AWS",
       "fits": [
-        "React",
-        "console cloud",
-        "tabelle con filtri",
-        "wizard multi-step"
+        "console",
+        "tabelle dense",
+        "wizard multi-step",
+        "dashboard"
       ],
       "why": "nato per le console AWS: densità, filtri su molte risorse, pattern di conferma",
       "caveat": "estetica molto riconoscibile (AWS)",
@@ -173,10 +176,11 @@
       "license": "Apache-2.0",
       "origin": "IBM",
       "fits": [
-        "React",
-        "enterprise",
-        "accessibilità rigorosa",
-        "data viz"
+        "dashboard",
+        "console",
+        "tabelle",
+        "log",
+        "observability"
       ],
       "why": "accessibilità e griglie documentate meglio della media; React + Web Components",
       "caveat": "verbose, curva iniziale alta",
@@ -188,8 +192,10 @@
       "license": "MIT",
       "origin": "Red Hat",
       "fits": [
-        "React",
-        "console Kubernetes/OpenShift"
+        "console",
+        "tabelle dense",
+        "infrastruttura",
+        "dashboard"
       ],
       "why": "la versione React dello stesso sistema, con tabelle e topologie",
       "caveat": "accoppiato all'ecosistema Red Hat",
@@ -201,8 +207,10 @@
       "license": "MIT",
       "origin": "GitHub",
       "fits": [
-        "React",
-        "developer tool"
+        "developer portal",
+        "code review",
+        "CI/CD",
+        "documentazione tecnica"
       ],
       "why": "stessi pattern di GitHub ma componentizzati",
       "caveat": "aggiornamenti frequenti, API in movimento",
@@ -214,10 +222,10 @@
       "license": "Apache-2.0 (npm) — repo Grafana AGPL-3.0",
       "origin": "Grafana Labs",
       "fits": [
-        "React",
         "observability",
-        "metriche",
-        "log"
+        "log",
+        "dashboard",
+        "tabelle dense"
       ],
       "why": "pensato per dashboard dense e tema scuro, integra grafici",
       "caveat": "il pacchetto npm dichiara Apache-2.0 ma il progetto Grafana è AGPL: verifica la licenza prima di distribuire",
@@ -229,8 +237,10 @@
       "license": "Elastic 2.0 + SSPL-1",
       "origin": "Elastic",
       "fits": [
-        "React",
-        "Kibana, dati densi"
+        "tabelle dense",
+        "dashboard",
+        "console",
+        "log"
       ],
       "why": "tabelle e filtri molto curati, tema chiaro/scuro nativi",
       "caveat": "licenza non permissiva: SSPL/Elastic 2.0, da evitare se distribuisci il prodotto",
