@@ -9,7 +9,10 @@ description: |
   che valida un diagramma prima della consegna (lint + render + contrasto) e
   `theme.json`, il tema di riferimento. Usa questa skill quando devi produrre o
   revisionare una risposta, un report, una pagina di documentazione o un
-  diagramma, o quando una figura risulta illeggibile.
+  diagramma, o quando una figura risulta illeggibile. Impone che ogni figura e
+  ogni affermazione porti numeri, unità, base di confronto e fonte, e fornisce
+  gli strumenti di confronto (Δ, prima/dopo, baseline, indice, ranking,
+  distribuzione, quadrant) da usare al posto della prosa.
 ---
 
 # Skill: visuals — schemi, diagrammi e leggibilità
