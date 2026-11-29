@@ -107,6 +107,13 @@ pre {
   max-height: 420px;
 }
 
+/* I nostri contenitori dichiarano il colore del testo: alcuni framework
+   stilano `header`, `main`, `section` con la propria palette. */
+.ui-page, .ui-panel, .ui-panel > header, .ui-toolbar, .ui-notice,
+.ui-empty, .ui-log, dialog, dialog > header, dialog > .body, dialog > footer {
+  color: var(--color-text);
+}
+
 /* --- Struttura: pannelli con bordo hairline, non card flottanti --- */
 
 .ui-panel {
