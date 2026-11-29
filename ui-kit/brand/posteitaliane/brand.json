@@ -14,10 +14,17 @@
       "kind": "brand-page",
       "url": "https://www.posteitaliane.it/",
       "license": "riferimento per la palette digitale; nessun asset scaricato"
+    },
+    {
+      "kind": "logo-mono",
+      "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Logo_Poste_Italiane_(senza_sfondo).svg",
+      "save_as": "logo-trasparente.svg",
+      "license": "marchio registrato di Poste Italiane S.p.A.; variante senza fondo da Wikimedia Commons"
     }
   ],
   "logo": {
     "file": "logo.svg",
+    "mono_file": "logo-trasparente.svg",
     "note": "wordmark; il marchio quadrato è generato (mark.svg)"
   },
   "palette": {

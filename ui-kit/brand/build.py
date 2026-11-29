@@ -162,12 +162,17 @@ def main() -> int:
     logo = spec.get("logo", {})
     # logo ripulito + monocromatico
     logo_src = base / "assets" / logo.get("file", "logo.svg") if logo.get("file") else None
+    mono_src = base / "assets" / logo["mono_file"] if logo.get("mono_file") else None
     if logo_src and logo_src.exists():
         raw = logo_src.read_text(encoding="utf-8", errors="replace")
         (out / "assets" / "logo.svg").write_text(sanitize_svg(raw), encoding="utf-8")
-        (out / "assets" / "logo-mono.svg").write_text(
-            sanitize_svg(raw, mono="currentColor"), encoding="utf-8"
-        )
+        if mono_src and mono_src.exists():
+            (out / "assets" / "logo-mono.svg").write_text(
+                sanitize_svg(mono_src.read_text(encoding="utf-8", errors="replace"), mono="currentColor"),
+                encoding="utf-8",
+            )
+        elif logo.get("mono_file"):
+            print(f"! mono_file mancante: {logo['mono_file']}", file=sys.stderr)
         css.append("")
         css.append(':root { --brand-logo: url("assets/logo.svg"); }')
         print(f"+ logo.svg / logo-mono.svg da {logo_src.name}")
