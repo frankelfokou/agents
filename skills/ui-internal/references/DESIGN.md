@@ -68,7 +68,7 @@ forza. Non scrivere media query di tema nei componenti: i token cambiano da soli
   inferiore. Non è una card: niente ombre, niente radius abbondante.
 - **Toolbar** (`.ui-toolbar`): riga di filtri e azioni sopra la tabella, con bordo
   inferiore.
-- **Badge di stato** (`.ui-badge.badge-ok|.ui-warn|.ui-fail|.ui-idle|.ui-info`): testo breve in
+- **Badge di stato** (`.ui-badge.ui-badge-ok|ui-badge-warn|ui-badge-fail|ui-badge-idle|ui-badge-info`): testo breve in
   minuscolo, pallino, bordo `currentColor`. Lo stato si legge anche senza colore.
 - **Tabella**: `<thead>` con `th` maiuscolo, `td.num` allineato a destra per i
   numeri, riga hover su `--color-surface2`, ultima riga senza bordo.
