@@ -141,7 +141,7 @@ function render(){
         title:{display:true,text:`vita attesa vs PIL pro capite · ${year}`,color:"#e6e6e6"},
         tooltip:{callbacks:{label:c=>`${c.raw.label}: ${c.raw.y.toFixed(1)} anni, ${Math.round(c.raw.x).toLocaleString("it-IT")} $`}}},
       scales:{x:{type:"logarithmic",title:{display:true,text:"PIL pro capite (log)",color:"#adb5bd"},
-                 ticks:{color:"#adb5bd"},grid:{color:"#333"}},
+                 ticks:{color:"#adb5bd",maxTicksLimit:8,autoSkip:true,maxRotation:0},grid:{color:"#333"}},
               y:{title:{display:true,text:"vita attesa",color:"#adb5bd"},
                  ticks:{color:"#adb5bd"},grid:{color:"#333"}}}
     }
