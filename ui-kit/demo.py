@@ -95,10 +95,9 @@ const sel = 'h1, td strong, td.ui-num, th, p, label, .ui-muted, .ui-badge, butto
       // canvas: html e body devono essere lo stesso colore del token --color-bg
       const htmlBg = getComputedStyle(doc.documentElement).backgroundColor;
       const bodyBg = getComputedStyle(doc.body).backgroundColor;
-      const atteso = nums(getComputedStyle(doc.documentElement).getPropertyValue('--color-bg').trim().replace('#',''));
       const hexToRgb = h => h.length === 6 ? [0,2,4].map(i => parseInt(h.slice(i,i+2),16)) : null;
       const target = hexToRgb(getComputedStyle(doc.documentElement).getPropertyValue('--color-bg').trim().replace('#',''));
-      const same = c => { const v = nums(c); return target && Math.abs(v[0]-target[0]) < 3 && Math.abs(v[1]-target[1]) < 3 && Math.abs(v[2]-target[2]) < 3; };
+      const same = c => {{ const v = nums(c); return target && Math.abs(v[0]-target[0]) < 3 && Math.abs(v[1]-target[1]) < 3 && Math.abs(v[2]-target[2]) < 3; }};
       const canvasOk = (htmlBg === 'rgba(0, 0, 0, 0)' || same(htmlBg)) && same(bodyBg);
       if (!canvasOk) {{ fail.push(`canvas html=${{htmlBg}} body=${{bodyBg}}`); }}
       rotti += fail.length;
