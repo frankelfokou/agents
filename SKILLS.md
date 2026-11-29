@@ -2,6 +2,12 @@
 
 Competenze riutilizzabili dagli agenti. Una sottocartella per skill, ciascuna con un file `SKILL.md`.
 
+## Skill scritte qui
+
+| Skill | Cosa porta | Asset esterni |
+|---|---|---|
+| `ui-internal` | Interfacce per tool interni: scelta dello scheletro CSS, regole di densità, anti-pattern, checklist | `../ui-kit/` (mirato dalla skill con path relativi): CSS vendorizzati, token DTCG, font, sprite icone, template, `install.sh` |
+
 ## Formato di SKILL.md
 
 ```markdown
