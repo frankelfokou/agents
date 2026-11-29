@@ -8,6 +8,8 @@
 
 ## Convenzioni
 
+- **Chiusura task: decidere senza consultare** — L'utente vuole che l'agente decida da solo quando un task e' chiuso: review finale del diff, commit e archive OpenSpec in autonomia, senza chiedere conferma. Chiedere solo per requisiti ambigui o azioni distruttive. <!-- mem:5f2e83b9b4d02853 -->
+
 ## Trappole note
 
 ## Riferimenti
