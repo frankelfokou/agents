@@ -24,6 +24,10 @@
   --field-h: 30px;
 }
 
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
 html {
   font-size: 100%;
   -webkit-text-size-adjust: 100%;
