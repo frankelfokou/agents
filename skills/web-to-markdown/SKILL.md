@@ -25,7 +25,7 @@ curl -sS --max-time 60 "https://r.jina.ai/https://example.com" -o /tmp/opencode/
   livello 2.
 - Fallisce su siti con Cloudflare o con anti-bot aggressivo. Segnali nel corpo della risposta:
   `Just a moment`, `Performing security verification`, `Enable JavaScript`,
-  `upstream connect error`. In quel caso non insistere: livello 3.
+  `upstream connect error`. In quel caso passa al livello 2, che lì spesso funziona.
 - L'URL esce dalla macchina (passa dai server Jina). Se il contenuto è riservato: livello 2.
 
 ## Livello 2 — Crawl4AI locale (`crwl`)
