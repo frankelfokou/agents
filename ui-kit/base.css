@@ -263,7 +263,7 @@ input::placeholder, textarea::placeholder { color: var(--color-text-faint); }
 
 /* Alcuni framework disegnano una lente dentro [type=search]: nel markup ne
    mettiamo una nostra, quindi la loro va spenta (stessa specificità, dopo). */
-input[type="search"] {
+input:not([type="checkbox"], [type="radio"])[type="search"] {
   background-image: none;
   padding-left: var(--space-4);
   padding-right: var(--space-4);
