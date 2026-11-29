@@ -12,6 +12,7 @@ tokens/    base.json + semantic.json (DTCG) + build.py + tokens.css generato
 templates/ dashboard.html (pagina di riferimento, già conforme a DESIGN.md)
 base.css   densità, hairline, mono, componenti minimi
 install.sh installa il kit in <progetto>/ui/
+brand/     brandizzazione: fetch.py, build.py, una cartella per brand
 ```
 
 ## Uso
@@ -19,7 +20,11 @@ install.sh installa il kit in <progetto>/ui/
 ```bash
 ./install.sh pico    /percorso/progetto      # nuova installazione
 ./install.sh tabler  /percorso/progetto --force   # aggiornamento
+./install.sh pico    /percorso/progetto --brand brand/posteitaliane/brand.json
 ```
+
+Il brand genera `ui/brand/` (brand.css, logo, marchio, icone, contrast.md) e
+aggiunge il `<link>` nella pagina demo. Dettagli in `brand/README.md`.
 
 Lo script copia in `<progetto>/ui/` e `<progetto>/DESIGN.md`, e stampa il
 snippet `<link>` da incollare nell'`<head>`.

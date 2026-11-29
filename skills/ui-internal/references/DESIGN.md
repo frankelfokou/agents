@@ -80,6 +80,21 @@ forza. Non scrivere media query di tema nei componenti: i token cambiano da soli
   crea. Nessuna illustrazione.
 - **Avviso** (`.ui-notice`): bordo sinistro colorato di 3px, testo normale.
 
+## Brand
+
+Un'identità aziendale si applica solo tramite `brand.css` generato (skill
+`ui-brand`), che ridefinisce i ruoli di accento: `--color-accent`,
+`--color-accent-fg`, `--color-accent-hover`, `--color-focus`. Non si cambiano a
+mano i colori nel CSS dei componenti.
+
+- Gli stati `ok / warn / fail / info` **non** si brandizzano: un errore resta
+  rosso anche in un brand giallo.
+- Densità, raggi (≤ 6px) e assenza di ombre valgono anche sotto brand.
+- Il logo va in un `<img>` con altezza 16-20px su sfondo neutro, mai come
+  sfondo o watermark.
+- Le icone brand stanno nello sprite `ui/brand/assets/sprite.svg`, con lo
+  stesso stile delle altre: 24×24, stroke 2, `currentColor`.
+
 ## Divieti
 
 - Gradienti (viola/blu "AI", vetro smerigliato, glow).

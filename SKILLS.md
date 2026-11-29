@@ -7,6 +7,7 @@ Competenze riutilizzabili dagli agenti. Una sottocartella per skill, ciascuna co
 | Skill | Cosa porta | Asset esterni |
 |---|---|---|
 | `ui-internal` | Interfacce per tool interni: scelta dello scheletro CSS, regole di densità, anti-pattern, checklist | `../ui-kit/` (mirato dalla skill con path relativi): CSS vendorizzati, token DTCG, font, sprite icone, template, `install.sh` |
+| `ui-brand` | Brandizzazione: ricerca e verifica degli asset ufficiali, estrazione palette, generazione di brand.css, logo, marchio e icone | `../ui-kit/brand/` : `fetch.py`, `build.py`, una cartella per brand con `brand.json` |
 
 ## Formato di SKILL.md
 
