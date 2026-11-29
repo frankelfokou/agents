@@ -240,6 +240,19 @@ button:focus-visible, .ui-btn:focus-visible, a:focus-visible, input:focus-visibl
   box-shadow: var(--ring);
 }
 
+/* Alcuni framework leggono [role=group] come "gruppo di input attaccati"
+   (pico: larghezza piena, figli che si allargano, radius a pillola). Qui è un
+   contenitore di comandi: si riporta alla nostra griglia. */
+.ui-row[role="group"] {
+  width: auto;
+  margin-bottom: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.ui-row[role="group"] > .ui-btn {
+  flex: 0 0 auto;
+}
+
 /* Gruppo di pulsanti a selezione esclusiva: lo stato sta in aria-pressed,
    così lo legge anche il lettore di schermo. */
 .ui-btn[aria-pressed="true"] {
