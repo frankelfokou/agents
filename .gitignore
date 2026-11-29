@@ -7,3 +7,8 @@
 # Artefatti generati: si rigenerano con build.py/demo.py, e i PNG cambiano
 # byte per byte fra macchine (rasterizzatore diverso) → non vanno in git.
 ui-kit/brand/*/out/
+
+# Memoria globale L2: locale alla macchina, il DB non si versiona.
+memory/*.db
+memory/*.db-wal
+memory/*.db-shm

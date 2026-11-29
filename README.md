@@ -9,12 +9,17 @@ Fonte unica, versionata su GitHub, degli elementi **cross-agent** delle mie macc
 ├── README.md            # questo file
 ├── SKILLS.md            # convenzioni, fonti, adattamenti, dipendenze
 ├── validate-skill.py    # verifica il formato delle skill
+├── memory/              # memoria globale dell'agente (L1 in git, L2 locale)
+│   ├── MEMORY.md        # L1: fatti stabili, iniettata nel prompt
+│   └── global.db        # L2: SQLite/FTS5, locale, ignorata da git
 └── skills/
     └── <id>/
         └── SKILL.md
 ```
 
 `skills/` contiene **solo cartelle di skill**. Niente README, script o file di servizio: opencode registrerebbe `skills/README.md` come skill `README`.
+
+`memory/` è lo scope **globale** del server MCP `memory`: `MEMORY.md` è il livello L1 (poche righe, sempre nel prompt, condivise tra le macchine via git), `global.db` è il livello L2 (archivio cercabile, locale alla macchina). La memoria di **progetto** vive invece in `<progetto>/.agents/memory/` e si crea con `opencode-memory-server init --project`.
 
 ## Cosa è cross-compatibile
 
