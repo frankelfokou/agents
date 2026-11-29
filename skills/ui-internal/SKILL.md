@@ -155,7 +155,9 @@ opzionali:
 - i contenitori (`.ui-page`, `.ui-panel`, `.ui-toolbar`, `header`, `td`, …)
   dichiarano `color: var(--color-text)`: senza, ereditano quella del framework;
 - le intestazioni dei pannelli hanno `background: var(--color-surface)` esplicito:
-  Clarity dipinge `header` con il suo sfondo scuro.
+  Clarity dipinge `header` con il suo sfondo scuro;
+- `html` ha `background-color: var(--color-bg)`: alcuni framework dipingono il
+  canvas di bianco e sotto il contenuto resta una striscia chiara.
 
 Verifica: `python3 ui-kit/demo.py` e apri `~/ui-demo/audit.html` — misura il
 contrasto di 12 basi × 2 temi (1176 coppie) e deve dire "tutte leggibili".
