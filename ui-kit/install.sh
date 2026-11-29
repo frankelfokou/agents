@@ -38,6 +38,8 @@ case "$BASE" in
     tabler)  VENDOR="tabler.min.css" ;;
     franken) VENDOR="franken-core.min.css" ;;
     primer)  VENDOR="primer.css" ;;
+    patternfly) VENDOR="patternfly.min.css" ;;
+    carbon)  VENDOR="carbon.min.css" ;;
     *) echo "base sconosciuta: $BASE (pico|tabler|franken|primer)" >&2; exit 2 ;;
 esac
 
@@ -56,6 +58,9 @@ fi
 
 mkdir -p "$TARGET"/{vendor,fonts,icons}
 cp "$KIT/bases/$VENDOR"                  "$TARGET/vendor/$VENDOR"
+if [ "$BASE" = "patternfly" ]; then
+    cp -R "$KIT/bases/assets"            "$TARGET/vendor/assets"
+fi
 cp "$KIT/tokens/tokens.css"              "$TARGET/tokens.css"
 cp "$KIT/tokens/base.json"               "$TARGET/tokens.base.json"
 cp "$KIT/tokens/semantic.json"           "$TARGET/tokens.semantic.json"
