@@ -212,6 +212,7 @@ button, .ui-btn {
   border-radius: var(--radius-2);
   background: var(--color-surface);
   background-image: none; /* i framework Bootstrap-like dipingono un gradiente sopra */
+  appearance: none; /* senza questo Chromium dipinge la faccia nativa del bottone */
   color: var(--color-text);
   font: inherit;
   font-size: var(--text-sm);
@@ -244,6 +245,7 @@ input, select, textarea {
   border-radius: var(--radius-2);
   background: var(--color-surface);
   background-image: none;
+  appearance: none;
   color: var(--color-text);
   font: inherit;
   font-size: var(--text-sm);
