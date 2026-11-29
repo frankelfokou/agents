@@ -1,0 +1,24 @@
+/* brand.css — generato da brand/build.py per Poste Italiane
+   Si carica dopo tokens.css: ridefinisce solo i ruoli elencati. */
+:root {
+  --color-accent: #0047bb;
+  --color-accent-fg: #ffffff;
+  --color-accent-hover: #003c9f;
+  --color-focus: #0047bb;
+}
+
+[data-theme="dark"] {
+  --color-accent: #6f9dff;
+  --color-accent-fg: #0f1115;
+  --color-accent-hover: #85adfc;
+  --color-focus: #85adfc;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-accent: #6f9dff;
+    --color-accent-fg: #0f1115;
+    --color-accent-hover: #85adfc;
+    --color-focus: #85adfc;
+  }
+}
