@@ -22,6 +22,8 @@
 - **Pausa Syncthing prima di toccare i file condivisi** — su ENTRAMBE le macchine (`syncthing`, sul Mac `/opt/homebrew/bin/syncthing`), altrimenti vince la versione dell'altra e la tua finisce in `.sync-conflict-*`. <!-- mem:636298ead938bab1 -->
 - **Mermaid: mai `fill` chiaro senza `color`** — testo del tema chiaro su fondo chiaro = 1.3:1, illeggibile. Enfasi con `stroke:#e03131,stroke-width:2px`; se serve il fill, sempre anche `color:#1e1e1e`. Verifica con `mmdc` da cache npx. <!-- mem:16334d13aa6b15e5 -->
 - **Mac: bash 3.2 e PATH** — niente `EPOCHREALTIME`, `stat -c` è BSD (usare `wc -c`); `~/Library/Python/3.14/bin` e `/opt/homebrew/bin` non sono nel PATH via ssh. <!-- mem:4f040961aa7f639e -->
+- **Syncthing "non sincronizzato": dir con file ignorati e .stignore per-device** — **Syncthing fermo al 95%/errori: dir con file ignorati** — se una directory è stata eliminata da un device ma sull'altro contiene file ignorati (`*.sync-conflict-*`), Syncthing non la cancella: `directory has been deleted on a remote device but contains ignored files`. Serve `(?d)` davanti al pattern in `.stignore` (`(?d)*.sync-conflict-*`, `(?d)*~`). Attenzione: **`.stignore` non si sincronizza f ... <!-- mem:6d5c5362f872641e -->
+
 
 ## Riferimenti
 
