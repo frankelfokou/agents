@@ -3,3 +3,7 @@
 .stignore
 *sync-conflict*
 .DS_Store
+
+# Artefatti generati: si rigenerano con build.py/demo.py, e i PNG cambiano
+# byte per byte fra macchine (rasterizzatore diverso) → non vanno in git.
+ui-kit/brand/*/out/
