@@ -64,8 +64,8 @@ cd tiers/t3-streamlit && streamlit run app.py --server.headless true --server.po
 # verifica di tutti i livelli (avvia, misura il primo 200, chiude)
 bash tools/verify.sh all
 
-# macOS: i pacchetti stanno nel 3.14, mentre `python3` punta al 3.15
-PYTHON=/opt/homebrew/bin/python3.14 bash tools/verify.sh all
+# macOS: `python3` è già il 3.14 (interprete unico); PYTHON= serve solo per forzare un keg
+PYTHON=/opt/homebrew/bin/python3.14 bash tools/verify.sh all   # opzionale
 ```
 
 `tiers/` contiene quattro implementazioni funzionanti sullo stesso dataset
@@ -87,7 +87,7 @@ esterna diversa per T3 (World Bank API, 144 righe, 4 paesi, 1990-2025).
 | macOS: `stat -c%s` | `illegal option -- c` | `wc -c < file` (`fsize()` nello script) |
 | macOS: `EPOCHREALTIME` | `unbound variable` (bash 3.2) | `now_ms()` con `python3` |
 | macOS: PEP 668 | `error: externally-managed-environment` | `pip install --user --break-system-packages` (scrive solo in `~/Library/Python/…`) |
-| macOS: `python3` ≠ `python3.14` | `ModuleNotFoundError: duckdb` | `PYTHON=/opt/homebrew/bin/python3.14` |
+| macOS: `python3` sbagliato | `ModuleNotFoundError: duckdb` | oggi `python3` è il 3.14; se cambia: `PYTHON=/opt/homebrew/bin/python3.14` |
 | macOS: `marimo`/`streamlit` non in PATH | `command not found` via ssh | `~/Library/Python/3.14/bin` nel PATH |
 
 ## 5. Fonti esterne
