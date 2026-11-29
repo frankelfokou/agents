@@ -48,8 +48,8 @@ Mono ovunque ci sia un identificatore o una misura: `--font-mono`.
 
 ## Superfici
 
-| Ruolo | Uso |
-|---|---|
+| .ui-Ruolo | .ui-Uso |
+|.ui----|.ui----|
 | `--color-bg` | sfondo della pagina |
 | `--color-surface` | pannelli, tabelle, campi |
 | `--color-surface2` | header di tabella, hover di riga, blocchi `<pre>` |
@@ -64,21 +64,21 @@ forza. Non scrivere media query di tema nei componenti: i token cambiano da soli
 
 ## Componenti
 
-- **Pannello** (`.panel`): bordo hairline su `--color-surface`, header con bordo
+- **Pannello** (`.ui-panel`): bordo hairline su `--color-surface`, header con bordo
   inferiore. Non è una card: niente ombre, niente radius abbondante.
-- **Toolbar** (`.toolbar`): riga di filtri e azioni sopra la tabella, con bordo
+- **Toolbar** (`.ui-toolbar`): riga di filtri e azioni sopra la tabella, con bordo
   inferiore.
-- **Badge di stato** (`.badge.badge-ok|warn|fail|idle|info`): testo breve in
+- **Badge di stato** (`.ui-badge.badge-ok|.ui-warn|.ui-fail|.ui-idle|.ui-info`): testo breve in
   minuscolo, pallino, bordo `currentColor`. Lo stato si legge anche senza colore.
 - **Tabella**: `<thead>` con `th` maiuscolo, `td.num` allineato a destra per i
   numeri, riga hover su `--color-surface2`, ultima riga senza bordo.
-- **Form**: `.field` con `<label>`, controllo alto 30px, `.hint` sotto, `.error`
+- **Form**: `.ui-field` con `<label>`, controllo alto 30px, `.ui-hint` sotto, `.ui-error`
   in `--color-fail`. Il bottone primario va a destra, uno solo per form.
 - **Log** (`<pre class="log">`): mono 12px, scrollabile, timestamp in
-  `--color-text-faint`, errori in `.err`.
-- **Vuoto** (`.empty`): una frase che dice cosa manca e il bottone che lo
+  `--color-text-faint`, errori in `.ui-err`.
+- **Vuoto** (`.ui-empty`): una frase che dice cosa manca e il bottone che lo
   crea. Nessuna illustrazione.
-- **Avviso** (`.notice`): bordo sinistro colorato di 3px, testo normale.
+- **Avviso** (`.ui-notice`): bordo sinistro colorato di 3px, testo normale.
 
 ## Divieti
 

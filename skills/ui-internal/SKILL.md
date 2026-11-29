@@ -75,7 +75,7 @@ che non si negoziano:
 - solo `var(--*)` dai token, mai `#hex` o pixel letterali nei componenti;
 - radius ≤ 6px, nessuna ombra (tranne l'anello di focus), nessun gradiente;
 - corpo 14px, celle 13px, header colonna 11px maiuscolo, righe da ~34px;
-- ID, commit, timestamp e misure in mono con `tabular-nums` (`.mono`, `.num`);
+- ID, commit, timestamp e misure in mono con `tabular-nums` (`.ui-mono`, `.ui-num`);
 - colore acceso solo per stato (`ok/warn/fail/info`), azione primaria in
   inchiostro;
 - HTML semantico: `<table>`, `<form>`+`<label>`, `<dialog>`, `<time>`.
