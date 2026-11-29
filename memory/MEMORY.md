@@ -16,5 +16,7 @@
 ## Trappole note
 
 - **Pausa Syncthing: percorsi reali e cosa succede se non la fai** — Pausa Syncthing su ENTRAMBE le macchine prima di toccare file condivisi: Linux `syncthing`, macOS `/opt/homebrew/bin/syncthing` (non e' in PATH via ssh). Senza pausa la versione dell'altra macchina vince e la tua finisce in `.sync-conflict-*.tmpl`. <!-- mem:636298ead938bab1 -->
+- **Mermaid: mai fill chiaro senza color esplicito (testo illeggibile su dark)** — **Mermaid: mai `fill` chiaro senza `color`** — `style X fill:#ffe0e0` da solo lascia il testo del tema (chiaro su dark) → contrasto 1.3:1, illeggibile. Evidenziare con `stroke:#e03131,stroke-width:2px` (legge su chiaro e scuro); se serve il fill, sempre `fill:...,color:#1e1e1e`. Testo più grande con `%%{init: {'themeVariables': {'fontSize':'20px'}}}%%`. Verifica con `mmdc` dalla cache npx (`.npm/_ ... <!-- mem:16334d13aa6b15e5 -->
+
 
 ## Riferimenti
