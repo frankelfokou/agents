@@ -211,6 +211,7 @@ button, .ui-btn {
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-2);
   background: var(--color-surface);
+  background-image: none; /* i framework Bootstrap-like dipingono un gradiente sopra */
   color: var(--color-text);
   font: inherit;
   font-size: var(--text-sm);
@@ -242,6 +243,7 @@ input, select, textarea {
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-2);
   background: var(--color-surface);
+  background-image: none;
   color: var(--color-text);
   font: inherit;
   font-size: var(--text-sm);
