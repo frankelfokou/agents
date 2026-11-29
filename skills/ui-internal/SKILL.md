@@ -144,6 +144,22 @@ che non si negoziano:
   inchiostro;
 - HTML semantico: `<table>`, `<form>`+`<label>`, `<dialog>`, `<time>`.
 
+### Leggibilità sopra i framework
+
+Un framework porta la sua palette: `body:not([cds-text])` di Clarity o `header`
+stilato come intestazione applicativa rendono il testo illeggibile appena la
+pagina non è nel loro tema. `base.css` normalizza in tre punti, e non sono
+opzionali:
+
+- `body` con `color`/`background` `!important`: la pagina usa la nostra palette;
+- i contenitori (`.ui-page`, `.ui-panel`, `.ui-toolbar`, `header`, `td`, …)
+  dichiarano `color: var(--color-text)`: senza, ereditano quella del framework;
+- le intestazioni dei pannelli hanno `background: var(--color-surface)` esplicito:
+  Clarity dipinge `header` con il suo sfondo scuro.
+
+Verifica: `python3 ui-kit/demo.py` e apri `~/ui-demo/audit.html` — misura il
+contrasto di 12 basi × 2 temi (1176 coppie) e deve dire "tutte leggibili".
+
 ## Verifica
 
 Prima di dichiarare finita una UI:
