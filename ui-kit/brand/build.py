@@ -134,6 +134,11 @@ ADAPTERS = {
         "--pf-t--global--color--status--success--default": "ok",
         "--pf-t--global--color--status--danger--default": "fail",
         "--pf-t--global--color--status--warning--default": "warn",
+        "--pf-t--global--background--color--primary--default": "bg",
+        "--pf-t--global--background--color--primary--hover": "surface2",
+        "--pf-t--global--background--color--secondary--default": "surface",
+        "--pf-t--global--text--color--regular": "text",
+        "--pf-t--global--border--color--default": "border",
     }),
     "carbon": ("carbon.min.css", {
         "--cds-background": "bg", "--cds-layer": "surface",
