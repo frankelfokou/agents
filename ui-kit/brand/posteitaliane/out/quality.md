@@ -6,5 +6,5 @@
 - adattatore tabler.css (6 variabili)
 - adattatore primer.css (10 variabili)
 - adattatore patternfly.css (6 variabili)
-- adattatore carbon.css (11 variabili)
+- adattatore carbon.css (16 variabili)
 - PNG generati: favicon-32.png (32px), apple-touch-icon-180.png (180px), icon-512.png (512px), logo@3x.png (1200px)

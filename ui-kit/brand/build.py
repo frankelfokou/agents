@@ -142,6 +142,9 @@ ADAPTERS = {
         "--cds-interactive": "accent", "--cds-support-success": "ok",
         "--cds-support-error": "fail", "--cds-support-warning": "warn",
         "--cds-support-info": "info",
+        "--cds-button-primary": "accent", "--cds-button-primary-hover": "accentHover",
+        "--cds-button-primary-active": "accentHover",
+        "--cds-button-danger-primary": "fail", "--cds-button-danger-hover": "fail",
     }),
 }
 
