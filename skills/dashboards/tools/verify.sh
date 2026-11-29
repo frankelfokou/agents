@@ -1,4 +1,6 @@
-export LC_ALL=C   # EPOCHREALTIME usa il separatore decimale della locale: senza questo, awk legge 0
+export LC_ALL=C
+# Interprete: su macOS i pacchetti stanno nel 3.14, quindi PYTHON=... esplicito
+PY="${PYTHON:-python3}"   # EPOCHREALTIME usa il separatore decimale della locale: senza questo, awk legge 0
 #!/usr/bin/env bash
 # verify.sh - avvia ogni tier, verifica che risponda 200 e riporta i tempi.
 # Uso: bash verify.sh [t0|t1|t2|t3|all]
@@ -15,7 +17,7 @@ trap cleanup EXIT
 
 fsize() { wc -c < "$1" | tr -d ' '; }
 
-now_ms() { python3 -c 'import time; print(int(time.time()*1000))'; }
+now_ms() { "$PY" -c 'import time; print(int(time.time()*1000))'; }
 
 free_port() {
   python3 - <<'PY'
@@ -39,12 +41,12 @@ wait200() {
 
 serve_dir() {  # $1=dir -> stampa il tempo al primo 200
   local dir="$1" port; port=$(free_port)
-  python3 -m http.server "$port" --bind 127.0.0.1 --directory "$dir" >/dev/null 2>&1 &
+  "$PY" -m http.server "$port" --bind 127.0.0.1 --directory "$dir" >/dev/null 2>&1 &
   PIDS+=($!)
   wait200 "http://127.0.0.1:$port/"
 }
 
-jget() { python3 -c "import json,sys;d=json.load(open(sys.argv[1]));print(d$2)" "$1" "$2" 2>/dev/null || echo "?"; }
+jget() { "$PY" -c "import json,sys;d=json.load(open(sys.argv[1]));print(d$2)" "$1" "$2" 2>/dev/null || echo "?"; }
 
 run_t0() {
   local size ms badge
@@ -57,14 +59,14 @@ run_t0() {
 
 run_t1() {
   local start ok size rows ms data ok_ms port; start=$(now_ms)
-  ( cd "$TIERS/t1-duckdb" && python3 export.py > "$OUT/t1.txt" 2>&1 ); ok=$?
+  ( cd "$TIERS/t1-duckdb" && "$PY" export.py > "$OUT/t1.txt" 2>&1 ); ok=$?
   ok_ms=$(( $(now_ms) - start ))
   size=0; rows=0
   if [[ -f "$TIERS/t1-duckdb/data.json" ]]; then
     size=$(fsize "$TIERS/t1-duckdb/data.json"); rows=$(jget "$TIERS/t1-duckdb/data.json" "['meta']['rows']")
   fi
   port=$(free_port)
-  python3 -m http.server "$port" --bind 127.0.0.1 --directory "$TIERS/t1-duckdb" >/dev/null 2>&1 &
+  "$PY" -m http.server "$port" --bind 127.0.0.1 --directory "$TIERS/t1-duckdb" >/dev/null 2>&1 &
   PIDS+=($!)
   ms=$(wait200 "http://127.0.0.1:$port/")
   data=$(curl -s -o /dev/null -w '%{http_code}' --max-time 3 "http://127.0.0.1:$port/data.json")
