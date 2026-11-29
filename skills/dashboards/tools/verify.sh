@@ -13,6 +13,10 @@ ROWS=()
 cleanup() { for p in "${PIDS[@]:-}"; do kill "$p" 2>/dev/null; done; wait 2>/dev/null; }
 trap cleanup EXIT
 
+fsize() { wc -c < "$1" | tr -d ' '; }
+
+now_ms() { python3 -c 'import time; print(int(time.time()*1000))'; }
+
 free_port() {
   python3 - <<'PY'
 import socket
@@ -22,10 +26,10 @@ PY
 
 # attende un 200 e stampa i millisecondi (0 = timeout)
 wait200() {
-  local url="$1" max="${2:-40}" i=0 start=$EPOCHREALTIME
+  local url="$1" max="${2:-40}" i=0 start; start=$(now_ms)
   while (( i < max )); do
     if [[ "$(curl -s -o /dev/null -w '%{http_code}' --max-time 2 "$url" 2>/dev/null)" == "200" ]]; then
-      awk -v a="$start" -v b="$EPOCHREALTIME" 'BEGIN{printf "%d", (b-a)*1000}'
+      echo $(( $(now_ms) - start ))
       return 0
     fi
     sleep 0.25; i=$((i+1))
@@ -44,7 +48,7 @@ jget() { python3 -c "import json,sys;d=json.load(open(sys.argv[1]));print(d$2)" 
 
 run_t0() {
   local size ms badge
-  size=$(stat -c%s "$TIERS/t0-static/index.html")
+  size=$(fsize "$TIERS/t0-static/index.html")
   ms=$(serve_dir "$TIERS/t0-static")
   badge="🔴"; [[ "$ms" -gt 0 ]] && badge="🟢"
   ROWS+=("$badge|T0 statico HTML|$size B|${ms} ms|0 dipendenze Python, dati via fetch")
@@ -52,12 +56,12 @@ run_t0() {
 }
 
 run_t1() {
-  local start=$EPOCHREALTIME ok size rows ms data ok_ms port
+  local start ok size rows ms data ok_ms port; start=$(now_ms)
   ( cd "$TIERS/t1-duckdb" && python3 export.py > "$OUT/t1.txt" 2>&1 ); ok=$?
-  ok_ms=$(( (${EPOCHREALTIME/./} - ${start/./}) / 1000 ))
+  ok_ms=$(( $(now_ms) - start ))
   size=0; rows=0
   if [[ -f "$TIERS/t1-duckdb/data.json" ]]; then
-    size=$(stat -c%s "$TIERS/t1-duckdb/data.json"); rows=$(jget "$TIERS/t1-duckdb/data.json" "['meta']['rows']")
+    size=$(fsize "$TIERS/t1-duckdb/data.json"); rows=$(jget "$TIERS/t1-duckdb/data.json" "['meta']['rows']")
   fi
   port=$(free_port)
   python3 -m http.server "$port" --bind 127.0.0.1 --directory "$TIERS/t1-duckdb" >/dev/null 2>&1 &
@@ -78,7 +82,7 @@ run_t2() {
   ms=$(wait200 "http://127.0.0.1:$port/")
   ( cd "$TIERS/t2-marimo" && marimo export html app.py -o "$OUT/t2.html" > "$OUT/t2-export.log" 2>&1 )
   export_ok=$?
-  size=$(stat -c%s "$OUT/t2.html" 2>/dev/null || echo 0)
+  size=$(fsize "$OUT/t2.html" 2>/dev/null || echo 0)
   badge="🔴"; [[ "$ms" -gt 0 && $export_ok -eq 0 ]] && badge="🟢"
   ROWS+=("$badge|T2 marimo|$size B|${ms} ms|celle eseguite: $([[ $export_ok -eq 0 ]] && echo ok || echo errore)")
   echo "t2 fatto: ${ms} ms, export $([[ $export_ok -eq 0 ]] && echo ok || echo ko)" >&2
