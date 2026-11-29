@@ -93,11 +93,11 @@ fig.update_layout(
     legend=dict(orientation="h", y=-0.15), hovermode="x unified",
     paper_bgcolor="#2b2b2b", plot_bgcolor="#2b2b2b",
 )
-st.plotly_chart(fig, use_container_width=True)
+st.plotly_chart(fig, width="stretch")
 
 # --- tabella e provenienza -------------------------------------------------
 pivot = df.pivot_table(index="anno", columns="paese", values="valore").round(0)
-st.dataframe(pivot.tail(15).astype("Int64"), use_container_width=True)
+st.dataframe(pivot.tail(15).astype("Int64"), width="stretch")
 
 st.caption(
     f"{len(df)} righe · {df['paese'].nunique()} paesi · "
