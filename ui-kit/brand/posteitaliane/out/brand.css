@@ -22,3 +22,5 @@
     --color-focus: #85adfc;
   }
 }
+
+:root { --brand-logo: url("assets/logo.svg"); }

@@ -65,6 +65,8 @@ def sanitize_svg(raw: str, *, mono: str | None = None) -> str:
     forza un colore unico: un logo brandizzato deve essere prevedibile."""
     svg = re.sub(r"<!--.*?-->", "", raw, flags=re.S)
     svg = re.sub(r"<metadata>.*?</metadata>", "", svg, flags=re.S)
+    svg = re.sub(r"<(sodipodi|inkscape|dc|cc|rdf):[^>]*/>", "", svg, flags=re.S)
+    svg = re.sub(r"<(sodipodi|inkscape|dc|cc|rdf):[^>]*>.*?</\1:[^>]*>", "", svg, flags=re.S)
     svg = re.sub(r'\s(inkscape|sodipodi|dc|cc|rdf):[\w-]+="[^"]*"', "", svg)
     svg = re.sub(r'\sxmlns:(inkscape|sodipodi|dc|cc|rdf)="[^"]*"', "", svg)
     svg = re.sub(r"\swidth=\"[^\"]*mm\"|\sheight=\"[^\"]*mm\"", "", svg)
@@ -73,6 +75,7 @@ def sanitize_svg(raw: str, *, mono: str | None = None) -> str:
         h = re.search(r'height="([\d.]+)', svg)
         if w and h:
             svg = svg.replace("<svg", f'<svg viewBox="0 0 {w.group(1)} {h.group(1)}"', 1)
+    svg = re.sub(r"<defs\s*/>", "", svg)
     svg = re.sub(r"\s+", " ", svg)
     svg = svg.replace("> <", "><")
     if mono:
@@ -146,8 +149,6 @@ def main() -> int:
         css.append("  }")
         css.append("}")
     logo = spec.get("logo", {})
-    (out / "brand.css").write_text("\n".join(css) + "\n", encoding="utf-8")
-
     # logo ripulito + monocromatico
     logo_src = base / "assets" / logo.get("file", "logo.svg") if logo.get("file") else None
     if logo_src and logo_src.exists():
@@ -188,6 +189,8 @@ def main() -> int:
             encoding="utf-8",
         )
         print(f"+ sprite.svg ({len(symbols)} icone brand)")
+
+    (out / "brand.css").write_text("\n".join(css) + "\n", encoding="utf-8")
 
     # contrasto: si misura, non si spera
     rows, failures = [], 0
