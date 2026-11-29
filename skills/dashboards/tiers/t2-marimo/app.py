@@ -110,7 +110,7 @@ def _(alt, anno, cont, cur, mo):
 def _(cur, mo):
     top = cur.sort_values("gdpPercap", ascending=False).head(12)
     mo.ui.table(
-        top[["country", "continent", "lifeExp", "gdpPercap", "pop"]],
+        top[["country", "continent", "lifeExp", "gdpPercap", "pop"]].reset_index(drop=True),
         selection=None,
         label=" primi 12 per PIL pro capite",
     )
