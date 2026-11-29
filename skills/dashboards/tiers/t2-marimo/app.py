@@ -91,7 +91,7 @@ def _(alt, anno, cont, cur, mo):
         .encode(
             x=alt.X("gdpPercap:Q", scale=alt.Scale(type="log"),
                     axis=alt.Axis(values=[100, 1000, 10000, 100000],
-                                  labelExpr="format(d, ',')"),
+                                  format=",.0f"),
                     title="PIL pro capite (log)"),
             y=alt.Y("lifeExp:Q", title="vita attesa"),
             color=alt.Color("continent:N", scale=scala, title="continente"),
