@@ -60,6 +60,15 @@ h4 { font-size: var(--text-sm); color: var(--color-text-muted); text-transform: 
 p, ul, ol { margin: 0 0 var(--space-5); }
 p:last-child { margin-bottom: 0; }
 
+/* I framework portano con sé la propria palette di testo (chiara per temi
+   chiari): su un fondo scuro il testo sparisce. La palette è nostra, i
+   componenti sono loro. */
+h1, h2, h3, h4, h5, h6, p, dl, dt, dd, ul, ol, li, figure, figcaption,
+table, td, th, caption, label, legend, strong, b, em, small, time, output,
+code, kbd, samp, span:not([class]) {
+  color: inherit;
+}
+
 a { color: var(--color-info); text-decoration: none; }
 a:hover { text-decoration: underline; }
 
