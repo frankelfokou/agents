@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # install.sh — copia il kit UI nella cartella di un progetto, con brand opzionale.
 #
-#   install.sh <base> <destinazione> [--brand <brand.json>] [--force]
+#   install.sh <base> <destinazione> [--brand <brand.json>] [--layout <nome>] [--force]
 #
 #   base:         pico | tabler | franken
 #   destinazione: cartella del progetto (relativa o assoluta); il kit finisce
@@ -9,6 +9,8 @@
 #   --brand:      brand.json da brand/ (es. brand/posteitaliane/brand.json).
 #                 Genera ui/brand/ con brand.css, logo, marchio, favicon,
 #                 sprite delle icone brand e contrast.md
+#   --layout:     dashboard (default) | list-detail — come si presenta la pagina,
+#                 indipendente dalla base: è l'impaginato, non il framework
 #   --force:      sovrascrive una installazione esistente
 set -euo pipefail
 
@@ -21,10 +23,11 @@ usage() {
 
 [ $# -ge 2 ] || usage
 BASE="$1"; DEST="$2"; shift 2
-BRAND=""; FORCE=0
+BRAND=""; LAYOUT="dashboard"; FORCE=0
 while [ $# -gt 0 ]; do
     case "$1" in
         --brand) BRAND="${2:?manca il path di brand.json}"; shift 2 ;;
+        --layout) LAYOUT="${2:?manca il nome del layout}"; shift 2 ;;
         --force) FORCE=1; shift ;;
         *) echo "opzione sconosciuta: $1" >&2; exit 2 ;;
     esac
@@ -63,7 +66,9 @@ cp "$KIT/fonts/inter-var.woff2"          "$TARGET/fonts/"
 cp "$KIT/fonts/jetbrains-mono-var.woff2" "$TARGET/fonts/"
 cp "$KIT/fonts/LICENSE-OFL.txt"          "$TARGET/fonts/"
 cp "$KIT/icons/tabler-sprite.svg"        "$TARGET/icons/"
-cp "$KIT/templates/dashboard.html"       "$TARGET/dashboard.html"
+[ -f "$KIT/templates/$LAYOUT.html" ] || { echo "layout sconosciuto: $LAYOUT (dashboard|list-detail)" >&2; exit 2; }
+cp "$KIT/templates/$LAYOUT.html"         "$TARGET/dashboard.html"
+mkdir -p "$TARGET/layouts" && cp "$KIT"/templates/*.html "$TARGET/layouts/"
 cp "$KIT/../skills/ui-internal/references/DESIGN.md" "$DEST/DESIGN.md"
 # Il template nasce su Pico: allinea il <link> alla base scelta.
 sed -i.bak "s|vendor/pico.min.css|vendor/$VENDOR|" "$TARGET/dashboard.html" && rm -f "$TARGET/dashboard.html.bak"
@@ -97,7 +102,8 @@ Nel <head> della pagina, in questo ordine:
   <link rel="stylesheet" href="ui/tokens.css">${BRAND_LINK}
   <link rel="stylesheet" href="ui/base.css">
 
-Parti da $TARGET/dashboard.html: è una pagina completa e già conforme.
+Parti da $TARGET/dashboard.html (layout: $LAYOUT): è una pagina completa e già conforme.
+Gli altri impaginati sono in $TARGET/layouts/.
 Le regole stanno in $DEST/DESIGN.md (da leggere prima di scrivere codice).
 EOF
 
