@@ -61,9 +61,11 @@ def mix(hex_color: str, other: str, weight: float) -> str:
 
 
 def sanitize_svg(raw: str, *, mono: str | None = None) -> str:
-    """Toglie metadati e namespace inutili, garantisce il viewBox e,
-    opzionalmente, forza un colore unico (logo monocromatico)."""
-    svg = re.sub(r"<!--.*?-->", "", raw, flags=re.S)
+    """Riduce un SVG scaricato all'essenziale: via dichiarazione XML, metadati
+    degli editor, attributi con namespace e unità fisiche. Verifica con un
+    parser che il risultato sia ancora XML valido."""
+    svg = re.sub(r"<\?xml[^>]*\?>\s*", "", raw)
+    svg = re.sub(r"<!--.*?-->", "", svg, flags=re.S)
     svg = re.sub(r"<metadata\b[^>]*>.*?</metadata>|<metadata\b[^>]*/>", "", svg, flags=re.S)
     svg = re.sub(
         r"<(?:sodipodi|inkscape|dc|cc|rdf):\w+\b[^>]*>.*?</(?:sodipodi|inkscape|dc|cc|rdf):\w+>",
@@ -71,8 +73,9 @@ def sanitize_svg(raw: str, *, mono: str | None = None) -> str:
     )
     svg = re.sub(r"<(?:sodipodi|inkscape|dc|cc|rdf):\w+\b[^>]*/>", "", svg, flags=re.S)
     svg = re.sub(r"<defs\b[^>]*>\s*</defs>|<defs\b[^>]*/>", "", svg)
-    svg = re.sub(r'\sxmlns:[a-zA-Z]+="[^"]*"', "", svg)
-    svg = re.sub(r"\s(?:version|id)=\"[^\"]*\"", "", svg, count=3)
+    svg = re.sub(r'\sxmlns:[a-zA-Z]+="[^"]*"', "", svg)      # namespace dichiarati
+    svg = re.sub(r'\s[a-zA-Z]+:[a-zA-Z-]+="[^"]*"', "", svg)   # attributi con namespace
+    svg = re.sub(r'\sversion="[^"]*"', "", svg)
     if "viewBox=" not in svg:
         w = re.search(r'width="([\d.]+)', svg)
         h = re.search(r'height="([\d.]+)', svg)
@@ -83,7 +86,13 @@ def sanitize_svg(raw: str, *, mono: str | None = None) -> str:
     if mono:
         svg = re.sub(r'fill="#[0-9a-fA-F]{3,6}"', f'fill="{mono}"', svg)
         svg = re.sub(r"fill:(#[0-9a-fA-F]{3,6})", f"fill:{mono}", svg)
-    return svg.strip() + "\n"
+    svg = svg.strip() + "\n"
+    import xml.etree.ElementTree as ET
+    try:
+        ET.fromstring(svg)
+    except ET.ParseError as e:
+        raise SystemExit(f"sanitize_svg ha prodotto XML non valido: {e}")
+    return svg
 
 
 def lettermark(letters: str, bg: str, fg: str, radius: float = 4) -> str:
