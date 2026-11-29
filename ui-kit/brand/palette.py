@@ -137,6 +137,11 @@ def build(seed: str, secondary: str | None = None, *, tint: float = 1.0) -> dict
     light["text"] = n(0.235, neutral_c * 1.6)
     light["textMuted"] = n(0.470, neutral_c * 1.5)
     light["textFaint"] = n(0.560, neutral_c * 1.4)
+    # il testo è testo a ogni dimensione: si porta sopra 4.5:1 sul fondo reale
+    for role in ("text", "textMuted", "textFaint"):
+        L, C, H = hex_to_oklch(light[role])
+        L, C, H = fit_contrast((L, C, H), light["bg"], 4.5, darker=True)
+        light[role] = oklch_to_hex(L, C, H)
 
     dark: dict[str, str] = {}
     dark["bg"] = n(0.185, neutral_c * 1.1)
@@ -146,6 +151,10 @@ def build(seed: str, secondary: str | None = None, *, tint: float = 1.0) -> dict
     dark["text"] = n(0.945, neutral_c * 0.5)
     dark["textMuted"] = n(0.745, neutral_c * 1.0)
     dark["textFaint"] = n(0.640, neutral_c * 1.1)
+    for role in ("text", "textMuted", "textFaint"):
+        L, C, H = hex_to_oklch(dark[role])
+        L, C, H = fit_contrast((L, C, H), dark["bg"], 4.5, darker=False)
+        dark[role] = oklch_to_hex(L, C, H)
 
     # bordi dei controlli: 3:1 sul fondo (WCAG 1.4.11), non decorativi
     for theme, mapping in ((light, "light"), (dark, "dark")):
