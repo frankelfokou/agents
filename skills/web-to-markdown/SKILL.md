@@ -31,7 +31,9 @@ curl -sS --max-time 60 "https://r.jina.ai/https://example.com" -o /tmp/opencode/
 ## Livello 2 — Crawl4AI locale (`crwl`)
 
 Browser headless locale, nessun dato che esce, markdown nativo. Da usare per pagine pesanti di
-JavaScript, crawl di più URL, oppure quando serve la privacy.
+JavaScript, crawl di più URL, oppure quando serve la privacy. Con `playwright-stealth` passa anche
+dove `curl` prende 403 e Jina viene respinto: verificato su `idealista.it`, homepage e pagine di
+ricerca (29/11/2026).
 
 ```bash
 CRWL=~/.local/share/venvs/crawl4ai/bin/crwl
@@ -54,8 +56,10 @@ $CRWL "https://example.com" -b headless=false            # browser visibile (deb
 
 ## Se la pagina è bloccata (Cloudflare, idealista e simili)
 
-Nessun browser headless locale passa in modo affidabile: il challenge riconosce proprio quello.
-In ordine:
+Prima prova `crwl`: con `playwright-stealth` passa spesso dove `curl` prende 403 e Jina risponde
+`upstream connect error` — verificato su `idealista.it`, homepage e ricerca annunci comprese. Il
+challenge può però arrivare dopo N richieste. Se il markdown contiene `Just a moment`, `Performing
+security verification`, `captcha` o `Access denied`:
 
 1. **Browser in-app**, solo se la sessione è agganciata alla desktop app. Verifica prima con
    `tabs.list`: se torna un `tabID` funziona, se torna solo `Browser output is untrusted page
