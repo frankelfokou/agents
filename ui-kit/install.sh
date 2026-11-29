@@ -70,7 +70,7 @@ sed -i.bak "s|vendor/pico.min.css|vendor/$VENDOR|" "$TARGET/dashboard.html" && r
 BRAND_LINK=""
 if [ -n "$BRAND" ]; then
     mkdir -p "$TARGET/brand"
-    python3 "$KIT/brand/build.py" "$BRAND" --out "$TARGET/brand" >/dev/null || {
+    python3 "$KIT/brand/build.py" "$BRAND" --out "$TARGET/brand" --raster >/dev/null || {
         echo "brand non generato: vedi l'errore di build.py" >&2; exit 1; }
     # il template carica il brand dopo base.css, così i ruoli bianchi vincono
     sed -i.bak 's|<link rel="stylesheet" href="tokens.css">|&\n<link rel="stylesheet" href="brand/brand.css">|' \
@@ -78,6 +78,9 @@ if [ -n "$BRAND" ]; then
     # il logo prende il posto del nome prodotto nell'header della pagina demo
     nome=$(python3 -c "import json;print(json.load(open('$BRAND')).get('name',''))")
     sed -i.bak "s|<strong>deploy</strong>|<img src=\"brand/assets/logo.svg\" alt=\"$nome\" style=\"height:16px;width:auto\">|" \
+        "$TARGET/dashboard.html" && rm -f "$TARGET/dashboard.html.bak"
+    # favicon brandizzata: SVG per i browser moderni, PNG per il resto
+    sed -i.bak 's|<title>|<link rel="icon" href="brand/assets/favicon.svg">\n<link rel="apple-touch-icon" href="brand/assets/apple-touch-icon-180.png">\n<title>|' \
         "$TARGET/dashboard.html" && rm -f "$TARGET/dashboard.html.bak"
     BRAND_LINK='
   <link rel="stylesheet" href="ui/brand/brand.css">'
