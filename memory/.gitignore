@@ -1,0 +1,4 @@
+# memoria L2: locale alla macchina, mai committata
+*.db
+*.db-wal
+*.db-shm
