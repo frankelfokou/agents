@@ -155,11 +155,12 @@ flowchart LR
 ~/.agents/skills/visuals/mmdcheck --quiet *.mmd          # solo gli errori
 ```
 
-Fa tre controlli:
+Fa quattro controlli:
 
 1. **lint** — `fill` chiaro senza `color`, `\n` nei label, etichette troppo lunghe, troppi nodi in un flowchart
-2. **render** con `mmdc` e il `theme.json` di questa skill: un parse error è un errore
-3. **contrasto** globale del PNG renderizzato (informativo: ≥ 4.5:1)
+2. **dati** — se nessuna etichetta contiene un numero, avvisa: aggiungi valore, unità e fonte, oppure scrivi `%% nodata` per un diagramma concettuale
+3. **render** con `mmdc` e il `theme.json` di questa skill: un parse error è un errore
+4. **contrasto** globale del PNG renderizzato (informativo: ≥ 4.5:1)
 
 Il contrasto è **globale**: non vede un nodo chiaro dentro un diagramma scuro.
 Quel caso lo copre il lint (regola 1). Se il PNG va guardato davvero, `--keep` e
