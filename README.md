@@ -48,16 +48,20 @@ python3 ~/.agents/validate-skill.py
 
 Nessun altro passaggio: `~/.agents/skills/` è già un percorso di scoperta globale di opencode, Codex e Cursor.
 
-## Uso in un progetto (opzionale)
+## Skill dentro un progetto (opzionale)
+
+Le skill globali sono già disponibili senza symlink. Se un progetto deve
+versionare le proprie skill sotto `.agents/skills/`, crea `.agents/` come
+directory reale e linka le singole skill:
 
 ```bash
-cd /percorso/progetto
-link-agents          # crea ./.agents -> ~/.agents
+mkdir -p .agents/skills
+ln -s ~/.agents/skills/<id> .agents/skills/<id>
 ```
 
-Serve solo per rendere visibili le skill a livello di repository (`.agents/skills`) agli agenti che lo leggono. Le skill globali sono già disponibili senza symlink.
-
-**Attenzione**: un symlink `.agents -> ~/.agents` rende `.agents/memory/` uguale alla memoria globale. In un progetto che deve avere anche una memoria di progetto, non usare `link-agents`: crea `.agents/` come directory reale e linka le singole skill (`ln -s ~/.agents/skills/<id> .agents/skills/<id>`). Il server `memory` rifiuta di inizializzare la memoria di progetto su un `.agents` symlinkato.
+**Non** symlinkare l'intera directory (`.agents -> ~/.agents`): renderebbe
+`.agents/memory/` uguale alla memoria globale. Il server `memory` rifiuta di
+inizializzare la memoria di progetto su un `.agents` symlinkato.
 
 ## Verifica
 
