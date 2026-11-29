@@ -13,4 +13,6 @@
 
 ## Trappole note
 
+- **Pausa Syncthing: percorsi reali e cosa succede se non la fai** — Pausa Syncthing su ENTRAMBE le macchine prima di toccare file condivisi: Linux `syncthing`, macOS `/opt/homebrew/bin/syncthing` (non e' in PATH via ssh). Senza pausa la versione dell'altra macchina vince e la tua finisce in `.sync-conflict-*.tmpl`. <!-- mem:636298ead938bab1 -->
+
 ## Riferimenti
