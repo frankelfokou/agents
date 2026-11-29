@@ -61,26 +61,28 @@ def mix(hex_color: str, other: str, weight: float) -> str:
 
 
 def sanitize_svg(raw: str, *, mono: str | None = None) -> str:
-    """Toglie metadati (inkscape, rdf), dichiara viewBox e opzionalmente
-    forza un colore unico: un logo brandizzato deve essere prevedibile."""
+    """Toglie metadati e namespace inutili, garantisce il viewBox e,
+    opzionalmente, forza un colore unico (logo monocromatico)."""
     svg = re.sub(r"<!--.*?-->", "", raw, flags=re.S)
-    svg = re.sub(r"<metadata>.*?</metadata>", "", svg, flags=re.S)
-    svg = re.sub(r"<(sodipodi|inkscape|dc|cc|rdf):[^>]*/>", "", svg, flags=re.S)
-    svg = re.sub(r"<(sodipodi|inkscape|dc|cc|rdf):[^>]*>.*?</\1:[^>]*>", "", svg, flags=re.S)
-    svg = re.sub(r'\s(inkscape|sodipodi|dc|cc|rdf):[\w-]+="[^"]*"', "", svg)
-    svg = re.sub(r'\sxmlns:(inkscape|sodipodi|dc|cc|rdf)="[^"]*"', "", svg)
-    svg = re.sub(r"\swidth=\"[^\"]*mm\"|\sheight=\"[^\"]*mm\"", "", svg)
+    svg = re.sub(r"<metadata\b[^>]*>.*?</metadata>|<metadata\b[^>]*/>", "", svg, flags=re.S)
+    svg = re.sub(
+        r"<(?:sodipodi|inkscape|dc|cc|rdf):\w+\b[^>]*>.*?</(?:sodipodi|inkscape|dc|cc|rdf):\w+>",
+        "", svg, flags=re.S,
+    )
+    svg = re.sub(r"<(?:sodipodi|inkscape|dc|cc|rdf):\w+\b[^>]*/>", "", svg, flags=re.S)
+    svg = re.sub(r"<defs\b[^>]*>\s*</defs>|<defs\b[^>]*/>", "", svg)
+    svg = re.sub(r'\sxmlns:[a-zA-Z]+="[^"]*"', "", svg)
+    svg = re.sub(r"\s(?:version|id)=\"[^\"]*\"", "", svg, count=3)
     if "viewBox=" not in svg:
         w = re.search(r'width="([\d.]+)', svg)
         h = re.search(r'height="([\d.]+)', svg)
         if w and h:
             svg = svg.replace("<svg", f'<svg viewBox="0 0 {w.group(1)} {h.group(1)}"', 1)
-    svg = re.sub(r"<defs\s*/>", "", svg)
-    svg = re.sub(r"\s+", " ", svg)
-    svg = svg.replace("> <", "><")
+    svg = re.sub(r'\swidth="[^"]*mm"|\sheight="[^"]*mm"', "", svg)
+    svg = re.sub(r"\s+", " ", svg).replace("> <", "><")
     if mono:
         svg = re.sub(r'fill="#[0-9a-fA-F]{3,6}"', f'fill="{mono}"', svg)
-        svg = re.sub(r'fill:(#[0-9a-fA-F]{3,6})', f"fill:{mono}", svg)
+        svg = re.sub(r"fill:(#[0-9a-fA-F]{3,6})", f"fill:{mono}", svg)
     return svg.strip() + "\n"
 
 
