@@ -10,6 +10,8 @@
 
 - **Chiusura task: decidere senza consultare** — L'utente vuole che l'agente decida da solo quando un task e' chiuso: review finale del diff, commit e archive OpenSpec in autonomia, senza chiedere conferma. Chiedere solo per requisiti ambigui o azioni distruttive. <!-- mem:5f2e83b9b4d02853 -->
 - **Progetto default per sistema e opencode** — cartella di lavoro per ogni operazione su sistema e opencode stesso (config, skill, agenti, memoria, debug) quando il task non appartiene a un altro repo. Paths: Linux `~/Documents/Defaul_Opencode_Project` (`/home/frankel/Documents/Defaul_Opencode_Project`), macOS `~/Documents/Default_Opencode_Project` (`/Users/frankel/Documents/Default_Opencode_Project`) — attenzione, la grafia diverge: sul Mac c'è la "t". Al 2026-11-29 entrambe esistono e sono vuote (no git, no `.agents/`). <!-- mem:25f10d1852f22280 -->
+- **Stile di risposta: schematico, elenchi, mermaid, flusso lineare** — **Stile di risposta: schematico, non prosa** — L'utente vuole risposte leggibili a colpo d'occhio: elenchi puntati al posto dei paragrafi, tabelle per i confronti, diagrammi mermaid per flussi/sequenze/gerarchie, grassetto sui termini chiave. Flusso del discorso lineare: contesto -> cosa -> verifica -> resta aperto, senza digressioni. Prosa solo per i "perche'" che un elenco non regge. Da applicar ... <!-- mem:f019b201adc5b0c6 -->
+
 
 ## Trappole note
 
