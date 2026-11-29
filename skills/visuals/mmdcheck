@@ -113,20 +113,41 @@ NUMBER_RE = re.compile(r"\d|\d+[.,]\d+|%|\bx\b")
 DATA_OPT_OUT = "%% nodata"
 
 
+def text_fragments(source: str) -> list[str]:
+    """Testi che l'occhio legge davvero: label, archi, messaggi, foglie."""
+    frags: list[str] = [m.group(0) for m in LABEL_RE.finditer(source)]
+    frags += re.findall(r'\|[^|\n]*"([^"]+)"[^|\n]*\|', source)          # archi etichettati
+    frags += re.findall(r'\|[^|\n]*\|([^|\n]+)\|', source)
+    frags += re.findall(r'-{1,2}>>?[^:\n]*:\s*(.+)', source)             # sequence
+    frags += re.findall(r'^\s*:"?([^"\n]{4,})"?\s*$', source, re.M)      # journey/altro
+    for line in source.splitlines():
+        s = line.strip()
+        if not s or s.startswith(("%%", "#", "```")):
+            continue
+        if re.match(r'^(flowchart|sequenceDiagram|stateDiagram|classDiagram|erDiagram|'
+                    r'gantt|timeline|mindmap|pie|quadrant|journey|gitGraph|sankey|'
+                    r'xychart|block|architecture|C4|requirement|title|section|'
+                    r'dateFormat|axisFormat|participant|actor|note|style|classDef|'
+                    r'class|subgraph|end|direction|x-axis|y-axis|quadrant-)', s):
+            continue
+        if re.match(r'^\s{2,}\S', line):                                 # mindmap / timeline foglie
+            frags.append(s)
+    return [f for f in frags if len(f) > 3]
+
+
 def check_data(source: str) -> tuple[str, str] | None:
     """Un diagramma senza numeri racconta un'opinione, non una misura."""
     if DATA_OPT_OUT in source:
         return None
     if re.search(r"^\s*(pie|xychart|quadrant|gantt|sankey|timeline)\b", source, re.M):
         return None  # tipi che portano dati per costruzione
-    labels = [m.group(0) for m in LABEL_RE.finditer(source)]
-    labels += re.findall(r'\|[^|\n]*"([^"]+)"[^|\n]*\|', source)
+    labels = text_fragments(source)
     if len(labels) < 3:
         return None
     quantified = [l for l in labels if NUMBER_RE.search(l)]
     if quantified:
-        return (OK, f"dati presenti: {len(quantified)}/{len(labels)} etichette quantificate")
-    return (WARN, f"0/{len(labels)} etichette contengono un numero: aggiungi valore, "
+        return (OK, f"dati presenti: {len(quantified)}/{len(labels)} testi quantificati")
+    return (WARN, f"0/{len(labels)} testi contengono un numero: aggiungi valore, "
                   f"unita' e fonte - oppure `{DATA_OPT_OUT}` se il diagramma e' "
                   f"concettuale")
 
