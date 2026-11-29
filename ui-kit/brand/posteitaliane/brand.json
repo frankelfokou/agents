@@ -1,0 +1,48 @@
+{
+  "name": "Poste Italiane",
+  "slug": "posteitaliane",
+  "updated": "2026-11-29",
+  "notes": "Esempio di brandizzazione: si ridefiniscono solo i ruoli di accento. I colori di stato (ok/warn/fail/info) restano semantici e non si toccano: un errore deve restare rosso anche in un brand giallo.",
+  "sources": [
+    {
+      "kind": "logo",
+      "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Logo_Poste_Italiane.svg",
+      "save_as": "logo.svg",
+      "license": "marchio registrato di Poste Italiane S.p.A.; file da Wikimedia Commons, uso dimostrativo"
+    },
+    {
+      "kind": "brand-page",
+      "url": "https://www.posteitaliane.it/",
+      "license": "riferimento per la palette digitale; nessun asset scaricato"
+    }
+  ],
+  "palette": {
+    "blu-poste": "#0047bb",
+    "giallo-poste": "#eedc00",
+    "_nota": "I due colori sono estratti dai riempimenti del logo, non stimati a occhio."
+  },
+  "colors": {
+    "light": {
+      "accent": "#0047bb",
+      "accentFg": "#ffffff",
+      "accentHover": "#003c9f",
+      "focus": "#0047bb"
+    },
+    "dark": {
+      "accent": "#6f9dff",
+      "accentFg": "#0f1115",
+      "accentHover": "#85adfc",
+      "focus": "#85adfc"
+    }
+  },
+  "mark": { "letters": "PI", "bg": "#0047bb", "fg": "#ffffff", "radius": 6 },
+  "icons": [
+    {
+      "name": "lettera",
+      "paths": [
+        "<path d=\"M3 6h18v12H3z\"/>",
+        "<path d=\"m3 7 9 6 9-6\"/>"
+      ]
+    }
+  ]
+}
