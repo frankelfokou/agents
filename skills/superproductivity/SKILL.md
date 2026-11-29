@@ -53,6 +53,11 @@ Risposte sempre `{ok,data}` oppure `{ok:false,error:{code,message}}`. Filtra con
 | POST | `/tasks/:id/archive` \| `/restore` | solo task di primo livello |
 | GET | `/projects`, `/tags`, `/status`, `/focus` | |
 | GET/POST | `/task-control/current`, `/task-control/stop` | |
+| GET | `/simple-counters`, `/simple-counters/:id` | abitudini e counter: `type` `ClickCounter` o `StopWatch`, `countOnDay` = valore per giorno |
+| PUT | `/simple-counters/:id/value` | `{"value":n}` (+ `date` opzionale) valore assoluto del giorno, intero >= 0, non oltre oggi |
+| POST | `/simple-counters/:id/increment` | `{"by":n}` conta in su **oggi**; solo `ClickCounter` |
+| GET/POST | `/task-repeat-cfgs` | lista (`?projectId=`), crea: `{"taskId":...,"quickSetting":...}` |
+| GET/PATCH/DELETE | `/task-repeat-cfgs/:id` | `quickSetting`, `startDate`, `repeatCycle`, `repeatEvery`, `isPaused`, `skipOverdue`, `repeatUntilDay` |
 
 ## Trappole
 
