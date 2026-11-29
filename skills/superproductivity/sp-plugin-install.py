@@ -150,6 +150,11 @@ LIST = """(async()=>{
 
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    if not args:
+        sys.exit(
+            "usage: sp-plugin-install.py <plugin.zip> [--port 9222]\n"
+            "start the app with --remote-debugging-port=9222 first"
+        )
     zip_path = os.path.abspath(args[0])
     port = 9222
     if "--port" in sys.argv:
@@ -157,7 +162,15 @@ def main():
     if not os.path.exists(zip_path):
         sys.exit("zip not found: " + zip_path)
 
-    tabs = json.load(urllib.request.urlopen(f"http://127.0.0.1:{port}/json/list", timeout=10))
+    try:
+        tabs = json.load(
+            urllib.request.urlopen(f"http://127.0.0.1:{port}/json/list", timeout=10)
+        )
+    except OSError as err:
+        sys.exit(
+            f"CDP not reachable on 127.0.0.1:{port} ({err}). "
+            "Start the app with --remote-debugging-port=9222 first."
+        )
     page = next(t for t in tabs if t["type"] == "page")
     ws = Ws(page["webSocketDebuggerUrl"])
     print("target:", page["url"][-60:])
