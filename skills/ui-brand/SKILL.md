@@ -81,6 +81,14 @@ Produce `mark.svg` e `favicon.svg`: quadrato, sigla, colore d'accento. Per icone
 mancanti, aggiungi voci a `icons[]` con path SVG su griglia 24×24, stroke 2,
 `currentColor` — così si adattano al tema senza duplicati.
 
+## Il logo nell'interfaccia
+
+Un wordmark su fondo pieno a 16px non si legge. L'installer usa
+`logo-mono.svg` dentro `<span class="ui-brand-logo">`: la mask colora il logo con
+`currentColor`, quindi resta leggibile in tema chiaro e scuro senza un secondo
+file. Altezza 18px, larghezza dall'`aspect-ratio` scritto in `brand.css`
+(`--brand-logo-ratio`, ricavato dal `viewBox`).
+
 ## Regole
 
 - Un brand **non** cambia densità, raggi oltre 6px, ombre o gradienti: se il

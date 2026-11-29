@@ -74,7 +74,13 @@ forza. Non scrivere media query di tema nei componenti: i token cambiano da soli
   numeri, riga hover su `--color-surface2`, ultima riga senza bordo.
 - **Form**: `.ui-field` con `<label>`, controllo alto 30px, `.ui-hint` sotto, `.ui-error`
   in `--color-fail`. Il bottone primario va a destra, uno solo per form.
-- **Log** (`<pre class="log">`): mono 12px, scrollabile, timestamp in
+- **Gruppo di filtri**: pulsanti a selezione esclusiva, `role="group"` sul
+  contenitore e `aria-pressed` su ogni pulsante. Selezionarne uno toglie
+  `aria-pressed` a tutti gli altri: mai due filtri attivi insieme. Lo stato
+  attivo è `.ui-btn[aria-pressed="true"]`, non una classe separata.
+- **Log** (`<pre class="ui-log">`): mono 12px, scrollabile, colore
+  esplicitamente `var(--color-text)` — i framework Bootstrap-like impostano un
+  grigio chiarissimo su `<pre>` e in tema chiaro il testo sparisce. Timestamp in
   `--color-text-faint`, errori in `.ui-err`.
 - **Vuoto** (`.ui-empty`): una frase che dice cosa manca e il bottone che lo
   crea. Nessuna illustrazione.
