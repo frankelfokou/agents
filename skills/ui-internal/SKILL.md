@@ -164,6 +164,9 @@ contrasto di 12 basi × 2 temi (1176 coppie) e deve dire "tutte leggibili".
 
 ## Verifica
 
+Quando la pagina esiste già, la verifica misurata (contrasto nei due temi,
+densità, pattern vietati) sta nella skill `ui-review`: non si ripete qui a occhio.
+
 Prima di dichiarare finita una UI:
 
 ```bash
