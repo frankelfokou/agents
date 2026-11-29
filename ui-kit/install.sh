@@ -40,7 +40,13 @@ case "$BASE" in
     primer)  VENDOR="primer.css" ;;
     patternfly) VENDOR="patternfly.min.css" ;;
     carbon)  VENDOR="carbon.min.css" ;;
-    *) echo "base sconosciuta: $BASE (pico|tabler|franken|primer)" >&2; exit 2 ;;
+    clarity) VENDOR="clarity.min.css" ;;
+    uswds)   VENDOR="uswds.min.css" ;;
+    slds)    VENDOR="slds.min.css" ;;
+    bulma)   VENDOR="bulma.min.css" ;;
+    govuk)   VENDOR="govuk.min.css" ;;
+    beer)    VENDOR="beer.min.css" ;;
+    *) echo "base sconosciuta: $BASE (vedi bases.json)" >&2; exit 2 ;;
 esac
 
 [ -f "$KIT/bases/$VENDOR" ] || { echo "manca $KIT/bases/$VENDOR" >&2; exit 1; }

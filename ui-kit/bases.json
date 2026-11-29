@@ -1,6 +1,6 @@
 {
   "verified": "2026-11-29",
-  "nota": "Licenze e dimensioni verificate su registry npm e CDN il giorno indicato. Le dimensioni sono del CSS completo, non di un sottoinsieme compilato: con un build (Sass/PostCSS) scendono molto, senza build sono queste.",
+  "nota": "Licenze e dimensioni verificate su registry npm e CDN il giorno indicato. Le dimensioni sono del CSS completo, non di un sottoinsieme compilato: con un build (Sass/PostCSS) scendono molto, senza build sono queste. Aggiunte del 2026-11-29: clarity, uswds, slds, bulma, govuk, beer.",
   "bases": [
     {
       "id": "pico",
@@ -131,6 +131,134 @@
       ],
       "why": "CSS con variabili --cds-*: i componenti nativi (cds--btn, cds--tag) si brandizzano dall'adattatore",
       "install": "install.sh carbon <dir>"
+    },
+    {
+      "id": "clarity",
+      "name": "VMware Clarity (CSS)",
+      "kind": "css",
+      "version": "-",
+      "license": "MIT",
+      "origin": "VMware",
+      "gzip_kb": 184,
+      "raw_kb": 1095,
+      "fits": [
+        "console",
+        "infrastruttura",
+        "dashboard",
+        "tabelle dense"
+      ],
+      "avoid": [
+        "pagine minime"
+      ],
+      "why": "CSS di Clarity: è il sistema delle console VMware, tabelle e stati densi, disponibile senza Angular",
+      "install": "install.sh clarity <dir>"
+    },
+    {
+      "id": "uswds",
+      "name": "US Web Design System",
+      "kind": "css",
+      "version": "-",
+      "license": "pubblico dominio (CC0) + MIT",
+      "origin": "US Government",
+      "gzip_kb": 52,
+      "raw_kb": 414,
+      "fits": [
+        "form",
+        "accessibilità rigorosa",
+        "documentazione tecnica",
+        "pagina singola"
+      ],
+      "avoid": [
+        "look enterprise moderno"
+      ],
+      "why": "il sistema del governo USA: accessibilità e form sono il punto di forza, zero vincoli di licenza",
+      "install": "install.sh uswds <dir>"
+    },
+    {
+      "id": "slds",
+      "name": "Salesforce Lightning DS",
+      "kind": "css",
+      "version": "-",
+      "license": "BSD-3-Clause",
+      "origin": "Salesforce",
+      "gzip_kb": 103,
+      "raw_kb": 964,
+      "fits": [
+        "dashboard",
+        "console",
+        "tabelle",
+        "enterprise"
+      ],
+      "avoid": [
+        "bundle piccoli",
+        "estetica non-Salesforce"
+      ],
+      "why": "SLDS in solo CSS: denso, molto documentato, adatto a gestionali e console",
+      "install": "install.sh slds <dir>"
+    },
+    {
+      "id": "bulma",
+      "name": "Bulma",
+      "kind": "css",
+      "version": "-",
+      "license": "MIT",
+      "origin": "community",
+      "gzip_kb": 66,
+      "raw_kb": 678,
+      "fits": [
+        "app",
+        "form",
+        "dashboard",
+        "prototipo"
+      ],
+      "avoid": [
+        "componenti avanzati senza JS"
+      ],
+      "why": "CSS puro con classi leggibili, nessun JS: base neutra e prevedibile",
+      "install": "install.sh bulma <dir>"
+    },
+    {
+      "id": "govuk",
+      "name": "GOV.UK Frontend",
+      "kind": "css",
+      "version": "-",
+      "license": "MIT",
+      "origin": "UK Government",
+      "gzip_kb": 16,
+      "raw_kb": 136,
+      "fits": [
+        "form",
+        "pagina singola",
+        "accessibilità rigorosa",
+        "documentazione tecnica"
+      ],
+      "avoid": [
+        "dashboard dense"
+      ],
+      "why": "il più leggero dei framework pubblici: 16 KB gzip, form e validazione esemplari",
+      "install": "install.sh govuk <dir>"
+    },
+    {
+      "id": "beer",
+      "name": "Beer CSS",
+      "kind": "css",
+      "version": "-",
+      "license": "MIT",
+      "origin": "community",
+      "gzip_kb": 17,
+      "raw_kb": 88,
+      "fits": [
+        "app",
+        "form",
+        "prototipo",
+        "pagina singola"
+      ],
+      "avoid": [
+        "tabelle dense",
+        "console"
+      ],
+      "why": "Material 3 in 17 KB, con JS opzionale per i componenti interattivi",
+      "install": "install.sh beer <dir>"
     }
   ],
   "react": [
