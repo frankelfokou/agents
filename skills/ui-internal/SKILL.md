@@ -34,7 +34,8 @@ identici su Linux e macOS.
 |---|---|---|
 | Regole di design (contratto) | [references/DESIGN.md](references/DESIGN.md) | da copiare nel progetto, da leggere **prima** di scrivere codice |
 | Catalogo anti-pattern | [references/anti-patterns.md](references/anti-patterns.md) | da consultare se il risultato "sembra AI" |
-| Installer | [../../ui-kit/install.sh](../../ui-kit/install.sh) | `install.sh <base> <progetto>` |
+| Installer | [../../ui-kit/install.sh](../../ui-kit/install.sh) | `install.sh <base> <progetto> [--brand <brand.json>]` |
+| Brand su richiesta | [../../ui-kit/brand/](../../ui-kit/brand/README.md) | `fetch.py` + `build.py`; usa la skill `ui-brand` |
 | Token DTCG + build | [../../ui-kit/tokens/](../../ui-kit/tokens/build.py) | `build.py` genera `tokens.css` |
 | CSS di densità | [../../ui-kit/base.css](../../ui-kit/base.css) | si carica dopo il framework |
 | Scheletri CSS | [../../ui-kit/bases/](../../ui-kit/bases/pico.min.css) | pico, tabler, franken |
@@ -52,9 +53,17 @@ identici su Linux e macOS.
    ```
    Crea `<progetto>/ui/` con vendor CSS, `tokens.css`, `base.css`, font, icone,
    `dashboard.html` e `<progetto>/DESIGN.md`. Non sovrascrive nulla senza
-   `--force`.
+   `--force`. Con `--brand brand/<slug>/brand.json` aggiunge `ui/brand/`
+   (brand.css, logo, marchio, icone) e il relativo `<link>`.
 3. **Leggi `<progetto>/DESIGN.md`** e costruisci partendo da
    `ui/dashboard.html`, modificando struttura e contenuti ma non i token.
+
+### Brand
+
+Se il progetto deve avere l'identità di un'azienda, non toccare `base.css`: usa la
+skill `ui-brand`, che scarica gli asset ufficiali, estrae la palette e genera
+`ui/brand/brand.css`. Il brand ridefinisce solo i ruoli di accento (e al più
+superfici, raggi, font); gli stati `ok/warn/fail/info` restano semantici.
 
 ### Scelta della base
 
