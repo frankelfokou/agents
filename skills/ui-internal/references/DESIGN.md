@@ -1,0 +1,111 @@
+# DESIGN.md — interfacce per tool interni
+
+Contratto di design per pannelli operativi, dashboard, form di configurazione e
+viste di log. Vale per ogni pagina dell'applicazione, anche quelle "provvisorie".
+
+L'obiettivo non è essere belli: è sembrare scritti da un ingegnere che usa lo
+strumento tutti i giorni. Denso, leggibile, prevedibile. Un tool interno non
+vende niente a nessuno.
+
+## Regole invarianti
+
+1. **Nessun valore letterale.** Colori, spazi, raggi, font e durate vengono solo
+   da `var(--*)` di `tokens.css`. Un `#hex` o un `12px` in un componente è un
+   errore, non uno stile.
+2. **Radius ≤ 6px.** `--radius-1` (3px) per gli input, `--radius-2` (4px) per
+   pannelli e pulsanti, `--radius-3` (6px) per i dialog. Niente pillole, tranne
+   i badge di stato.
+3. **Nessuna ombra.** La separazione si fa con un bordo `1px solid
+   var(--color-border)`. `box-shadow` è ammesso solo per l'anello di focus.
+4. **Nessun gradiente.** Mai, in nessun elemento, nemmeno come "accent".
+5. **Densità da strumento.** Corpo a 14px, celle di tabella 13px, header di
+   colonna 11px maiuscolo. Padding verticale delle celle 6px. Riga di tabella
+   alta ~34px: in una schermata devono stare 20 righe, non 6.
+6. **Numeri in mono.** ID, commit, tag, timestamp, exit code, latenze, conteggi:
+   `class="mono"` o `class="num"` (JetBrains Mono, `tabular-nums`), così le
+   colonne si allineano e le cifre non ballano.
+7. **Colore = stato.** Il colore acceso è riservato a `ok`, `warn`, `fail`,
+   `info`. L'azione primaria è inchiostro (`--color-accent`), non blu.
+8. **Un solo livello di enfasi.** Titolo di pagina, poi testo normale, poi
+   `muted`. Niente grassetti sparsi, niente testo colorato per decorazione.
+9. **HTML semantico.** `<table>` per i dati tabellari, `<form>` + `<label>` per
+   i campi, `<dialog>` per le conferme, `<time>` per i timestamp. I div non
+   sostituiscono gli elementi che il browser sa già comportare.
+10. **Il dato è testo.** Log, output di comando, JSON: `<pre>` vero, non
+    un'immagine né un componente finto terminale con puntini colorati.
+
+## Tipografia
+
+| Ruolo | Token | Note |
+|---|---|---|
+| Corpo | `--text-base` (14px) / `--line-normal` | Inter variable, `font-variant-numeric: tabular-nums` sul body |
+| Tabella e controlli | `--text-sm` (13px) | il testo operativo più comune |
+| Micro-testo | `--text-xs` (12px) | log, hint, ID secondari |
+| Titolo pagina | `--text-lg` (20px), peso 600 | uno solo per schermata |
+| Etichetta di sezione | `--text-sm`, maiuscolo, `letter-spacing: .04em`, `--color-text-muted` | `h4` già stilizzato |
+
+Mono ovunque ci sia un identificatore o una misura: `--font-mono`.
+
+## Superfici
+
+| Ruolo | Uso |
+|---|---|
+| `--color-bg` | sfondo della pagina |
+| `--color-surface` | pannelli, tabelle, campi |
+| `--color-surface2` | header di tabella, hover di riga, blocchi `<pre>` |
+| `--color-border` | hairline fra le sezioni |
+| `--color-border-strong` | bordo di un controllo interattivo |
+| `--color-text` / `--color-text-muted` / `--color-text-faint` | gerarchia del testo, tre livelli e basta |
+| `--color-accent` / `--color-accent-fg` | azione primaria (inchiostro) |
+| `--color-ok/warn/fail/info` | stato, e nient'altro |
+
+Il tema segue `prefers-color-scheme`. `data-theme="light|dark"` su `<html>` lo
+forza. Non scrivere media query di tema nei componenti: i token cambiano da soli.
+
+## Componenti
+
+- **Pannello** (`.panel`): bordo hairline su `--color-surface`, header con bordo
+  inferiore. Non è una card: niente ombre, niente radius abbondante.
+- **Toolbar** (`.toolbar`): riga di filtri e azioni sopra la tabella, con bordo
+  inferiore.
+- **Badge di stato** (`.badge.badge-ok|warn|fail|idle|info`): testo breve in
+  minuscolo, pallino, bordo `currentColor`. Lo stato si legge anche senza colore.
+- **Tabella**: `<thead>` con `th` maiuscolo, `td.num` allineato a destra per i
+  numeri, riga hover su `--color-surface2`, ultima riga senza bordo.
+- **Form**: `.field` con `<label>`, controllo alto 30px, `.hint` sotto, `.error`
+  in `--color-fail`. Il bottone primario va a destra, uno solo per form.
+- **Log** (`<pre class="log">`): mono 12px, scrollabile, timestamp in
+  `--color-text-faint`, errori in `.err`.
+- **Vuoto** (`.empty`): una frase che dice cosa manca e il bottone che lo
+  crea. Nessuna illustrazione.
+- **Avviso** (`.notice`): bordo sinistro colorato di 3px, testo normale.
+
+## Divieti
+
+- Gradienti (viola/blu "AI", vetro smerigliato, glow).
+- Emoji come icone. Icone: sprite Tabler, `<svg class="icon">`.
+- Card flottanti con ombra e radius 12px+ per raggruppare cose.
+- Centratura del contenuto principale: i tool si leggono a sinistra.
+- Hero, claim di marketing, testi tipo "Supercharge your workflow".
+- Animazioni oltre `--duration-base`; nessun `transition: all`.
+- Placeholder come etichetta: l'etichetta resta sempre visibile.
+- Stato indicato solo dal colore (serve testo o forma).
+
+## Checklist prima di dire "fatto"
+
+```bash
+# 1. Nessun colore o misura letterale fuori dai token
+rg -n '#[0-9a-fA-F]{3,8}\b|rgba?\(|hsl\(' --glob '!ui/**' src/ templates/
+rg -n 'box-shadow' --glob '!ui/**' src/ templates/   # solo l'anello di focus è ammesso
+
+# 2. Nessun gradiente, nessun radius fuori scala
+rg -n 'gradient|border-radius:\s*(?!var)' src/ templates/
+
+# 3. Contrasto: testo su sfondo ≥ 4.5:1, testo grande ≥ 3:1
+#    (i token sono scelti per rispettarlo; una modifica alla palette va riverificata)
+
+# 4. La pagina regge a 1280x800 e a 1920x1080 senza scroll orizzontale
+```
+
+Prima di consegnare, apri la pagina e guarda: se sembra una landing page, hai
+sbagliato qualcosa.
