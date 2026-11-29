@@ -79,7 +79,7 @@ def main() -> int:
                               separators=None if args.pretty else (",", ":")))
     size = out.stat().st_size
 
-    print(f"🟢 {out.name}: {size/1024:.1f} KB · {points.num_rows} righe · "
+    print(f"🟢 {out.name}: {size/1024:.1f} KB · {len(rows)} righe · "
           f"query {t_query*1000:.0f} ms · scrittura {(time.perf_counter()-t1)*1000:.0f} ms "
           f"· totale {(time.perf_counter()-t0)*1000:.0f} ms")
     return 0
