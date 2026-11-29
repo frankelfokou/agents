@@ -24,10 +24,6 @@ def _():
 def _(SRC, duckdb):
     import pandas as pd
 
-    @duckdb.create_function  # noqa: F811 - solo per marimo: evita cache fra run
-    def noop():
-        pass
-
     con = duckdb.connect()
     df = con.execute(
         f"SELECT country, continent, year, pop, lifeExp, gdpPercap "
