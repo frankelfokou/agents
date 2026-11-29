@@ -183,8 +183,13 @@ def build(seed: str, secondary: str | None = None, *, tint: float = 1.0) -> dict
     dark["accentHover"] = oklch_to_hex(min(0.97, La + 0.08), Ca, Ha)
     dark["focus"] = accent_dark
 
-    # stati: tinta fissa, luminosità aggiustata sul tema
+    # stati: tinta fissa, luminosità aggiustata sul tema. Se la tinta del brand
+    # è troppo vicina a quella di uno stato, quello stato si sposta: un brand
+    # blu non deve rendere "info" indistinguibile dall'azione primaria.
     for name, hue in STATUS_HUES.items():
+        delta = abs((hue - Hs + 180) % 360 - 180)
+        if delta < 30:
+            hue = 200.0 if name == "info" else (hue + 45) % 360
         C = 0.15
         L, C, H = fit_contrast((0.52, C, hue), light["surface"], 4.5, darker=True)
         light[name] = oklch_to_hex(L, C, H)

@@ -184,6 +184,7 @@ def main() -> int:
         css.append(f"  --color-{kebab(role)}: {value};")
     if generated.get("secondary"):
         css.append(f"  --brand-secondary: {generated['secondary']};")
+        css.append(f"  --brand-rule: 2px solid {generated['secondary']};")
     for role, value in spec.get("radius", {}).items():
         css.append(f"  --radius-{role}: {value};")
     if spec.get("font", {}).get("sans"):

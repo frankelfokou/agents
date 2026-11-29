@@ -4,12 +4,12 @@
 :root {
   --color-bg: #f6f9ff;
   --color-surface: #fdfeff;
-  --color-surface2: #ebf1fc;
-  --color-border: #d9e0ec;
-  --color-text: #161e2d;
-  --color-text-muted: #525b6b;
-  --color-text-faint: #697282;
-  --color-border-strong: #8e949f;
+  --color-surface2: #eaf2fe;
+  --color-border: #d5e0f3;
+  --color-text: #111e35;
+  --color-text-muted: #4d5b75;
+  --color-text-faint: #64728b;
+  --color-border-strong: #8a94a6;
   --color-accent: #0047bb;
   --color-accent-fg: #ffffff;
   --color-accent-hover: #013793;
@@ -17,19 +17,20 @@
   --color-ok: #107e3b;
   --color-warn: #896104;
   --color-fail: #af3c3a;
-  --color-info: #096bb7;
+  --color-info: #04787d;
   --brand-secondary: #eedc00;
+  --brand-rule: 2px solid #eedc00;
 }
 
 [data-theme="dark"] {
-  --color-bg: #0d131c;
-  --color-surface: #161c27;
-  --color-surface2: #202835;
-  --color-border: #2e3746;
-  --color-text: #e9edf3;
-  --color-text-muted: #a6adb9;
-  --color-text-faint: #858d99;
-  --color-border-strong: #667182;
+  --color-bg: #0a1321;
+  --color-surface: #121c2d;
+  --color-surface2: #1c283c;
+  --color-border: #29374e;
+  --color-text: #e7edf7;
+  --color-text-muted: #a2adc0;
+  --color-text-faint: #818da1;
+  --color-border-strong: #64748e;
   --color-accent: #5a95ff;
   --color-accent-fg: #0f1115;
   --color-accent-hover: #85b1fe;
@@ -37,19 +38,19 @@
   --color-ok: #7cd591;
   --color-warn: #e9b452;
   --color-fail: #ffa099;
-  --color-info: #8ac3fe;
+  --color-info: #28d6df;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --color-bg: #0d131c;
-    --color-surface: #161c27;
-    --color-surface2: #202835;
-    --color-border: #2e3746;
-    --color-text: #e9edf3;
-    --color-text-muted: #a6adb9;
-    --color-text-faint: #858d99;
-    --color-border-strong: #667182;
+    --color-bg: #0a1321;
+    --color-surface: #121c2d;
+    --color-surface2: #1c283c;
+    --color-border: #29374e;
+    --color-text: #e7edf7;
+    --color-text-muted: #a2adc0;
+    --color-text-faint: #818da1;
+    --color-border-strong: #64748e;
     --color-accent: #5a95ff;
     --color-accent-fg: #0f1115;
     --color-accent-hover: #85b1fe;
@@ -57,7 +58,7 @@
     --color-ok: #7cd591;
     --color-warn: #e9b452;
     --color-fail: #ffa099;
-    --color-info: #8ac3fe;
+    --color-info: #28d6df;
   }
 }
 
