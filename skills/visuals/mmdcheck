@@ -165,7 +165,8 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="Valida un diagramma Mermaid prima della consegna.")
     ap.add_argument("files", nargs="+", help="file .mmd, oppure - per stdin")
     ap.add_argument("--theme", type=Path, default=DEFAULT_THEME, help="tema mermaid (JSON)")
-    ap.add_argument("--mermaid-theme", default="base", help="tema passato a mmdc -t (default: base)")
+    ap.add_argument("--mermaid-theme", default=None,
+                    help="tema passato a mmdc -t (default: nessuno, vale quello del file -c)")
     ap.add_argument("--bg", default=DEFAULT_BG, help=f"sfondo (default: {DEFAULT_BG})")
     ap.add_argument("--keep", help="salva il PNG renderizzato in questo percorso")
     ap.add_argument("--quiet", action="store_true", help="stampa solo gli errori")
