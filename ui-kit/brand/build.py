@@ -1,20 +1,22 @@
 #!/usr/bin/env python3
-"""build.py — trasforma un brand.json in brand.css + asset pronti da usare.
+"""build.py — brand.json → brand.css, asset e verifiche.
 
-Produce, in <brand>/out/:
-    brand.css        override dei token, da caricare DOPO tokens.css
-    assets/logo.svg  logo ripulito (metadati e namespace rimossi)
-    assets/logo-mono.svg  versione monocromatica (currentColor)
-    assets/mark.svg  marchio quadrato: logo se c'è, sigla altrimenti
-    assets/favicon.svg   favicon quadrata
-    assets/sprite.svg    icone brand come <symbol id="i-brand-...">
-    contrast.md      rapporti WCAG delle coppie testo/sfondo
+Genera in <brand>/out/:
+    brand.css              tutti i ruoli della palette, light e dark
+    assets/logo.svg        logo ripulito (metadati e namespace rimossi)
+    assets/logo-mono.svg   monocromatico, da un file senza fondo pieno
+    assets/mark.svg        marchio quadrato: sigla se il brand non ha simbolo
+    assets/favicon.svg     favicon vettoriale
+    assets/sprite.svg      icone brand come <symbol id="i-brand-...">
+    contrast.md            rapporti WCAG misurati sulla palette finale
+    quality.md             qualità delle sorgenti: viewBox, raster incorporati, densità
 
-Non inventa colori: se una coppia non raggiunge la soglia lo dice e, con
---strict, esce con errore.
+Con --raster genera anche i PNG (favicon 32, apple-touch 180, icona 512,
+logo 3x) usando resvg, così nessun contesto deve ingrandire un vettore
+sbagliato: se `resvg` non c'è, lo dice e salta solo quel passo.
 
 Uso:
-    python3 build.py posteitaliane.json [--strict] [--out DIR]
+    python3 build.py posteitaliane/brand.json [--strict] [--raster] [--out DIR]
 """
 
 from __future__ import annotations
@@ -22,48 +24,38 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 
-# ruoli che un brand può ridefinire; gli stati restano semantici di proposito
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+
+from palette import build as build_palette  # noqa: E402
+from palette import contrast, dominant_colors  # noqa: E402
+
+# ruoli che un brand può ridefinire; gli stati restano semantici
 ROLES = (
     "bg", "surface", "surface2", "border", "borderStrong",
     "text", "textMuted", "textFaint",
     "accent", "accentFg", "accentHover", "focus",
+    "ok", "warn", "fail", "info",
 )
-CRITICAL = (("text", "bg", 4.5), ("text", "surface", 4.5), ("accentFg", "accent", 4.5))
+CRITICAL = (
+    ("text", "bg", 4.5), ("text", "surface", 4.5), ("textMuted", "surface2", 4.5),
+    ("textFaint", "bg", 4.5), ("accentFg", "accent", 4.5),
+    ("ok", "surface", 4.5), ("warn", "surface", 4.5), ("fail", "surface", 4.5),
+    ("info", "surface", 4.5), ("borderStrong", "surface", 3.0),
+)
 
 
 def kebab(value: str) -> str:
     return re.sub(r"(?<!^)(?=[A-Z])", "-", value).lower()
 
 
-def luminance(hex_color: str) -> float:
-    h = hex_color.lstrip("#")
-    rgb = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
-    lin = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in rgb]
-    return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
-
-
-def contrast(a: str, b: str) -> float:
-    la, lb = luminance(a), luminance(b)
-    hi, lo = max(la, lb), min(la, lb)
-    return (hi + 0.05) / (lo + 0.05)
-
-
-def mix(hex_color: str, other: str, weight: float) -> str:
-    a, b = hex_color.lstrip("#"), other.lstrip("#")
-    out = []
-    for i in (0, 2, 4):
-        ca, cb = int(a[i:i + 2], 16), int(b[i:i + 2], 16)
-        out.append(round(ca * weight + cb * (1 - weight)))
-    return "#" + "".join(f"{c:02x}" for c in out)
-
-
 def sanitize_svg(raw: str, *, mono: str | None = None) -> str:
-    """Riduce un SVG scaricato all'essenziale: via dichiarazione XML, metadati
-    degli editor, attributi con namespace e unità fisiche. Verifica con un
-    parser che il risultato sia ancora XML valido."""
+    """Riduce un SVG scaricato all'essenziale e verifica che resti XML valido."""
     svg = re.sub(r"<\?xml[^>]*\?>\s*", "", raw)
     svg = re.sub(r"<!--.*?-->", "", svg, flags=re.S)
     svg = re.sub(r"<metadata\b[^>]*>.*?</metadata>|<metadata\b[^>]*/>", "", svg, flags=re.S)
@@ -73,8 +65,8 @@ def sanitize_svg(raw: str, *, mono: str | None = None) -> str:
     )
     svg = re.sub(r"<(?:sodipodi|inkscape|dc|cc|rdf):\w+\b[^>]*/>", "", svg, flags=re.S)
     svg = re.sub(r"<defs\b[^>]*>\s*</defs>|<defs\b[^>]*/>", "", svg)
-    svg = re.sub(r'\sxmlns:[a-zA-Z]+="[^"]*"', "", svg)      # namespace dichiarati
-    svg = re.sub(r'\s[a-zA-Z]+:[a-zA-Z-]+="[^"]*"', "", svg)   # attributi con namespace
+    svg = re.sub(r'\sxmlns:[a-zA-Z]+="[^"]*"', "", svg)
+    svg = re.sub(r'\s[a-zA-Z]+:[a-zA-Z-]+="[^"]*"', "", svg)
     svg = re.sub(r'\sversion="[^"]*"', "", svg)
     if "viewBox=" not in svg:
         w = re.search(r'width="([\d.]+)', svg)
@@ -95,6 +87,25 @@ def sanitize_svg(raw: str, *, mono: str | None = None) -> str:
     return svg
 
 
+def inspect_svg(raw: str, name: str) -> list[str]:
+    """Controlli di qualità: un asset ingrandito si vede subito in produzione."""
+    notes = []
+    if "<image" in raw or "data:image/" in raw:
+        notes.append(f"**{name}: contiene un raster incorporato** — a qualunque dimensione si veda, la risoluzione è quella del bitmap")
+    if "viewBox=" not in raw:
+        notes.append(f"{name}: manca `viewBox`, l'asset si scala male")
+    vb = re.search(r'viewBox="([\d.\s-]+)"', raw)
+    if vb:
+        parts = [float(x) for x in vb.group(1).split()]
+        if len(parts) == 4 and parts[2] > 0:
+            notes.append(f"{name}: viewBox {parts[2]:g}×{parts[3]:g}, rapporto {parts[2] / parts[3]:.2f}")
+            if parts[2] < 32:
+                notes.append(f"**{name}: unità piccolissime ({parts[2]:g})** — probabile disegno pensato per un font-icona")
+    if re.search(r'<text\b', raw):
+        notes.append(f"{name}: il testo è scritto come `<text>`; se il font non c'è, il logo cambia forma — meglio i tracciati")
+    return notes
+
+
 def lettermark(letters: str, bg: str, fg: str, radius: float = 4) -> str:
     size = 64
     font = 26 if len(letters) <= 2 else 20
@@ -108,10 +119,23 @@ def lettermark(letters: str, bg: str, fg: str, radius: float = 4) -> str:
     )
 
 
+def rasterize(svg: Path, out_png: Path, width: int) -> bool:
+    resvg = shutil.which("resvg") or str(Path.home() / ".local/bin/resvg")
+    if not Path(resvg).exists():
+        return False
+    out_png.parent.mkdir(parents=True, exist_ok=True)
+    r = subprocess.run(
+        [resvg, "--width", str(width), "--background", "none", str(svg), str(out_png)],
+        capture_output=True, text=True,
+    )
+    return r.returncode == 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("brand", type=Path)
-    ap.add_argument("--strict", action="store_true", help="esce con errore se una coppia critica non passa")
+    ap.add_argument("--strict", action="store_true", help="esce 1 se una coppia critica non passa")
+    ap.add_argument("--raster", action="store_true", help="genera anche i PNG con resvg")
     ap.add_argument("--out", type=Path, default=None)
     args = ap.parse_args()
 
@@ -120,120 +144,131 @@ def main() -> int:
     out = args.out or base / "out"
     (out / "assets").mkdir(parents=True, exist_ok=True)
 
-    colors = spec.get("colors", {})
-    light = {k: v for k, v in colors.get("light", {}).items() if k in ROLES}
-    dark = {k: v for k, v in colors.get("dark", {}).items() if k in ROLES}
-    unknown = sorted(set(colors.get("light", {})) - set(ROLES))
-    if unknown:
-        print(f"! ruoli ignorati (non brandizzabili): {', '.join(unknown)}", file=sys.stderr)
+    logo_spec = spec.get("logo", {})
+    logo_src = base / "assets" / logo_spec["file"] if logo_spec.get("file") else None
+    mono_src = base / "assets" / logo_spec["mono_file"] if logo_spec.get("mono_file") else None
 
-    # riempie i buchi prima di generare un derivato
-    if "accentHover" not in light and "accent" in light:
-        light["accentHover"] = mix(light["accent"], "#000000", 0.85)
-    if "accentHover" not in dark and "accent" in dark:
-        dark["accentHover"] = mix(dark["accent"], "#ffffff", 0.85)
+    # ---- palette: seme esplicito oppure estratto dal logo ----
+    pal_spec = spec.get("palette", {})
+    seed = pal_spec.get("seed")
+    quality: list[str] = []
+    if logo_src and logo_src.exists():
+        quality += inspect_svg(logo_src.read_text(encoding="utf-8", errors="replace"), logo_spec.get("file", "logo.svg"))
+        if not seed and pal_spec.get("auto"):
+            found = dominant_colors(logo_src.read_text(encoding="utf-8", errors="replace"))
+            if found:
+                seed = found[0]
+                quality.append(f"seme estratto dal logo: {seed} (candidati: {', '.join(found)})")
+    if not seed:
+        seed = spec.get("colors", {}).get("light", {}).get("accent")
+    if not seed:
+        raise SystemExit("nessun seme: aggiungi palette.seed, palette.auto con un logo, o colors.light.accent")
+
+    generated = build_palette(seed, pal_spec.get("secondary"))
+    roles: dict[str, dict[str, str]] = {}
+    for theme in ("light", "dark"):
+        merged = dict(generated[theme])
+        merged.update({k: v for k, v in spec.get("colors", {}).get(theme, {}).items() if k in ROLES})
+        roles[theme] = {k: v for k, v in merged.items() if k in ROLES}
+    unknown = sorted(set(spec.get("colors", {}).get("light", {})) - set(ROLES))
+    if unknown:
+        print(f"! ruoli ignorati: {', '.join(unknown)}", file=sys.stderr)
 
     css = [
-        f"/* brand.css — generato da brand/build.py per {spec.get('name', '')}",
-        "   Si carica dopo tokens.css: ridefinisce solo i ruoli elencati. */",
+        f"/* brand.css — {spec.get('name', '')}, generato da brand/build.py",
+        f"   Seme: {seed} | secondario: {generated.get('secondary') or '—'}",
+        "   Si carica dopo tokens.css: ridefinisce la palette, non le regole di layout. */",
         ":root {",
     ]
-    for role, value in light.items():
+    for role, value in roles["light"].items():
         css.append(f"  --color-{kebab(role)}: {value};")
+    if generated.get("secondary"):
+        css.append(f"  --brand-secondary: {generated['secondary']};")
     for role, value in spec.get("radius", {}).items():
         css.append(f"  --radius-{role}: {value};")
     if spec.get("font", {}).get("sans"):
         family = ", ".join(f'"{f}"' if " " in f else f for f in spec["font"]["sans"])
         css.append(f"  --font-sans: {family};")
     css.append("}")
-    if dark:
-        css.append("")
-        css.append('[data-theme="dark"] {')
-        for role, value in dark.items():
-            css.append(f"  --color-{kebab(role)}: {value};")
-        css.append("}")
-        css.append("")
-        css.append("@media (prefers-color-scheme: dark) {")
-        css.append('  :root:not([data-theme="light"]) {')
-        for role, value in dark.items():
-            css.append(f"    --color-{kebab(role)}: {value};")
-        css.append("  }")
-        css.append("}")
-    logo = spec.get("logo", {})
-    # logo ripulito + monocromatico
-    logo_src = base / "assets" / logo.get("file", "logo.svg") if logo.get("file") else None
-    mono_src = base / "assets" / logo["mono_file"] if logo.get("mono_file") else None
+    css += ["", '[data-theme="dark"] {']
+    css += [f"  --color-{kebab(role)}: {value};" for role, value in roles["dark"].items()]
+    css += ["}", "", "@media (prefers-color-scheme: dark) {", '  :root:not([data-theme="light"]) {']
+    css += [f"    --color-{kebab(role)}: {value};" for role, value in roles["dark"].items()]
+    css += ["  }", "}"]
+
+    # ---- asset ----
     if logo_src and logo_src.exists():
         raw = logo_src.read_text(encoding="utf-8", errors="replace")
         (out / "assets" / "logo.svg").write_text(sanitize_svg(raw), encoding="utf-8")
+        css += ["", ':root { --brand-logo: url("assets/logo.svg"); }']
         if mono_src and mono_src.exists():
             (out / "assets" / "logo-mono.svg").write_text(
                 sanitize_svg(mono_src.read_text(encoding="utf-8", errors="replace"), mono="currentColor"),
                 encoding="utf-8",
             )
-        elif logo.get("mono_file"):
-            print(f"! mono_file mancante: {logo['mono_file']}", file=sys.stderr)
-        css.append("")
-        css.append(':root { --brand-logo: url("assets/logo.svg"); }')
-        print(f"+ logo.svg / logo-mono.svg da {logo_src.name}")
 
-    # marchio quadrato: sigla (se il brand non ha un simbolo proprio)
     mark = spec.get("mark", {})
     if mark.get("letters"):
-        bg = mark.get("bg") or light.get("accent", "#111111")
-        fg = mark.get("fg") or light.get("accentFg", "#ffffff")
-        svg = lettermark(mark["letters"], bg, fg, float(mark.get("radius", 4)))
+        svg = lettermark(mark["letters"], mark.get("bg") or roles["light"]["accent"],
+                         mark.get("fg") or roles["light"]["accentFg"], float(mark.get("radius", 4)))
         (out / "assets" / "mark.svg").write_text(svg, encoding="utf-8")
         (out / "assets" / "favicon.svg").write_text(svg, encoding="utf-8")
-        print(f"+ mark.svg / favicon.svg («{mark['letters']}»)")
 
-    # icone aggiuntive definite a mano nel brand.json
     icons = spec.get("icons", [])
     if icons:
-        symbols = []
-        for icon in icons:
-            name = icon["name"]
-            body = "".join(icon.get("paths", []))
-            symbols.append(
-                f'<symbol id="i-brand-{name}" viewBox="0 0 24 24" fill="none" '
-                f'stroke="currentColor" stroke-width="2" stroke-linecap="round" '
-                f'stroke-linejoin="round">{body}</symbol>'
-            )
+        symbols = [
+            f'<symbol id="i-brand-{i["name"]}" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+            f'stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + "".join(i.get("paths", [])) + "</symbol>"
+            for i in icons
+        ]
         (out / "assets" / "sprite.svg").write_text(
             '<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">'
-            + "".join(symbols) + "</svg>\n",
-            encoding="utf-8",
+            + "".join(symbols) + "</svg>\n", encoding="utf-8",
         )
-        print(f"+ sprite.svg ({len(symbols)} icone brand)")
 
     (out / "brand.css").write_text("\n".join(css) + "\n", encoding="utf-8")
 
-    # contrasto: si misura, non si spera
-    rows, failures = [], 0
-    for theme, spec_colors in (("light", light), ("dark", dark or {})):
-        if not spec_colors:
-            continue
-        for fg, bg, threshold in CRITICAL:
-            if fg in spec_colors and bg in spec_colors:
-                ratio = contrast(spec_colors[fg], spec_colors[bg])
-                ok = ratio >= threshold
-                failures += 0 if ok else 1
-                rows.append(f"| {theme} | `{fg}` su `{bg}` | {ratio:.2f} | {threshold} | {'ok' if ok else '**BASSO**'} |")
-    report = [
-        f"# Contrasto — {spec.get('name', '')}",
-        "",
-        "Calcolato dai colori di `brand.json`, non dal tema finale.",
-        "",
-        "| tema | coppia | rapporto | soglia | esito |",
-        "|---|---|---|---|---|",
-        *rows,
-    ]
-    (out / "contrast.md").write_text("\n".join(report) + "\n", encoding="utf-8")
+    # ---- PNG: nessun contesto deve ingrandire un vettore ----
+    if args.raster:
+        made = []
+        mark_svg = out / "assets" / "favicon.svg"
+        for size, name in ((32, "favicon-32.png"), (180, "apple-touch-icon-180.png"), (512, "icon-512.png")):
+            if mark_svg.exists() and rasterize(mark_svg, out / "assets" / name, size):
+                made.append(f"{name} ({size}px)")
+        logo_out = out / "assets" / "logo.svg"
+        if logo_out.exists():
+            vb = re.search(r'viewBox="0 0 ([\d.]+)', logo_out.read_text(encoding="utf-8"))
+            width = max(1200, int(float(vb.group(1)) * 3)) if vb else 1200
+            if rasterize(logo_out, out / "assets" / "logo@3x.png", width):
+                made.append(f"logo@3x.png ({width}px)")
+        quality.append("PNG generati: " + (", ".join(made) if made else "nessuno (resvg assente?)"))
 
-    print(f"\nscritto {out / 'brand.css'}")
-    print("\n".join(rows) if rows else "nessuna coppia da verificare")
+    # ---- misure ----
+    rows, failures = [], 0
+    for theme in ("light", "dark"):
+        colors = roles[theme]
+        for fg, bg, target in CRITICAL:
+            if fg in colors and bg in colors:
+                ratio = contrast(colors[fg], colors[bg])
+                ok = ratio >= target
+                failures += 0 if ok else 1
+                rows.append(f"| {theme} | `{fg}` su `{bg}` | {ratio:.2f} | {target} | {'ok' if ok else '**BASSO**'} |")
+    (out / "contrast.md").write_text(
+        f"# Contrasto — {spec.get('name', '')}\n\nSeme `{seed}`. Palette generata in OKLCH, misure sulla palette finale.\n\n"
+        "| tema | coppia | rapporto | soglia | esito |\n|---|---|---|---|---|\n" + "\n".join(rows) + "\n",
+        encoding="utf-8",
+    )
+    (out / "quality.md").write_text(
+        f"# Qualità degli asset — {spec.get('name', '')}\n\n" + "\n".join(f"- {q}" for q in quality) + "\n",
+        encoding="utf-8",
+    )
+
+    print(f"palette da seme {seed}" + (f" + {generated['secondary']}" if generated.get("secondary") else ""))
+    print("\n".join(rows))
+    print("\nqualità:\n" + "\n".join(f"  - {q}" for q in quality))
+    print(f"\nscritto {out}")
     if failures and args.strict:
-        print(f"\n{failures} coppie sotto soglia: correggi brand.json", file=sys.stderr)
+        print(f"\n{failures} coppie sotto soglia", file=sys.stderr)
         return 1
     return 0
 
