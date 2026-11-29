@@ -1,0 +1,159 @@
+{
+  "verified": "2026-11-29",
+  "nota": "Licenze e dimensioni verificate su registry npm e CDN il giorno indicato. Le dimensioni sono del CSS completo, non di un sottoinsieme compilato: con un build (Sass/PostCSS) scendono molto, senza build sono queste.",
+  "bases": [
+    {
+      "id": "pico",
+      "name": "Pico CSS",
+      "kind": "css",
+      "version": "2.1.1",
+      "license": "MIT",
+      "origin": "community",
+      "gzip_kb": 12,
+      "raw_kb": 83,
+      "fits": ["form", "pagina singola", "server-side", "prototipo"],
+      "avoid": ["dashboard multi-vista", "tabelle complesse"],
+      "why": "classless: stila l'HTML semantico, zero markup aggiuntivo, zero JS",
+      "install": "install.sh pico <dir>"
+    },
+    {
+      "id": "franken",
+      "name": "Franken UI",
+      "kind": "css",
+      "version": "2.1.2",
+      "license": "MIT",
+      "origin": "community",
+      "gzip_kb": 27,
+      "raw_kb": 196,
+      "fits": ["app", "componenti", "look moderno"],
+      "avoid": ["tabelle dense senza lavoro extra"],
+      "why": "HTML-first su UIkit, estetica shadcn senza React",
+      "install": "install.sh franken <dir>"
+    },
+    {
+      "id": "tabler",
+      "name": "Tabler",
+      "kind": "css",
+      "version": "1.7.5",
+      "license": "MIT",
+      "origin": "community (dashboard kit)",
+      "gzip_kb": 86,
+      "raw_kb": 684,
+      "fits": ["dashboard", "console", "tabelle", "navbar"],
+      "avoid": ["pagine isolate minime"],
+      "why": "nato come kit di pannelli amministrativi: navbar, tabelle, modali già previste",
+      "install": "install.sh tabler <dir>"
+    },
+    {
+      "id": "primer",
+      "name": "Primer CSS (GitHub)",
+      "kind": "css",
+      "version": "22.3.3",
+      "license": "MIT",
+      "origin": "GitHub",
+      "gzip_kb": 159,
+      "raw_kb": 1061,
+      "fits": ["developer portal", "CI/CD", "code review", "documentazione tecnica"],
+      "avoid": ["bundle piccoli", "pagine senza build e con rete lenta"],
+      "why": "è il sistema di GitHub: liste, diff, timeline, label, stati CI hanno già il loro vocabolario",
+      "install": "install.sh primer <dir>"
+    },
+    {
+      "id": "patternfly",
+      "name": "PatternFly (Red Hat)",
+      "kind": "css",
+      "version": "6.7.0",
+      "license": "MIT",
+      "origin": "Red Hat",
+      "gzip_kb": 167,
+      "raw_kb": 1861,
+      "fits": ["console Kubernetes", "infrastruttura", "tabelle dense", "wizard"],
+      "avoid": ["progetti piccoli", "senza build"],
+      "why": "è il sistema di OpenShift: pensato per console infrastrutturali e dati densi",
+      "install": "npm i @patternfly/patternfly (CSS completo 1.8 MB: meglio un build selettivo)"
+    }
+  ],
+  "react": [
+    {
+      "id": "shadcn",
+      "name": "shadcn/ui",
+      "license": "MIT",
+      "origin": "community",
+      "fits": ["React", "controllo totale del markup"],
+      "why": "i componenti si copiano nel repo: sono tuoi, personalizzabili, senza dipendenza runtime",
+      "caveat": "è la fonte più frequente del look 'generato da AI': va vincolato da DESIGN.md"
+    },
+    {
+      "id": "kumo",
+      "name": "Cloudflare Kumo",
+      "license": "MIT",
+      "origin": "Cloudflare",
+      "fits": ["React", "tool interni", "dashboard"],
+      "why": "libreria React scritta per i tool interni di Cloudflare",
+      "caveat": "giovane, ecosystem piccolo"
+    },
+    {
+      "id": "mantine",
+      "name": "Mantine",
+      "license": "MIT",
+      "origin": "community",
+      "fits": ["React", "app complete", "form"],
+      "why": "copertura ampia (form, date, notifiche), theming a token",
+      "caveat": "pesante se usi 4 componenti"
+    },
+    {
+      "id": "cloudscape",
+      "name": "AWS Cloudscape",
+      "license": "Apache-2.0",
+      "origin": "AWS",
+      "fits": ["React", "console cloud", "tabelle con filtri", "wizard multi-step"],
+      "why": "nato per le console AWS: densità, filtri su molte risorse, pattern di conferma",
+      "caveat": "estetica molto riconoscibile (AWS)"
+    },
+    {
+      "id": "carbon",
+      "name": "IBM Carbon",
+      "license": "Apache-2.0",
+      "origin": "IBM",
+      "fits": ["React", "enterprise", "accessibilità rigorosa", "data viz"],
+      "why": "accessibilità e griglie documentate meglio della media; React + Web Components",
+      "caveat": "verbose, curva iniziale alta"
+    },
+    {
+      "id": "patternfly-react",
+      "name": "PatternFly React",
+      "license": "MIT",
+      "origin": "Red Hat",
+      "fits": ["React", "console Kubernetes/OpenShift"],
+      "why": "la versione React dello stesso sistema, con tabelle e topologie",
+      "caveat": "accoppiato all'ecosistema Red Hat"
+    },
+    {
+      "id": "primer-react",
+      "name": "Primer React",
+      "license": "MIT",
+      "origin": "GitHub",
+      "fits": ["React", "developer tool"],
+      "why": "stessi pattern di GitHub ma componentizzati",
+      "caveat": "aggiornamenti frequenti, API in movimento"
+    },
+    {
+      "id": "grafana-ui",
+      "name": "@grafana/ui (Saga)",
+      "license": "Apache-2.0 (npm) — repo Grafana AGPL-3.0",
+      "origin": "Grafana Labs",
+      "fits": ["React", "observability", "metriche", "log"],
+      "why": "pensato per dashboard dense e tema scuro, integra grafici",
+      "caveat": "il pacchetto npm dichiara Apache-2.0 ma il progetto Grafana è AGPL: verifica la licenza prima di distribuire"
+    },
+    {
+      "id": "eui",
+      "name": "Elastic EUI",
+      "license": "Elastic 2.0 + SSPL-1",
+      "origin": "Elastic",
+      "fits": ["React", "Kibana, dati densi"],
+      "why": "tabelle e filtri molto curati, tema chiaro/scuro nativi",
+      "caveat": "licenza non permissiva: SSPL/Elastic 2.0, da evitare se distribuisci il prodotto"
+    }
+  ]
+}
