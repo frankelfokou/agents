@@ -23,7 +23,7 @@
 
 - **Pausa Syncthing: percorsi reali e cosa succede se non la fai** — Pausa Syncthing su ENTRAMBE le macchine prima di toccare file condivisi: Linux `syncthing`, macOS `/opt/homebrew/bin/syncthing` (non e' in PATH via ssh). Senza pausa la versione dell'altra macchina vince e la tua finisce in `.sync-conflict-*.tmpl`. <!-- mem:636298ead938bab1 -->
 - **Mermaid: mai fill chiaro senza color esplicito (testo illeggibile su dark)** — **Mermaid: mai `fill` chiaro senza `color`** — `style X fill:#ffe0e0` da solo lascia il testo del tema (chiaro su dark) → contrasto 1.3:1, illeggibile. Evidenziare con `stroke:#e03131,stroke-width:2px` (legge su chiaro e scuro); se serve il fill, sempre `fill:...,color:#1e1e1e`. Testo più grande con `%%{init: {'themeVariables': {'fontSize':'20px'}}}%%`. Verifica con `mmdc` dalla cache npx (`.npm/_ ... <!-- mem:16334d13aa6b15e5 -->
-- **Mac: python3 e' 3.15 ma i pacchetti stanno nel 3.14 (PEP 668, PATH)** — **Mac: `python3` è 3.15, i pacchetti stanno nel 3.14** — `python3` punta a 3.15.2 ma i pacchetti utente (pandas, duckdb, marimo, streamlit) vivono in `~/Library/Python/3.14/lib/python/site-packages`. Usare `PYTHON=/opt/homebrew/bin/python3.14`. PEP 668 attivo: serve `pip install --user --break-system-packages`. Gli script pip finiscono in `~/Library/Python/3.14/bin` (non nel PATH via ssh), `chezmo ... <!-- mem:4f040961aa7f639e -->
+- **Mac: python3 e' unico, il 3.14** — Vedi la convenzione «Mac: un solo Python, il 3.14»: `python3`/`pip3` → 3.14.10, keg 3.15 unlinked, `pip install` senza flag grazie a `~/.config/pip/pip.conf`. Restano valide le note su bash 3.2 (`EPOCHREALTIME` assente, `stat` BSD) e sui binari di `~/Library/Python/3.14/bin` e `/opt/homebrew/bin` fuori dal PATH di ssh. <!-- mem:4f040961aa7f639e -->
 
 
 
