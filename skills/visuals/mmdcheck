@@ -107,6 +107,31 @@ def lint(source: str) -> list[tuple[str, str]]:
     return out
 
 
+# ---------------------------------------------------------------- 1b. dati
+
+NUMBER_RE = re.compile(r"\d|\d+[.,]\d+|%|\bx\b")
+DATA_OPT_OUT = "%% nodata"
+
+
+def check_data(source: str) -> tuple[str, str] | None:
+    """Un diagramma senza numeri racconta un'opinione, non una misura."""
+    if DATA_OPT_OUT in source:
+        return None
+    if re.search(r"^\s*(pie|xychart|quadrant|gantt|sankey|timeline)\b", source, re.M):
+        return None  # tipi che portano dati per costruzione
+    labels = [m.group(0) for m in LABEL_RE.finditer(source)]
+    labels += re.findall(r'\|[^|\n]*"([^"]+)"[^|\n]*\|', source)
+    if len(labels) < 3:
+        return None
+    quantified = [l for l in labels if NUMBER_RE.search(l)]
+    if quantified:
+        return (OK, f"dati presenti: {len(quantified)}/{len(labels)} etichette quantificate")
+    return (WARN, f"0/{len(labels)} etichette contengono un numero: aggiungi valore, "
+                  f"unita' e fonte - oppure `{DATA_OPT_OUT}` se il diagramma e' "
+                  f"concettuale")
+
+
+
 # ---------------------------------------------------------------- 3. contrasto
 
 def measure_contrast(png: Path) -> tuple[float, str, str]:
