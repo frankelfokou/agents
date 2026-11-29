@@ -19,6 +19,19 @@ install.sh installa il kit in <progetto>/ui/
 brand/     brandizzazione: fetch.py, build.py, una cartella per brand
 ```
 
+## Dipendenze per macchina
+
+Il kit viaggia con `~/.agents` (git), ma due cose sono locali alla macchina:
+
+| Cosa | Linux | macOS |
+|---|---|---|
+| `resvg` (solo per i PNG: favicon, apple-touch, logo@3x) | binario statico in `~/.local/bin` | `resvg-macos-aarch64.zip` dallo stesso release, in `~/.local/bin` |
+| `python3` ≥ 3.9 | di sistema | Homebrew (`/opt/homebrew/bin/python3`, 3.15) |
+
+`build.py` cerca `resvg` nel `PATH` e poi in `~/.local/bin`; se manca lo scrive
+nel report e salta solo la rasterizzazione. Tutto il resto (CSS, token, audit,
+brand) è puro python3 + curl, identico sulle due macchine.
+
 ## Uso
 
 ```bash
