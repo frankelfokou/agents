@@ -93,6 +93,11 @@ if [ -n "$BRAND" ]; then
     # favicon brandizzata: SVG per i browser moderni, PNG per il resto
     sed -i.bak 's|<title>|<link rel="icon" href="brand/assets/favicon.svg">\n<link rel="apple-touch-icon" href="brand/assets/apple-touch-icon-180.png">\n<title>|' \
         "$TARGET/dashboard.html" && rm -f "$TARGET/dashboard.html.bak"
+    # adattatore per il framework scelto: brandizza anche i suoi componenti
+    if [ -f "$TARGET/brand/adapters/$BASE.css" ]; then
+        sed -i.bak "s|<link rel=\"stylesheet\" href=\"brand/brand.css\">|&\n<link rel=\"stylesheet\" href=\"brand/adapters/$BASE.css\">|" \
+            "$TARGET/dashboard.html" && rm -f "$TARGET/dashboard.html.bak"
+    fi
     BRAND_LINK='
   <link rel="stylesheet" href="ui/brand/brand.css">'
 fi
