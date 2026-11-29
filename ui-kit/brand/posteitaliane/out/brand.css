@@ -62,4 +62,5 @@
   }
 }
 
-:root { --brand-logo: url("assets/logo.svg"); }
+:root { --brand-logo: url("assets/logo-mono.svg"); }
+:root { --brand-logo-ratio: 3.600; }
