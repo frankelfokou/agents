@@ -1,0 +1,241 @@
+#!/usr/bin/env python3
+"""mem-sync - tiene allineata la memoria globale L2 (SQLite) fra le macchine.
+
+La verita' e' il DB locale; il file `memory/global.ndjson` e' il suo specchio
+testuale versionato su git. Git fa da trasporto, mai da merge: la fusione
+avviene nel DB, riga per riga, con la regola "vince updated_at piu' recente".
+
+    mem-sync export     DB -> ndjson
+    mem-sync import     ndjson -> DB (fusione)
+    mem-sync sync       export + pull + import + export + commit/push
+    mem-sync status     differenze fra DB e ndjson
+
+Tutto in stdlib. Lock esclusivo con fcntl (Linux e macOS). Nessun conflitto
+irrisolvibile: in caso di rebase in conflitto si tiene la versione locale, che
+dopo l'import e' gia' un sovrainsieme di quella remota.
+"""
+
+from __future__ import annotations
+
+import fcntl
+import json
+import os
+import sqlite3
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent          # ~/.agents
+DB = ROOT / "memory" / "global.db"
+MIRROR = ROOT / "memory" / "global.ndjson"
+LOCK = ROOT / "memory" / ".mem-sync.lock"
+
+FACT_FIELDS = ("uid", "kind", "title", "body", "tags", "source", "project",
+               "hash", "created_at", "updated_at", "deleted_at", "superseded_by")
+
+
+# ---------------------------------------------------------------- utilità
+
+def connect() -> sqlite3.Connection:
+    con = sqlite3.connect(DB, timeout=10)
+    con.row_factory = sqlite3.Row
+    con.execute("PRAGMA busy_timeout=8000")
+    return con
+
+
+def git(*args: str, check: bool = False) -> subprocess.CompletedProcess:
+    return subprocess.run(["git", "-C", str(ROOT), *args],
+                          capture_output=True, text=True, check=check)
+
+
+def read_mirror(path: Path) -> list[dict]:
+    if not path.exists():
+        return []
+    out = []
+    for line in path.read_text().splitlines():
+        line = line.strip()
+        if line:
+            try:
+                out.append(json.loads(line))
+            except json.JSONDecodeError:
+                continue          # riga rotta: si ignora, si rigenera all'export
+    return out
+
+
+# ---------------------------------------------------------------- export
+
+def build_mirror(con: sqlite3.Connection) -> str:
+    rows = con.execute(
+        f"SELECT {', '.join(FACT_FIELDS)} FROM facts ORDER BY uid").fetchall()
+    facts = [dict(r) for r in rows]
+    links = [dict(r) for r in con.execute(
+        "SELECT from_uid, to_uid, relation, created_at FROM links "
+        "ORDER BY from_uid, to_uid, relation").fetchall()]
+    lines = [json.dumps({"t": "fact", **f}, sort_keys=True, ensure_ascii=False)
+             for f in facts]
+    lines += [json.dumps({"t": "link", **l}, sort_keys=True, ensure_ascii=False)
+              for l in links]
+    return "\n".join(lines) + ("\n" if lines else "")
+
+
+def write_mirror(text: str) -> bool:
+    """Scrive in modo atomico. Ritorna True se il contenuto è cambiato."""
+    old = MIRROR.read_text() if MIRROR.exists() else None
+    if old == text:
+        return False
+    MIRROR.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=str(MIRROR.parent), prefix=".ndjson.")
+    with os.fdopen(fd, "w") as fh:
+        fh.write(text)
+    os.replace(tmp, MIRROR)
+    return True
+
+
+def cmd_export(con: sqlite3.Connection) -> int:
+    changed = write_mirror(build_mirror(con))
+    n = con.execute("SELECT count(*) FROM facts").fetchone()[0]
+    print(f"{'scritto' if changed else 'invariato'}: {MIRROR.name} · {n} fatti")
+    return 0
+
+
+# ---------------------------------------------------------------- import
+
+def cmd_import(con: sqlite3.Connection, records: list[dict] | None = None,
+               source: str = "") -> tuple[int, int]:
+    records = read_mirror(MIRROR) if records is None else records
+    new = upd = 0
+    for rec in records:
+        if rec.get("t") != "fact":
+            continue
+        row = con.execute("SELECT uid, updated_at FROM facts WHERE uid=?",
+                          (rec["uid"],)).fetchone()
+        if row is None:
+            con.execute(
+                f"INSERT INTO facts ({', '.join(FACT_FIELDS)}) "
+                f"VALUES ({', '.join('?' * len(FACT_FIELDS))})",
+                tuple(rec.get(f) for f in FACT_FIELDS))
+            new += 1
+        elif rec.get("updated_at", "") > (row["updated_at"] or ""):
+            con.execute(
+                f"UPDATE facts SET {', '.join(f'{f}=?' for f in FACT_FIELDS[1:])} "
+                f"WHERE uid=?", tuple(rec.get(f) for f in FACT_FIELDS[1:]) + (rec["uid"],))
+            upd += 1
+    for rec in records:
+        if rec.get("t") != "link":
+            continue
+        con.execute(
+            "INSERT OR IGNORE INTO links (from_uid, to_uid, relation, created_at) "
+            "VALUES (?,?,?,?)",
+            (rec["from_uid"], rec["to_uid"], rec.get("relation", "related"),
+             rec.get("created_at", "")))
+    con.commit()
+    con.execute("INSERT INTO facts_fts(facts_fts) VALUES('rebuild')")
+    con.commit()
+    print(f"import ({source or MIRROR.name}): +{new} nuovi · {upd} aggiornati")
+    return new, upd
+
+
+# ---------------------------------------------------------------- sync
+
+def cmd_sync(con: sqlite3.Connection) -> int:
+    # 1. il DB locale diventa il file specchio
+    cmd_export(con)
+
+    # 2. prima di committare, assorbo quello che c'e' su origin: così il file
+    #    rigenerato è già un sovrainsieme e ogni conflitto si risolve tenendo
+    #    la versione locale.
+    git("fetch", "-q", "origin")
+    remote = git("show", "origin/main:memory/global.ndjson")
+    if remote.returncode == 0 and remote.stdout.strip():
+        with tempfile.NamedTemporaryFile("w", suffix=".ndjson", delete=False) as fh:
+            fh.write(remote.stdout)
+            tmp_path = Path(fh.name)
+        try:
+            new, upd = cmd_import(con, read_mirror(tmp_path), "origin/main")
+        finally:
+            tmp_path.unlink(missing_ok=True)
+        if new or upd:
+            cmd_export(con)
+
+    # 3. commit locale (git-sync-rs farà comunque la sua parte)
+    if git("status", "--porcelain", "memory/global.ndjson").stdout.strip():
+        git("add", "memory/global.ndjson")
+        git("commit", "-q", "-m", "memory: specchio L2 (mem-sync)")
+
+    # 4. allineamento con rebase "tieni il locale" (sicuro: siamo un sovrainsieme)
+    pull = git("pull", "-q", "--rebase", "-X", "ours", "origin", "main")
+    if pull.returncode != 0:
+        git("rebase", "--abort")
+        merge = git("merge", "-q", "-X", "ours", "origin/main")
+        if merge.returncode != 0:
+            print(f"⚠ pull non riuscito: {(pull.stderr or merge.stderr).strip()[:140]}")
+
+    # 5. dopo il pull possono essere arrivati fatti nuovi
+    if MIRROR.exists():
+        cmd_import(con, source="post-pull")
+        if write_mirror(build_mirror(con)):
+            git("add", "memory/global.ndjson")
+            git("commit", "-q", "-m", "memory: specchio L2 (post-pull)")
+
+    push = git("push", "-q", "origin", "HEAD:main")
+    if push.returncode != 0:
+        print(f"⚠ push non riuscito: {push.stderr.strip()[:140]}")
+
+    n = con.execute("SELECT count(*) FROM facts").fetchone()[0]
+    print(f"sync ok · {n} fatti · ndjson {MIRROR.stat().st_size if MIRROR.exists() else 0} byte")
+    return 0
+
+
+def cmd_status(con: sqlite3.Connection) -> int:
+    db_n = con.execute("SELECT count(*) FROM facts").fetchone()[0]
+    db_l = con.execute("SELECT count(*) FROM links").fetchone()[0]
+    recs = read_mirror(MIRROR)
+    m_n = sum(1 for r in recs if r.get("t") == "fact")
+    m_l = sum(1 for r in recs if r.get("t") == "link")
+    dirty = git("status", "--porcelain", "memory/global.ndjson").stdout.strip()
+    print(f"DB: {db_n} fatti · {db_l} link")
+    print(f"ndjson: {m_n} fatti · {m_l} link · {'da committare' if dirty else 'allineato a git'}")
+    if (db_n, db_l) != (m_n, m_l):
+        print("🔴 differenza: esegui `mem-sync sync`")
+        return 1
+    print("🟢 coerenti")
+    return 0
+
+
+# ---------------------------------------------------------------- main
+
+def main() -> int:
+    cmd = sys.argv[1] if len(sys.argv) > 1 else "sync"
+    if cmd not in ("export", "import", "sync", "status"):
+        print(__doc__)
+        return 2
+
+    LOCK.parent.mkdir(parents=True, exist_ok=True)
+    with open(LOCK, "w") as lk:
+        try:
+            fcntl.flock(lk, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            print("già in esecuzione, salto")
+            return 0
+        con = connect()
+        try:
+            if cmd == "export":
+                return cmd_export(con)
+            if cmd == "import":
+                cmd_import(con)
+                return 0
+            if cmd == "status":
+                return cmd_status(con)
+            return cmd_sync(con)
+        finally:
+            con.close()
+            try:
+                LOCK.unlink()
+            except OSError:
+                pass
+
+
+if __name__ == "__main__":
+    sys.exit(main())
