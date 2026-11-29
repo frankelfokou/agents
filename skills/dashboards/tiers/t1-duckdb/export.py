@@ -51,7 +51,9 @@ def main() -> int:
     con = duckdb.connect()
     t0 = time.perf_counter()
 
-    points = con.execute(SQL_POINTS.format(src=args.src)).fetch_arrow_table()
+    cur = con.execute(SQL_POINTS.format(src=args.src))
+    cols = [d[0] for d in cur.description]
+    rows = cur.fetchall()
     by_year = con.execute(SQL_BY_YEAR.format(src=args.src)).fetchall()
     t_query = time.perf_counter() - t0
 
@@ -59,12 +61,12 @@ def main() -> int:
         "meta": {
             "source": args.src,
             "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-            "rows": points.num_rows,
+            "rows": len(rows),
             "query_seconds": round(t_query, 3),
             "engine": f"duckdb {duckdb.__version__}",
         },
-        "columns": ["country", "continent", "year", "lifeExp", "gdpPercap", "pop"],
-        "points": points.to_pylist(),
+        "columns": cols,
+        "points": [dict(zip(cols, r)) for r in rows],
         "by_year": [
             {"year": y, "continent": c, "n": n, "life_mean": lm,
              "gdp_mean": g, "life_max": lmax, "life_min": lmin}
