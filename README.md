@@ -57,6 +57,8 @@ link-agents          # crea ./.agents -> ~/.agents
 
 Serve solo per rendere visibili le skill a livello di repository (`.agents/skills`) agli agenti che lo leggono. Le skill globali sono già disponibili senza symlink.
 
+**Attenzione**: un symlink `.agents -> ~/.agents` rende `.agents/memory/` uguale alla memoria globale. In un progetto che deve avere anche una memoria di progetto, non usare `link-agents`: crea `.agents/` come directory reale e linka le singole skill (`ln -s ~/.agents/skills/<id> .agents/skills/<id>`). Il server `memory` rifiuta di inizializzare la memoria di progetto su un `.agents` symlinkato.
+
 ## Verifica
 
 ```bash
