@@ -128,8 +128,6 @@ def main() -> int:
         css.append(f"  --color-{kebab(role)}: {value};")
     for role, value in spec.get("radius", {}).items():
         css.append(f"  --radius-{role}: {value};")
-    for value in spec.get("font", {}).get("sans", []):
-        pass
     if spec.get("font", {}).get("sans"):
         family = ", ".join(f'"{f}"' if " " in f else f for f in spec["font"]["sans"])
         css.append(f"  --font-sans: {family};")
@@ -148,9 +146,6 @@ def main() -> int:
         css.append("  }")
         css.append("}")
     logo = spec.get("logo", {})
-    if logo.get("url"):
-        css.append("")
-        css.append(f":root {{ --brand-logo: url(\"{logo['url']}\"); }}")
     (out / "brand.css").write_text("\n".join(css) + "\n", encoding="utf-8")
 
     # logo ripulito + monocromatico
@@ -161,6 +156,8 @@ def main() -> int:
         (out / "assets" / "logo-mono.svg").write_text(
             sanitize_svg(raw, mono="currentColor"), encoding="utf-8"
         )
+        css.append("")
+        css.append(':root { --brand-logo: url("assets/logo.svg"); }')
         print(f"+ logo.svg / logo-mono.svg da {logo_src.name}")
 
     # marchio quadrato: sigla (se il brand non ha un simbolo proprio)
