@@ -90,12 +90,15 @@ def _(alt, anno, cont, cur, mo):
         .mark_circle(size=70)
         .encode(
             x=alt.X("gdpPercap:Q", scale=alt.Scale(type="log"),
+                    axis=alt.Axis(values=[100, 1000, 10000, 100000],
+                                  labelExpr="format(d, ',')"),
                     title="PIL pro capite (log)"),
             y=alt.Y("lifeExp:Q", title="vita attesa"),
             color=alt.Color("continent:N", scale=scala, title="continente"),
             tooltip=["country:N", "lifeExp:Q", "gdpPercap:Q", "pop:Q"],
         )
-        .properties(height=380, title=f"vita attesa vs PIL · {anno} · {cont}")
+        .properties(width="container", height=380,
+                    title=f"vita attesa vs PIL · {anno} · {cont}")
         .configure_axis(gridColor="#333", labelColor="#adb5bd", titleColor="#adb5bd")
         .configure_view(strokeWidth=0)
     )
