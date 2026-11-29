@@ -77,10 +77,12 @@ const sel = 'h1, td strong, td.ui-num, th, p, label, .ui-muted, .ui-badge, butto
   }}
   await new Promise(r => setTimeout(r, 600));
   const righe = []; let coppie = 0, minimo = 99, rotti = 0;
+  const pausa = (ms) => new Promise(r => setTimeout(r, ms));
   for (const f of frames) {{
     const doc = f.contentDocument, base = f.dataset.base;
-    for (const tema of ['light','dark']) {{
+    for (const tema of ['dark','light']) {{
       doc.documentElement.setAttribute('data-theme', tema);
+      await pausa(140);  // il tema cambia le variabili: si misura dopo
       let peggiore = 99, fail = [];
       for (const el of doc.querySelectorAll(sel)) {{
         coppie++;
