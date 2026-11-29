@@ -153,7 +153,13 @@ def main() -> int:
     seed = pal_spec.get("seed")
     quality: list[str] = []
     if logo_src and logo_src.exists():
-        quality += inspect_svg(logo_src.read_text(encoding="utf-8", errors="replace"), logo_spec.get("file", "logo.svg"))
+        if logo_src.suffix.lower() != ".svg":
+            quality.append(
+                f"**{logo_src.name}: logo raster** — la definizione è quella dei pixel; "
+                "chiedi la versione SVG o almeno una PNG a 4x dell'uso previsto"
+            )
+        else:
+            quality += inspect_svg(logo_src.read_text(encoding="utf-8", errors="replace"), logo_spec.get("file", "logo.svg"))
         if not seed and pal_spec.get("auto"):
             found = dominant_colors(logo_src.read_text(encoding="utf-8", errors="replace"))
             if found:
