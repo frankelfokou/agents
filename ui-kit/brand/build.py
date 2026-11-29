@@ -114,7 +114,7 @@ def lettermark(letters: str, bg: str, fg: str, radius: float = 4) -> str:
         f'aria-label="{letters}">'
         f'<rect width="{size}" height="{size}" rx="{radius}" fill="{bg}"/>'
         f'<text x="50%" y="50%" dy=".35em" text-anchor="middle" fill="{fg}" '
-        f'font-family="Inter, system-ui, sans-serif" font-weight="700" font-size="{font}">{letters}</text>'
+        f'font-family="Inter, \'DejaVu Sans\', Arial, sans-serif" font-weight="700" font-size="{font}">{letters}</text>'
         f"</svg>\n"
     )
 
@@ -125,7 +125,7 @@ def rasterize(svg: Path, out_png: Path, width: int) -> bool:
         return False
     out_png.parent.mkdir(parents=True, exist_ok=True)
     r = subprocess.run(
-        [resvg, "--width", str(width), "--background", "none", str(svg), str(out_png)],
+        [resvg, "--quiet", "--width", str(width), str(svg), str(out_png)],
         capture_output=True, text=True,
     )
     return r.returncode == 0
