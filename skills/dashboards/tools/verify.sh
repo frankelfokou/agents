@@ -1,9 +1,9 @@
-export LC_ALL=C
-# Interprete: su macOS i pacchetti stanno nel 3.14, quindi PYTHON=... esplicito
-PY="${PYTHON:-python3}"   # EPOCHREALTIME usa il separatore decimale della locale: senza questo, awk legge 0
 #!/usr/bin/env bash
 # verify.sh - avvia ogni tier, verifica che risponda 200 e riporta i tempi.
-# Uso: bash verify.sh [t0|t1|t2|t3|all]
+#   bash tools/verify.sh [t0|t1|t2|t3|all]
+#   PYTHON=/opt/homebrew/bin/python3.14 bash tools/verify.sh all   # macOS
+export LC_ALL=C          # locale italiana: senza questo i tempi misurati escono 0
+PY="${PYTHON:-python3}"
 set -uo pipefail
 
 TIERS="$(cd "$(dirname "${BASH_SOURCE[0]}")/../tiers" && pwd)"
