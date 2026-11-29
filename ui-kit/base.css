@@ -63,10 +63,13 @@ p:last-child { margin-bottom: 0; }
 /* I framework portano con sé la propria palette di testo (chiara per temi
    chiari): su un fondo scuro il testo sparisce. La palette è nostra, i
    componenti sono loro. */
-h1, h2, h3, h4, h5, h6, p, dl, dt, dd, ul, ol, li, figure, figcaption,
+/* !important è voluto: i framework colorano il testo con selettori discendenti
+   (body h1:not([cds-text]), .table td, …) a specificità maggiore. La palette
+   tipografica è del kit, i componenti restano loro. */
+body :is(h1, h2, h3, h4, h5, h6, p, dl, dt, dd, ul, ol, li, figure, figcaption,
 table, td, th, caption, label, legend, strong, b, em, small, time, output,
-code, kbd, samp, span:not([class]) {
-  color: inherit;
+code, kbd, samp, span:not([class])) {
+  color: inherit !important;
 }
 
 a { color: var(--color-info); text-decoration: none; }
