@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>T0 · statico · Gapminder</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{--bg:#1e1e1e;--panel:#2b2b2b;--line:#3a3a3a;--text:#e6e6e6;--muted:#adb5bd;
+      --ok:#2f9e44;--warn:#f08c00;--bad:#e03131;--info:#1c7ed6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 "Noto Sans",system-ui,sans-serif;padding:24px}
+h1{font-size:21px;margin:0 0 2px}
+.src{color:var(--muted);font-size:13px;margin-bottom:20px}
+.src a{color:var(--info)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px}
+.kpi{background:var(--panel);border-left:4px solid var(--info);padding:10px 14px;border-radius:6px}
+.kpi .v{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
+.kpi .l{font-size:12px;color:var(--muted)}
+.kpi.ok{border-color:var(--ok)}.kpi.warn{border-color:var(--warn)}.kpi.bad{border-color:var(--bad)}
+.bar{display:flex;flex-wrap:wrap;gap:16px;align-items:center;background:var(--panel);
+     padding:12px 16px;border-radius:8px;margin-bottom:18px;font-size:14px}
+.bar label{color:var(--muted)}
+input[type=range]{accent-color:var(--ok);width:220px}
+select{background:#242424;color:var(--text);border:1px solid var(--line);border-radius:4px;padding:4px 6px}
+.row{display:grid;grid-template-columns:1.35fr 1fr;gap:18px}
+@media(max-width:900px){.row{grid-template-columns:1fr}}
+.card{background:var(--panel);padding:14px;border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:5px 7px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--muted);font-weight:600}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+.err{color:var(--bad);font-size:14px}
+</style>
+</head>
+<body>
+<h1>T0 · pagina statica, zero dipendenze Python</h1>
+<div class="src" id="src">carico il dataset…</div>
+
+<div class="grid">
+  <div class="kpi"><div class="v" id="k-n">–</div><div class="l">paesi nel filtro</div></div>
+  <div class="kpi ok"><div class="v" id="k-life">–</div><div class="l">vita media (anni)</div></div>
+  <div class="kpi"><div class="v" id="k-gdp">–</div><div class="l">PIL pro capite medio ($)</div></div>
+  <div class="kpi warn"><div class="v" id="k-under">–</div><div class="l">sotto la soglia impostata</div></div>
+</div>
+
+<div class="bar">
+  <label for="year">anno <output id="year-v">2007</output></label>
+  <input id="year" type="range" min="1952" max="2007" step="5" value="2007">
+  <label for="cont">continente</label>
+  <select id="cont"><option value="all">tutti</option></select>
+  <label for="thr">soglia vita</label>
+  <input id="thr" type="range" min="30" max="90" step="1" value="65">
+  <output id="thr-v">65 anni</output>
+</div>
+
+<div class="row">
+  <div class="card"><canvas id="chart" height="300"></canvas></div>
+  <div class="card">
+    <table><thead><tr><th>paese</th><th class="num">vita</th><th class="num">PIL p.c.</th></tr></thead>
+    <tbody id="rows"></tbody></table>
+    <div class="src" id="note" style="margin-top:10px"></div>
+  </div>
+</div>
+
+<script>
+const CSV_URL = "https://raw.githubusercontent.com/plotly/datasets/master/gapminderDataFiveYear.csv";
+const COLORS = {Asia:"#1c7ed6",Europe:"#2f9e44",Africa:"#e03131",Americas:"#f08c00",Oceania:"#868e96"};
+let ROWS = [], chart;
+
+// CSV minimale: il dataset non ha virgole dentro i campi
+function parseCSV(text){
+  const [head, ...lines] = text.trim().split("\n");
+  const cols = head.split(",");
+  return lines.map(l=>{const v=l.split(",");const o={};cols.forEach((c,i)=>o[c]=v[i]);
+    o.year=+o.year;o.pop=+o.pop;o.lifeExp=+o.lifeExp;o.gdpPercap=+o.gdpPercap;return o;});
+}
+
+fetch(CSV_URL).then(r=>{ if(!r.ok) throw new Error("HTTP "+r.status); return r.text(); })
+  .then(t=>{
+    ROWS = parseCSV(t);
+    const conts = [...new Set(ROWS.map(r=>r.continent))].sort();
+    document.querySelector("#cont").insertAdjacentHTML("beforeend",
+      conts.map(c=>`<option value="${c}">${c}</option>`).join(""));
+    document.querySelector("#src").innerHTML =
+      `fonte: <a href="${CSV_URL}">gapminderDataFiveYear.csv</a> · n=${ROWS.length} righe · ` +
+      `caricato ${new Date().toISOString().slice(0,19).replace("T"," ")}`;
+    render();
+  })
+  .catch(e=>{ document.querySelector("#src").className="err";
+    document.querySelector("#src").textContent = "errore di caricamento: "+e.message+
+    " (senza rete serve la copia locale: vedi tier T1)"; });
+
+function render(){
+  const year = +document.querySelector("#year").value;
+  const cont = document.querySelector("#cont").value;
+  const thr  = +document.querySelector("#thr").value;
+  document.querySelector("#year-v").textContent = year;
+  document.querySelector("#thr-v").textContent = thr+" anni";
+
+  const cur = ROWS.filter(r=>r.year===year && (cont==="all"||r.continent===cont));
+  const base = ROWS.filter(r=>r.year===1952 && (cont==="all"||r.continent===cont));
+  const mean = (a,k)=>a.length? a.reduce((s,r)=>s+r[k],0)/a.length : 0;
+
+  document.querySelector("#k-n").textContent = cur.length;
+  document.querySelector("#k-life").textContent = mean(cur,"lifeExp").toFixed(1);
+  document.querySelector("#k-gdp").textContent = Math.round(mean(cur,"gdpPercap")).toLocaleString("it-IT");
+  const under = cur.filter(r=>r.lifeExp<thr);
+  const kUnder = document.querySelector("#k-under");
+  kUnder.textContent = under.length;
+  kUnder.parentElement.className = "kpi " + (under.length? "warn":"ok");
+
+  const dLife = mean(cur,"lifeExp") - mean(base,"lifeExp");
+  document.querySelector("#note").textContent =
+    `Δ vita vs 1952: ${dLife>=0?"+":""}${dLife.toFixed(1)} anni · ${under.length}/${cur.length} sotto ${thr} anni`;
+
+  const byCont = {};
+  cur.forEach(r=>{(byCont[r.continent] ||= []).push(r)});
+  const datasets = Object.entries(byCont).map(([c,arr])=>({
+    label:c, data:arr.map(r=>({x:r.gdpPercap,y:r.lifeExp,label:r.country})),
+    backgroundColor:COLORS[c]||"#868e96", pointRadius:5, pointHoverRadius:7
+  }));
+
+  const cfg = {
+    type:"scatter",
+    data:{datasets},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{labels:{color:"#adb5bd"}},
+        title:{display:true,text:`vita attesa vs PIL pro capite · ${year}`,color:"#e6e6e6"},
+        tooltip:{callbacks:{label:c=>`${c.raw.label}: ${c.raw.y.toFixed(1)} anni, ${Math.round(c.raw.x).toLocaleString("it-IT")} $`}}},
+      scales:{x:{type:"logarithmic",title:{display:true,text:"PIL pro capite (log)",color:"#adb5bd"},
+                 ticks:{color:"#adb5bd"},grid:{color:"#333"}},
+              y:{title:{display:true,text:"vita attesa",color:"#adb5bd"},
+                 ticks:{color:"#adb5bd"},grid:{color:"#333"}}}
+    }
+  };
+  if(chart){chart.data=cfg.data;chart.options=cfg.options;chart.update();}
+  else chart = new Chart(document.querySelector("#chart"), cfg);
+
+  document.querySelector("#rows").innerHTML =
+    [...cur].sort((a,b)=>b.gdpPercap-a.gdpPercap).slice(0,10).map(r=>
+      `<tr><td>${r.country}</td><td class="num">${r.lifeExp.toFixed(1)}</td>
+       <td class="num">${Math.round(r.gdpPercap).toLocaleString("it-IT")}</td></tr>`).join("");
+}
+["year","cont","thr"].forEach(id=>document.addEventListener("input",e=>{
+  if(e.target.id===id) render();
+}));
+</script>
+</body>
+</html>
