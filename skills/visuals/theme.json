@@ -1,0 +1,71 @@
+{
+  "$comment": "Tema di riferimento per i diagrammi Mermaid. Usato da mmdcheck per renderizzare e verificare; gli stessi valori sono il preset di colori da usare nei diagrammi. Sfondo atteso: #1e1e1e (dark).",
+  "theme": "base",
+  "themeVariables": {
+    "fontFamily": "Noto Sans, DejaVu Sans, Helvetica, sans-serif",
+    "fontSize": "18px",
+    "background": "#1e1e1e",
+    "mainBkg": "#2b2b2b",
+    "primaryColor": "#2b2b2b",
+    "primaryTextColor": "#e6e6e6",
+    "primaryBorderColor": "#868e96",
+    "secondaryColor": "#343a40",
+    "secondaryTextColor": "#e6e6e6",
+    "tertiaryColor": "#262626",
+    "tertiaryTextColor": "#e6e6e6",
+    "lineColor": "#adb5bd",
+    "textColor": "#e6e6e6",
+    "nodeBorder": "#868e96",
+    "nodeTextColor": "#e6e6e6",
+    "clusterBkg": "#262626",
+    "clusterBorder": "#868e96",
+    "titleColor": "#e6e6e6",
+    "edgeLabelBackground": "#2b2b2b",
+    "actorBkg": "#2b2b2b",
+    "actorBorder": "#868e96",
+    "actorTextColor": "#e6e6e6",
+    "signalColor": "#adb5bd",
+    "signalTextColor": "#e6e6e6",
+    "labelBoxBkgColor": "#2b2b2b",
+    "labelBoxBorderColor": "#868e96",
+    "labelTextColor": "#e6e6e6",
+    "noteBkgColor": "#3b3b1f",
+    "noteTextColor": "#e6e6e6",
+    "noteBorderColor": "#f08c00",
+    "activationBkgColor": "#343a40",
+    "sequenceNumberColor": "#1e1e1e"
+  },
+  "flowchart": {
+    "htmlLabels": true,
+    "curve": "basis",
+    "nodeSpacing": 50,
+    "rankSpacing": 60,
+    "padding": 10
+  },
+  "sequence": {
+    "diagramMarginX": 30,
+    "diagramMarginY": 20,
+    "actorMargin": 60,
+    "messageMargin": 35,
+    "boxMargin": 10
+  },
+  "gantt": {
+    "fontSize": 16,
+    "barHeight": 26
+  },
+  "pie": {
+    "textPosition": 0.6
+  },
+  "quadrantChart": {
+    "chartWidth": 600,
+    "chartHeight": 600
+  },
+  "palette": {
+    "$comment": "Palette semantica: usare con classDef ... stroke:#<hex>,stroke-width:3px",
+    "ok": "#2f9e44",
+    "warn": "#f08c00",
+    "bad": "#e03131",
+    "info": "#1c7ed6",
+    "muted": "#868e96"
+  }
+}
