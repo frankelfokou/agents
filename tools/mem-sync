@@ -139,49 +139,70 @@ def cmd_import(con: sqlite3.Connection, records: list[dict] | None = None,
 
 # ---------------------------------------------------------------- sync
 
-def cmd_sync(con: sqlite3.Connection) -> int:
+def _import_remote(con: sqlite3.Connection) -> int:
+    """Assorbe memory/global.ndjson di origin/main nel DB locale."""
+    remote = git("show", "origin/main:memory/global.ndjson")
+    if remote.returncode != 0 or not remote.stdout.strip():
+        return 0
+    with tempfile.NamedTemporaryFile("w", suffix=".ndjson", delete=False) as fh:
+        fh.write(remote.stdout)
+        tmp_path = Path(fh.name)
+    try:
+        new, upd = cmd_import(con, read_mirror(tmp_path), "origin/main")
+    finally:
+        tmp_path.unlink(missing_ok=True)
+    return new + upd
+
+
+def _commit_mirror(msg: str) -> bool:
+    if not git("status", "--porcelain", "memory/global.ndjson").stdout.strip():
+        return False
+    git("add", "memory/global.ndjson")
+    git("commit", "-q", "-m", msg)
+    return True
+
+
+def cmd_sync(con: sqlite3.Connection, tries: int = 3) -> int:
     # 1. il DB locale diventa il file specchio
     cmd_export(con)
 
-    # 2. prima di committare, assorbo quello che c'e' su origin: così il file
-    #    rigenerato è già un sovrainsieme e ogni conflitto si risolve tenendo
-    #    la versione locale.
-    git("fetch", "-q", "origin")
-    remote = git("show", "origin/main:memory/global.ndjson")
-    if remote.returncode == 0 and remote.stdout.strip():
-        with tempfile.NamedTemporaryFile("w", suffix=".ndjson", delete=False) as fh:
-            fh.write(remote.stdout)
-            tmp_path = Path(fh.name)
-        try:
-            new, upd = cmd_import(con, read_mirror(tmp_path), "origin/main")
-        finally:
-            tmp_path.unlink(missing_ok=True)
-        if new or upd:
+    pushed = False
+    for attempt in range(tries):
+        # 2. assorbo origin PRIMA di committare: il file rigenerato è così un
+        #    sovrainsieme remoto+locale e ogni conflitto si risolve tenendo
+        #    la versione locale.
+        git("fetch", "-q", "origin")
+        if _import_remote(con):
             cmd_export(con)
 
-    # 3. commit locale (git-sync-rs farà comunque la sua parte)
-    if git("status", "--porcelain", "memory/global.ndjson").stdout.strip():
-        git("add", "memory/global.ndjson")
-        git("commit", "-q", "-m", "memory: specchio L2 (mem-sync)")
+        # 3. commit locale (git-sync-rs farà comunque la sua parte)
+        _commit_mirror("memory: specchio L2 (mem-sync)")
 
-    # 4. allineamento con rebase "tieni il locale" (sicuro: siamo un sovrainsieme)
-    pull = git("pull", "-q", "--rebase", "-X", "ours", "origin", "main")
-    if pull.returncode != 0:
-        git("rebase", "--abort")
-        merge = git("merge", "-q", "-X", "ours", "origin/main")
-        if merge.returncode != 0:
-            print(f"⚠ pull non riuscito: {(pull.stderr or merge.stderr).strip()[:140]}")
+        # 4. allineamento: rebase "tieni il locale", fallback merge
+        pull = git("pull", "-q", "--rebase", "-X", "ours", "origin", "main")
+        if pull.returncode != 0:
+            git("rebase", "--abort")
+            merge = git("merge", "-q", "-X", "ours", "origin/main")
+            if merge.returncode != 0:
+                print(f"⚠ allineamento non riuscito: {(pull.stderr or merge.stderr).strip()[:120]}")
 
-    # 5. dopo il pull possono essere arrivati fatti nuovi
-    if MIRROR.exists():
-        cmd_import(con, source="post-pull")
-        if write_mirror(build_mirror(con)):
-            git("add", "memory/global.ndjson")
-            git("commit", "-q", "-m", "memory: specchio L2 (post-pull)")
+        # 5. dopo il pull possono essere arrivati fatti nuovi
+        if MIRROR.exists():
+            cmd_import(con, source="post-pull")
+            if write_mirror(build_mirror(con)):
+                _commit_mirror("memory: specchio L2 (post-pull)")
 
-    push = git("push", "-q", "origin", "HEAD:main")
-    if push.returncode != 0:
-        print(f"⚠ push non riuscito: {push.stderr.strip()[:140]}")
+        # 6. push, con ritentativo: git-sync-rs può aver spinto nel frattempo
+        push = git("push", "-q", "origin", "HEAD:main")
+        if push.returncode == 0:
+            pushed = True
+            break
+        if attempt + 1 < tries:
+            print(f"↻ push rifiutato, ritento ({attempt + 2}/{tries})")
+            time.sleep(1 + attempt)
+
+    if not pushed:
+        print("⚠ push non riuscito dopo i tentativi: il prossimo giro del timer rimedierà")
 
     n = con.execute("SELECT count(*) FROM facts").fetchone()[0]
     print(f"sync ok · {n} fatti · ndjson {MIRROR.stat().st_size if MIRROR.exists() else 0} byte")
