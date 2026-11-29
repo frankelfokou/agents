@@ -153,7 +153,7 @@ def main() -> int:
         print(f"  natura: {best['why']}")
     if best.get("avoid"):
         print(f"  evitala se: {', '.join(best['avoid'])}")
-    print(f"  installa: {best['install']}")
+    print(f"  installa: {best.get('install') or 'vedi documentazione'}")
     print(f"  pagina di partenza: ui/dashboard.html")
     print()
     print("alternative, in ordine:")
