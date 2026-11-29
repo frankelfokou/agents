@@ -18,6 +18,47 @@ Regole operative per rendere comprensibile un contenuto complesso. Vale per le
 risposte in chat, per i documenti (`README.md`, `AGENTS.md`, `REVIEW.md`) e per
 le pagine web interne.
 
+## 0. Regola zero: dati prima dei colori
+
+Una figura senza numeri racconta un'opinione. Ogni visualizzazione e ogni
+affermazione deve portare, dove ha senso:
+
+| Campo | Esempio | Perché |
+| --- | --- | --- |
+| **valore + unità** | `26/26 backup ok`, `180 MB`, `1.3:1` | senza unità il numero non è verificabile |
+| **base di confronto** | `prima: 12 s → dopo: 4 s (−67%)` | un valore solo non dice se è buono |
+| **finestra temporale** | `dal 15 nov`, `ultime 24 h` | un dato senza data non è un dato |
+| **numerosità** | `n=47 risposte`, `3 host` | distingue un caso da un campione |
+| **fonte** | `journalctl -u rclone`, `~/.config/…`, `mmdcheck` | rende il dato ricontrollabile |
+| **incertezza** | `non misurato`, `stima`, `±2` | dichiarare il buco vale più di un numero inventato |
+
+Divieti:
+
+- aggettivi senza misura: «lento», «molto», «significativo», «robusto» → vanno
+  sostituiti da una misura o da un confronto
+- percentuali senza base: `+30%` di cosa, su quale periodo
+- medie senza dispersione: accanto alla media va la mediana o il massimo
+- un solo campione presentato come regola
+
+Struttura di ogni affermazione: **affermazione → misura → fonte → caveat**.
+
+### Strumenti di confronto
+
+| Strumento | Quando |
+| --- | --- |
+| tabella con colonna **Δ** (assoluto e %) | due o più configurazioni da paragonare |
+| **prima / dopo** con data | una modifica già applicata |
+| **baseline vs misurato** | verificare se un intervento ha funzionato |
+| **indice** (valore / riferimento = 1.0) | confrontare grandezze con unità diverse |
+| **ranking ordinato** con la metrica in chiaro | capire chi pesa di più |
+| **distribuzione** (min · mediana · max · n) | quando la media nasconde il caso peggiore |
+| **quadrant** impatto / sforzo | decidere fra più interventi |
+| **sparkline** `▁▂▃▅▇` con i valori agli estremi | andamento in una riga |
+| **sankey** con i quantitativi sui rami | dove finisce un totale |
+| tabella **costo / beneficio** con soglia | scegliere se fare un lavoro |
+
+Regola: se un numero può essere messo in tabella, non va in prosa.
+
 ## 1. Prima di disegnare: ordine del discorso
 
 Un solo filo, nell'ordine in cui il lettore ha bisogno delle informazioni:
