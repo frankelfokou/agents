@@ -99,7 +99,8 @@ rg -n '#[0-9a-fA-F]{3,8}\b|rgba?\(|hsl\(' --glob '!ui/**' src/ templates/
 rg -n 'box-shadow' --glob '!ui/**' src/ templates/   # solo l'anello di focus è ammesso
 
 # 2. Nessun gradiente, nessun radius fuori scala
-rg -n 'gradient|border-radius:\s*(?!var)' src/ templates/
+rg -n 'gradient' src/ templates/          # deve essere vuoto
+rg -n 'border-radius:\s*[0-9]' src/ templates/
 
 # 3. Contrasto: testo su sfondo ≥ 4.5:1, testo grande ≥ 3:1
 #    (i token sono scelti per rispettarlo; una modifica alla palette va riverificata)
