@@ -3,7 +3,7 @@
 
 Standard library only (no node, no websockets package) so it runs on the Mac too.
 
-  python3 sp_install.py <plugin.zip> [--port 9222]
+  python3 sp-plugin-install.py <plugin.zip> [--port 9222]
 
 Flow: open #/config -> click the "Plugins" entry -> set the file input via
 DOM.setFileInputFiles -> accept the security dialog -> read the plugin cache.
