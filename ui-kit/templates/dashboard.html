@@ -52,11 +52,11 @@
         <svg class="ui-icon ui-icon-sm ui-faint"><use href="icons/tabler-sprite.svg#i-search"></use></svg>
         <input type="search" placeholder="Filtra per nome, namespace, commit" style="width:320px" aria-label="Filtra servizi">
       </div>
-      <div class="ui-row" style="gap:6px">
-        <button class="ui-btn ui-btn-sm">Tutti</button>
-        <button class="ui-btn ui-btn-sm ui-btn-ghost">Sani</button>
-        <button class="ui-btn ui-btn-sm ui-btn-ghost">Degradati</button>
-        <button class="ui-btn ui-btn-sm ui-btn-ghost">Falliti</button>
+      <div class="ui-row" id="filtri" role="group" aria-label="Filtra per stato" style="gap:6px">
+        <button class="ui-btn ui-btn-sm" aria-pressed="true" data-stato="tutti">Tutti</button>
+        <button class="ui-btn ui-btn-sm" aria-pressed="false" data-stato="sano">Sani</button>
+        <button class="ui-btn ui-btn-sm" aria-pressed="false" data-stato="degradato">Degradati</button>
+        <button class="ui-btn ui-btn-sm" aria-pressed="false" data-stato="fallito">Falliti</button>
       </div>
     </div>
 
@@ -164,6 +164,23 @@
 
 <script>
   // Toggle tema: i token seguono prefers-color-scheme, l'attributo lo forza.
+  // Filtro: selezione esclusiva. Lo stato vive in aria-pressed, non in una
+  // classe: un solo pulsante può essere premuto, e il lettore di schermo lo sa.
+  const filtri = document.getElementById('filtri');
+  filtri.addEventListener('click', (evento) => {
+    const scelto = evento.target.closest('button');
+    if (!scelto) return;
+    for (const b of filtri.querySelectorAll('button')) {
+      b.setAttribute('aria-pressed', String(b === scelto));
+    }
+    const stato = scelto.dataset.stato;
+    for (const riga of document.querySelectorAll('tbody tr')) {
+      const badge = riga.querySelector('.ui-badge');
+      const valore = badge ? badge.textContent.trim() : '';
+      riga.hidden = stato !== 'tutti' && valore !== stato;
+    }
+  });
+
   const select = document.getElementById('theme');
   select.addEventListener('change', () => {
     const value = select.value;

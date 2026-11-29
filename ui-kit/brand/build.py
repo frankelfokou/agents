@@ -206,8 +206,16 @@ def main() -> int:
     # ---- asset ----
     if logo_src and logo_src.exists():
         raw = logo_src.read_text(encoding="utf-8", errors="replace")
-        (out / "assets" / "logo.svg").write_text(sanitize_svg(raw), encoding="utf-8")
-        css += ["", ':root { --brand-logo: url("assets/logo.svg"); }']
+        sanitized = sanitize_svg(raw)
+        (out / "assets" / "logo.svg").write_text(sanitized, encoding="utf-8")
+        ratio = None
+        vb = re.search(r'viewBox="([\d.]+) ([\d.]+) ([\d.]+) ([\d.]+)"', sanitized)
+        if vb and float(vb.group(4)) > 0:
+            ratio = float(vb.group(3)) / float(vb.group(4))
+        logo_for_css = "assets/logo-mono.svg" if (mono_src and mono_src.exists()) else "assets/logo.svg"
+        css += ["", f':root {{ --brand-logo: url("{logo_for_css}"); }}']
+        if ratio:
+            css += [f":root {{ --brand-logo-ratio: {ratio:.3f}; }}"]
         if mono_src and mono_src.exists():
             (out / "assets" / "logo-mono.svg").write_text(
                 sanitize_svg(mono_src.read_text(encoding="utf-8", errors="replace"), mono="currentColor"),

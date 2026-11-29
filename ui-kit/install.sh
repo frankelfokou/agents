@@ -77,7 +77,7 @@ if [ -n "$BRAND" ]; then
         "$TARGET/dashboard.html" && rm -f "$TARGET/dashboard.html.bak"
     # il logo prende il posto del nome prodotto nell'header della pagina demo
     nome=$(python3 -c "import json;print(json.load(open('$BRAND')).get('name',''))")
-    sed -i.bak "s|<strong>deploy</strong>|<img src=\"brand/assets/logo.svg\" alt=\"$nome\" style=\"height:16px;width:auto\">|" \
+    sed -i.bak "s|<strong>deploy</strong>|<span class=\"ui-brand-logo\" role=\"img\" aria-label=\"$nome\"></span>|" \
         "$TARGET/dashboard.html" && rm -f "$TARGET/dashboard.html.bak"
     # favicon brandizzata: SVG per i browser moderni, PNG per il resto
     sed -i.bak 's|<title>|<link rel="icon" href="brand/assets/favicon.svg">\n<link rel="apple-touch-icon" href="brand/assets/apple-touch-icon-180.png">\n<title>|' \

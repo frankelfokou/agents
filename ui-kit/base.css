@@ -88,6 +88,7 @@ pre {
   border: 1px solid var(--color-border);
   border-radius: var(--radius-2);
   background: var(--color-surface2);
+  color: var(--color-text); /* esplicito: i framework lo scuriscono/schiariscono per conto loro */
   overflow: auto;
   max-height: 420px;
 }
@@ -239,6 +240,18 @@ button:focus-visible, .ui-btn:focus-visible, a:focus-visible, input:focus-visibl
   box-shadow: var(--ring);
 }
 
+/* Gruppo di pulsanti a selezione esclusiva: lo stato sta in aria-pressed,
+   così lo legge anche il lettore di schermo. */
+.ui-btn[aria-pressed="true"] {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-accent-fg);
+}
+.ui-btn[aria-pressed="true"]:hover {
+  background: var(--color-accent-hover);
+  border-color: var(--color-accent-hover);
+}
+
 .ui-btn-primary { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-fg); }
 .ui-btn-primary:hover { background: var(--color-accent-hover); border-color: var(--color-accent-hover); }
 .ui-btn-danger { color: var(--color-fail); border-color: var(--color-fail); background: transparent; }
@@ -339,6 +352,17 @@ dialog::backdrop { background: rgb(0 0 0 / 55%); }
 dialog > header { padding: var(--space-5); border-bottom: 1px solid var(--color-border); font-weight: 600; }
 dialog > .body { padding: var(--space-5); }
 dialog > footer { display: flex; justify-content: flex-end; gap: var(--space-4); padding: var(--space-5); border-top: 1px solid var(--color-border); }
+
+/* Logo di brand: un solo asset monocromatico, colorato dal testo corrente.
+   Con <img> un SVG con currentColor resterebbe nero; con mask segue il tema. */
+.ui-brand-logo {
+  display: inline-block;
+  height: 18px;
+  aspect-ratio: var(--brand-logo-ratio, 4);
+  background-color: currentColor;
+  -webkit-mask: var(--brand-logo) no-repeat center / contain;
+  mask: var(--brand-logo) no-repeat center / contain;
+}
 
 /* Icone: sprite SVG, dimensione dal testo. */
 .ui-icon { width: 16px; height: 16px; flex: 0 0 auto; stroke: currentColor; fill: none; }
