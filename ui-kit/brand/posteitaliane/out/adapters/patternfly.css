@@ -7,11 +7,6 @@
   --pf-t--global--color--status--success--default: #107e3b;
   --pf-t--global--color--status--danger--default: #af3c3a;
   --pf-t--global--color--status--warning--default: #896104;
-  --pf-t--global--background--color--primary--default: #f6f9ff;
-  --pf-t--global--background--color--primary--hover: #eaf2fe;
-  --pf-t--global--background--color--secondary--default: #fdfeff;
-  --pf-t--global--text--color--regular: #111e35;
-  --pf-t--global--border--color--default: #d5e0f3;
 }
 
 [data-theme="dark"] {
@@ -21,11 +16,6 @@
   --pf-t--global--color--status--success--default: #7cd591;
   --pf-t--global--color--status--danger--default: #ffa099;
   --pf-t--global--color--status--warning--default: #e9b452;
-  --pf-t--global--background--color--primary--default: #0a1321;
-  --pf-t--global--background--color--primary--hover: #1c283c;
-  --pf-t--global--background--color--secondary--default: #121c2d;
-  --pf-t--global--text--color--regular: #e7edf7;
-  --pf-t--global--border--color--default: #29374e;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -36,10 +26,5 @@
     --pf-t--global--color--status--success--default: #7cd591;
     --pf-t--global--color--status--danger--default: #ffa099;
     --pf-t--global--color--status--warning--default: #e9b452;
-    --pf-t--global--background--color--primary--default: #0a1321;
-    --pf-t--global--background--color--primary--hover: #1c283c;
-    --pf-t--global--background--color--secondary--default: #121c2d;
-    --pf-t--global--text--color--regular: #e7edf7;
-    --pf-t--global--border--color--default: #29374e;
   }
 }

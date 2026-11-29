@@ -134,11 +134,10 @@ ADAPTERS = {
         "--pf-t--global--color--status--success--default": "ok",
         "--pf-t--global--color--status--danger--default": "fail",
         "--pf-t--global--color--status--warning--default": "warn",
-        "--pf-t--global--background--color--primary--default": "bg",
-        "--pf-t--global--background--color--primary--hover": "surface2",
-        "--pf-t--global--background--color--secondary--default": "surface",
-        "--pf-t--global--text--color--regular": "text",
-        "--pf-t--global--border--color--default": "border",
+        # NOTA: superfici e testo NON sono mappati. In PatternFly i label
+        # derivano lo sfondo dalla superficie e il testo dal testo: forzarli
+        # rende illeggibili i label (verificato). Il tema completo di un
+        # framework si fa con la sua API di theming, non con override CSS.
     }),
     "carbon": ("carbon.min.css", {
         "--cds-background": "bg", "--cds-layer": "surface",
