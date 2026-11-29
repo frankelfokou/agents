@@ -1,14 +1,53 @@
 # Skills
 
 Competenze riutilizzabili dagli agenti. Una sottocartella per skill, ciascuna con un file `SKILL.md`.
+Stato al 2026-11-29: **21 skill** in `skills/`, più 4 di sistema fornite dall'app (`browser`,
+`context7-mcp`, `opencode`, `report`).
 
 ## Skill scritte qui
 
-| Skill | Cosa porta | Asset esterni |
+| Skill | Cosa porta | Asset e riferimenti |
 |---|---|---|
-| `ui-internal` | Interfacce per tool interni: scelta dello scheletro CSS, regole di densità, anti-pattern, checklist | `../ui-kit/` (mirato dalla skill con path relativi): CSS vendorizzati, token DTCG, font, sprite icone, template, `install.sh` |
-| `ui-brand` | Brandizzazione: ricerca e verifica degli asset ufficiali, estrazione palette, generazione di brand.css, logo, marchio e icone | `../ui-kit/brand/` : `fetch.py`, `build.py`, una cartella per brand con `brand.json` |
-| `ui-review` | Revisione misurata di una pagina: contrasto reale chiaro/scuro, densità, pattern vietati, sfondo del canvas | nessuno: usa il browser in-app e `rg` |
+| `ui` | Interfacce per tool interni: scelta dello scheletro CSS, token e densità, brandizzazione, revisione misurata del contrasto | `../ui-kit/` (path relativi): CSS vendorizzati, token DTCG, font, sprite icone, template, `install.sh`; in `references/`: `DESIGN.md`, `anti-patterns.md`, `brand.md`, `review.md` |
+| `infra-review` | Revisione read-only prima di applicare: Dockerfile e runtime, manifest Kubernetes, piani Terraform | `references/dockerfile.md`, `references/kubernetes.md`, `references/terraform.md` |
+| `web-crawling` | Crawling di pagine web: `r.jina.ai` per i siti semplici, Crawl4AI locale (`crwl`) per quelli complessi, domanda all'utente prima di procedere | Crawl4AI in user-site, Chromium di Playwright |
+| `rust-loop` | Verifica di una modifica Rust: fmt, clippy, test, combinazioni di feature, diff minimo | nessuno: usa il toolchain del progetto |
+| `markitdown` | Conversione di documenti in Markdown: PDF, Office, HTML, EPUB, audio, URL | `markitdown` in user-site; scritta sopra la documentazione di [microsoft/markitdown](https://github.com/microsoft/markitdown), MIT |
+| `diagrams` | Diagrammi di architettura in Python, resi con Graphviz e icone dei provider | `diagrams` in user-site, `dot`; scritta sopra la documentazione di [mingrammer/diagrams](https://github.com/mingrammer/diagrams), MIT |
+
+## Gestite da un lock esterno
+
+| Skill | Fonte | Regola |
+|---|---|---|
+| `openspec`, `openspec-propose`, `openspec-apply-change`, `openspec-update-change`, `openspec-archive-change`, `openspec-sync-specs`, `openspec-explore` | Fission-AI/OpenSpec v2.2.0, in `.skill-lock.json` con hash per cartella | **Non si modificano e non si fondono**: un aggiornamento le sovrascrive e rompe il lock. Se una non serve si disabilita, non si unisce. |
+
+## Routing: quale skill per quale richiesta
+
+**Diagrammi** — tre strumenti, tre deliverable diversi:
+
+| Serve | Skill |
+|---|---|
+| diagramma con le icone reali dei servizi (AWS, Azure, GCP, Kubernetes, on-prem), rigenerabile da uno script | `diagrams` |
+| flusso, sequenza, ER, stato, C4, mindmap, timeline in un file `.mmd` | `mermaid` |
+| file `.drawio` modificabile a mano nell'app desktop, con export PNG/SVG/PDF | `drawio` |
+
+**Documenti** — leggere e produrre sono due lavori diversi:
+
+| Serve | Skill |
+|---|---|
+| leggere il testo di un PDF, docx, xlsx, pptx, HTML, EPUB, audio, URL | `markitdown` |
+| produrre o modificare un file Word, Excel, PowerPoint o PDF con la sua formattazione | `docx`, `xlsx`, `pptx`, `pdf` |
+
+**Infrastruttura e UI** — una skill per area, con i dettagli nei riferimenti: `infra-review`
+(Dockerfile, Kubernetes, Terraform) e `ui` (costruire, brandizzare, rivedere).
+
+## Storia dei consolidamenti
+
+| Data | Consolidamento | Motivo |
+|---|---|---|
+| 2026-11-25 | `humanizer` → `humanize-skills` | i 26 pattern con gli esempi prima/dopo sono diventati `humanize-skills/references/patterns-catalog.md`; la skill separata è stata rimossa. Il catalogo è diagnostico: non scavalca il gate "no-edit" né l'ordine di caricamento, e non si legge all'apertura |
+| 2026-11-29 | `ui-internal` + `ui-brand` + `ui-review` → `ui` | violavano la regola di autonomia (si rimandavano a vicenda) e duplicavano i controlli `rg` sui pattern vietati. Ora: un corpo con i tre lavori, quattro riferimenti |
+| 2026-11-29 | `container-hardening` + `k8s-manifest` + `terraform-plan` → `infra-review` | stessa forma di revisione read-only (rilievo = dove + gravità + patch), tre checklist distinte in riferimenti separati |
 
 ## Formato di SKILL.md
 
@@ -27,7 +66,11 @@ Istruzioni operative, passi, esempi e criteri di verifica.
 
 - La `description` deve spiegare **quando** la skill va caricata, non solo cosa fa.
 - Le istruzioni devono essere verificabili e non ambigue.
-- Una skill deve restare autonoma: non dipendere da altre skill non dichiarate.
+- Una skill deve restare autonoma: non dipendere da altre skill non dichiarate. Se due skill si
+  rimandano a vicenda per il flusso principale, sono una skill sola.
+- Il corpo di `SKILL.md` resta corto: il dettaglio che serve solo in certi casi va in
+  `references/` e si legge su richiesta.
+- Una skill che ha dipendenze le dichiara in una sezione **Dipendenze**.
 
 ## Ricerca preventiva su GitHub
 
@@ -48,10 +91,8 @@ Skill importate da repository esterni, non scritte in questa cartella. Vanno agg
 | Skill | Fonte | Licenza | Importata |
 |---|---|---|---|
 | `docx`, `pdf`, `pptx`, `xlsx` | [anthropics/skills](https://github.com/anthropics/skills) — cartella `skills/`, commit `e4bb5d9` | Apache 2.0 (`LICENSE.txt` in ogni skill) | 2026-11-25 |
-| `markitdown` | [microsoft/markitdown](https://github.com/microsoft/markitdown) — skill scritta qui sopra la documentazione ufficiale, non copiata da terzi | MIT (MarkItDown) | 2026-11-25 |
 | `drawio` | [jgraph/drawio-mcp](https://github.com/jgraph/drawio-mcp) — `plugins/claude-code/skills/drawio/` | Apache 2.0 | 2026-11-25 |
 | `mermaid` | [softaworks/agent-toolkit](https://github.com/softaworks/agent-toolkit) — `skills/mermaid-diagrams/` | MIT | 2026-11-25 |
-| `diagrams` | [mingrammer/diagrams](https://github.com/mingrammer/diagrams) — skill scritta qui sopra la documentazione ufficiale | MIT (diagrams) | 2026-11-25 |
 | `humanize-skills` | [gencharitaci/humanize-skills](https://github.com/gencharitaci/humanize-skills) — `skills/humanize-skills/`, commit `a9f9748`; include `references/patterns-catalog.md`, ereditato dalla vecchia skill `humanizer` (MIT) | CC BY 4.0, © Adem Kurtipek (`LICENSE.md` incluso nella skill) | 2026-11-25 |
 
 ### Adattamenti per opencode
@@ -60,12 +101,10 @@ Le skill importate assumono l'ambiente dell'agente di origine: sandbox Anthropic
 
 | Skill | Adattamento |
 |---|---|
-| `docx`, `pdf`, `pptx`, `xlsx` | Blocco `## Ambiente locale (opencode, macOS)` in testa al `SKILL.md`, che ha la precedenza sul resto: Python 3.14 di Homebrew con le librerie in user-site, comando `pip` corretto (il `pip install` nudo risponde `externally-managed-environment`), moduli npm globali via `NODE_PATH`, binari reali (`soffice`, `pandoc`, `qpdf`, `pdftoppm`, `tesseract`), subagent di opencode al posto di quello citato dall'upstream. |
+| `docx`, `pdf`, `pptx`, `xlsx` | Blocco `## Ambiente locale (opencode)` in testa al `SKILL.md`, che ha la precedenza sul resto: Python di Homebrew con le librerie in user-site, comando `pip` corretto (il `pip install` nudo risponde `externally-managed-environment`), moduli npm globali via `NODE_PATH`, binari reali (`soffice`, `pandoc`, `qpdf`, `pdftoppm`, `tesseract`), subagent di opencode al posto di quello citato dall'upstream. |
 | `docx` | `scripts/comment.py` firma i commenti come `opencode` (iniziali `OC`) invece di `Claude`. |
-| `humanizer` → `humanize-skills` | Consolidata il 2026-11-25: i 26 pattern con gli esempi prima/dopo sono diventati `humanize-skills/references/patterns-catalog.md` (provenienza e licenza MIT dichiarate in testa al file), la skill separata è stata rimossa. Il catalogo è diagnostico: non scavalca il gate "no-edit" né l'ordine di caricamento, e non viene letto all'apertura. |
 | `drawio` | Descrizione senza l'eccezione "chat con resa inline" e senza i riferimenti a Claude Code/Codex/Copilot; paragrafo "Inline viewer first" sostituito con "No inline viewer" (la TUI di opencode non mostra diagrammi); esempi di formato senza i comandi slash `/drawio:drawio`; blocco ambiente con la CLI `drawio` del cask, Chrome per la conversione e rimando alla skill `mermaid`. |
 | `mermaid` | `name` allineato alla cartella (`mermaid`); blocco ambiente con `mmdc` 12.2 (render, validazione, temi, modalità Markdown) e la nota che la resa inline non esiste; sezione "Exporting and Rendering" riscritta sui comandi locali. |
-| `diagrams` | Scritta ex novo per opencode: API verificata sulla versione installata (0.25.1), `show=False` obbligatorio, `scripts/nodes.py` per esplorare i nodi dei provider. |
 | `humanize-skills` | Nessun adattamento: è prompt-only, non richiama tool né percorsi di altri agenti. Aggiunto `LICENSE.md` per l'attribuzione richiesta dalla CC BY 4.0. |
 | tutte | `validate-skill.py` nella radice del repo verifica il formato opencode: `SKILL.md` presente, frontmatter con `name` e `description`, `name` uguale al nome della cartella (l'ID di opencode viene dal path), nessun residuo di packaging per altri agenti, link relativi esistenti, nessun path di un'altra macchina. Uso: `python3 validate-skill.py [cartella ...]`. |
 
@@ -80,14 +119,41 @@ Se una skill richiede strumenti, librerie o pacchetti non presenti nell'ambiente
 
 Ogni skill che ha dipendenze deve dichiararle in una sezione **Dipendenze** del proprio `SKILL.md`, con il comando di installazione per i sistemi supportati.
 
-### Ambiente Python di questa macchina
+### Python: user-site, niente venv
 
-Il `python3` di sistema (3.9, EOL) non basta: le skill documento richiedono ≥3.10. Il PATH in `~/.zshrc` mette davanti `/opt/homebrew/opt/python@3.14/libexec/bin` (Python 3.14 di Homebrew), e i pacchetti sono installati in user-site con `--user --break-system-packages`, **senza venv**:
+Le librerie si installano con `pip` in **user-site**: niente venv, niente `uv`/`uvx` (regola di
+macchina, vale per tutti i pacchetti passati e futuri). Gli script finiscono nel bin dell'utente, che
+è già nel `PATH`.
+
+| Macchina | Interprete | Dove finiscono pacchetti e script |
+|---|---|---|
+| Linux | `python3` (3.15 di sistema) | `~/.local/lib/python3.15/site-packages`, script in `~/.local/bin` |
+| macOS | `/opt/homebrew/bin/python3.14` | `~/Library/Python/3.14/lib/python/site-packages`, script in `~/Library/Python/3.14/bin` (nel `PATH` da `~/.zshrc`) |
+
+Pacchetti comuni alle due macchine (Linux: `python3 -m pip install --user …`; macOS:
+`/opt/homebrew/bin/python3.14 -m pip install --user --break-system-packages …`):
 
 ```bash
-python3 -m pip install --user --break-system-packages \
-  openpyxl pandas python-docx python-pptx Pillow lxml defusedxml \
-  'markitdown[all]' pypdf pdfplumber reportlab pypdfium2 pytesseract pdf2image diagrams
+openpyxl pandas python-docx python-pptx Pillow defusedxml 'markitdown[all]' \
+pypdf pdfplumber reportlab pypdfium2 pytesseract pdf2image diagrams crawl4ai
 ```
 
-Binari di sistema installati con Homebrew: `pandoc`, `poppler` (`pdftoppm`, `pdftotext`, `pdfimages`), `qpdf`, `tesseract` (OCR), `libreoffice` (`soffice`), `graphviz` (`dot`), `drawio` (cask draw.io Desktop, CLI per convertire ed esportare). Pacchetti npm globali: `docx`, `pptxgenjs`, `pdf-lib`, `@mermaid-js/mermaid-cli` (`mmdc`).
+Due eccezioni, solo Linux con Python 3.15: installare prima `lxml==6.2.0` (la 6.2.1 non ha wheel
+cp315 e chiederebbe `libxml2-devel`) e usare `PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1` per far
+compilare `fastuuid`, che altrimenti si ferma su `pyo3` ("maximum supported version 3.14"). Su
+macOS le wheel cp314 esistono per entrambi e non serve nulla. Dettagli in
+`web-crawling/SKILL.md`.
+
+### Binari di sistema
+
+| Cosa | macOS | Linux |
+|---|---|---|
+| `pandoc`, poppler (`pdftoppm`, `pdftotext`, `pdfimages`), `qpdf`, `tesseract`, `libreoffice`, `graphviz` (`dot`), `drawio` | installati (Homebrew/cask) | **mancano** tranne `dot`; servono `sudo dnf install pandoc poppler-utils qpdf tesseract libreoffice` |
+| `hadolint`, `podman`/`docker` | — | presenti (`hadolint`, `podman`, `docker`) |
+| `kubectl`, `helm`, `kubeconform`, `terraform` | — | **mancano**: si installano dal repo del vendor, non da `dnf` |
+| npm globali (`docx`, `pptxgenjs`, `pdf-lib`, `@mermaid-js/mermaid-cli`) | installati (`NODE_PATH=/opt/homebrew/lib/node_modules`) | non installati |
+
+Conseguenza da tenere presente: su Linux le quattro skill documento funzionano per la parte Python
+(`python-docx`, `openpyxl`, `pypdf`, `pdfplumber`, `reportlab`, `pypdfium2`, `pytesseract`), ma i
+loro script che chiamano `soffice`, `pandoc`, `pdftoppm` o `qpdf` falliscono finché quei pacchetti
+non vengono installati. `infra-review` e `web-crawling` funzionano su entrambe.
