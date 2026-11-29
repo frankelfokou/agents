@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>T1 · DuckDB → JSON → pagina</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{--bg:#1e1e1e;--panel:#2b2b2b;--line:#3a3a3a;--text:#e6e6e6;--muted:#adb5bd;
+      --ok:#2f9e44;--warn:#f08c00;--info:#1c7ed6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 "Noto Sans",system-ui,sans-serif;padding:24px}
+h1{font-size:21px;margin:0 0 2px}
+.src{color:var(--muted);font-size:13px;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--panel);border-left:4px solid var(--info);padding:10px 14px;border-radius:6px}
+.kpi .v{font-size:25px;font-weight:700;font-variant-numeric:tabular-nums}
+.kpi .l{font-size:12px;color:var(--muted)}
+.kpi.ok{border-color:var(--ok)}.kpi.warn{border-color:var(--warn)}
+.bar{display:flex;gap:14px;align-items:center;background:var(--panel);padding:10px 14px;
+     border-radius:8px;margin-bottom:16px;font-size:14px;flex-wrap:wrap}
+select{background:#242424;color:var(--text);border:1px solid var(--line);border-radius:4px;padding:4px 6px}
+canvas{max-height:420px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:5px 7px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--muted)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+.err{color:#e03131}
+</style>
+</head>
+<body>
+<h1>T1 · DuckDB → JSON → pagina locale</h1>
+<div class="src" id="src">carico data.json…</div>
+<div class="grid">
+  <div class="kpi"><div class="v" id="k-n">–</div><div class="l">paesi</div></div>
+  <div class="kpi ok"><div class="v" id="k-life">–</div><div class="l">vita media</div></div>
+  <div class="kpi"><div class="v" id="k-gdp">–</div><div class="l">PIL p.c. medio ($)</div></div>
+  <div class="kpi warn"><div class="v" id="k-gap">–</div><div class="l">scarto max−min (anni)</div></div>
+</div>
+<div class="bar">
+  <label>anno <select id="year"></select></label>
+  <label>continente <select id="cont"><option value="all">tutti</option></select></label>
+  <span class="src" id="meta"></span>
+</div>
+<div style="background:var(--panel);padding:14px;border-radius:8px;margin-bottom:16px">
+  <canvas id="chart" height="360"></canvas>
+</div>
+<div style="background:var(--panel);padding:14px;border-radius:8px">
+  <table><thead><tr><th>paese</th><th>continente</th><th class="num">vita</th><th class="num">PIL p.c.</th><th class="num">popolazione</th></tr></thead>
+  <tbody id="rows"></tbody></table>
+</div>
+<script>
+const COLORS={Asia:"#1c7ed6",Europe:"#2f9e44",Africa:"#e03131",Americas:"#f08c00",Oceania:"#868e96"};
+let D, chart;
+fetch("data.json").then(r=>{if(!r.ok)throw new Error("HTTP "+r.status+" - esegui prima export.py");return r.json()})
+.then(d=>{
+  D=d;
+  const years=[...new Set(d.points.map(p=>p.year))].sort((a,b)=>a-b);
+  document.querySelector("#year").innerHTML=years.map(y=>`<option ${y===years[years.length-1]?"selected":""}>${y}</option>`).join("");
+  const conts=[...new Set(d.points.map(p=>p.continent))].sort();
+  document.querySelector("#cont").insertAdjacentHTML("beforeend",conts.map(c=>`<option>${c}</option>`).join(""));
+  document.querySelector("#src").innerHTML=`fonte: <code>${d.meta.source}</code> · ${d.meta.rows} righe · generato ${d.meta.generated_at} · ${d.meta.engine} · query ${(d.meta.query_seconds*1000).toFixed(0)} ms`;
+  render();
+})
+.catch(e=>{document.querySelector("#src").className="err";
+  document.querySelector("#src").textContent="errore: "+e.message;});
+
+function render(){
+  const year=+document.querySelector("#year").value;
+  const cont=document.querySelector("#cont").value;
+  const rows=D.points.filter(p=>p.year===year&&(cont==="all"||p.continent===cont));
+  const series=D.by_year.filter(s=>s.year===year&&(cont==="all"||s.continent===cont));
+  const agg=series.reduce((a,s)=>({n:a.n+s.n,life:a.life+(s.life_mean*s.n),gdp:a.gdp+(s.gdp_mean*s.n)}),{n:0,life:0,gdp:0});
+  const life=agg.n?agg.life/agg.n:0, gdp=agg.n?agg.gdp/agg.n:0;
+  const lmax=Math.max(...rows.map(r=>r.lifeExp)), lmin=Math.min(...rows.map(r=>r.lifeExp));
+  document.querySelector("#k-n").textContent=rows.length;
+  document.querySelector("#k-life").textContent=life.toFixed(1);
+  document.querySelector("#k-gdp").textContent=Math.round(gdp).toLocaleString("it-IT");
+  document.querySelector("#k-gap").textContent=(lmax-lmin).toFixed(1);
+  document.querySelector("#meta").textContent=`filtro: ${rows.length}/${D.meta.rows} righe`;
+
+  const byCont={};rows.forEach(r=>{(byCont[r.continent]||=[]).push(r)});
+  const cfg={type:"scatter",
+    data:{datasets:Object.entries(byCont).map(([c,a])=>({label:c,
+      data:a.map(r=>({x:r.gdpPercap,y:r.lifeExp,label:r.country})),
+      backgroundColor:COLORS[c]||"#868e96",pointRadius:4.5}))},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{labels:{color:"#adb5bd"}},
+        title:{display:true,text:`vita vs PIL · ${year} · ${cont}`,color:"#e6e6e6"},
+        tooltip:{callbacks:{label:c=>`${c.raw.label}: ${c.raw.y.toFixed(1)} anni`}}},
+      scales:{x:{type:"logarithmic",ticks:{color:"#adb5bd"},grid:{color:"#333"},
+                 title:{display:true,text:"PIL p.c. (log)",color:"#adb5bd"}},
+              y:{ticks:{color:"#adb5bd"},grid:{color:"#333"},
+                 title:{display:true,text:"vita attesa",color:"#adb5bd"}}}}};
+  if(chart){chart.data=cfg.data;chart.options=cfg.options;chart.update();}
+  else chart=new Chart(document.querySelector("#chart"),cfg);
+
+  document.querySelector("#rows").innerHTML=[...rows].sort((a,b)=>b.gdpPercap-a.gdpPercap).slice(0,12)
+    .map(r=>`<tr><td>${r.country}</td><td>${r.continent}</td><td class="num">${r.lifeExp.toFixed(1)}</td>
+    <td class="num">${Math.round(r.gdpPercap).toLocaleString("it-IT")}</td>
+    <td class="num">${r.pop.toLocaleString("it-IT")}</td></tr>`).join("");
+}
+["year","cont"].forEach(id=>document.addEventListener("change",e=>{if(e.target.id===id)render();}));
+</script>
+</body>
+</html>
