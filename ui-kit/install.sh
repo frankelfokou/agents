@@ -1,28 +1,34 @@
 #!/usr/bin/env bash
-# install.sh — copia il kit UI nella cartella di un progetto.
+# install.sh — copia il kit UI nella cartella di un progetto, con brand opzionale.
 #
-#   install.sh <base> <destinazione> [--force]
+#   install.sh <base> <destinazione> [--brand <brand.json>] [--force]
 #
-#   base: pico | tabler | franken
-#   destinazione: la cartella del progetto (relativa o assoluta); viene creata
-#                 se manca, e il kit finisce in <destinazione>/ui/
-#
-# Niente sovrascritture silenziose: se un file esiste già, lo segnala e va
-# rilanciato con --force (utile per aggiornare base.css dopo un cambio del kit).
+#   base:         pico | tabler | franken
+#   destinazione: cartella del progetto (relativa o assoluta); il kit finisce
+#                 in <destinazione>/ui/, le regole in <destinazione>/DESIGN.md
+#   --brand:      brand.json da brand/ (es. brand/posteitaliane/brand.json).
+#                 Genera ui/brand/ con brand.css, logo, marchio, favicon,
+#                 sprite delle icone brand e contrast.md
+#   --force:      sovrascrive una installazione esistente
 set -euo pipefail
 
 KIT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 usage() {
-    sed -n '2,13p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+    sed -n '2,16p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
     exit 2
 }
 
 [ $# -ge 2 ] || usage
-BASE="$1"
-DEST="$2"
-FORCE=0
-[ "${3:-}" = "--force" ] && FORCE=1
+BASE="$1"; DEST="$2"; shift 2
+BRAND=""; FORCE=0
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --brand) BRAND="${2:?manca il path di brand.json}"; shift 2 ;;
+        --force) FORCE=1; shift ;;
+        *) echo "opzione sconosciuta: $1" >&2; exit 2 ;;
+    esac
+done
 
 case "$BASE" in
     pico)    VENDOR="pico.min.css" ;;
@@ -33,6 +39,9 @@ esac
 
 [ -f "$KIT/bases/$VENDOR" ] || { echo "manca $KIT/bases/$VENDOR" >&2; exit 1; }
 [ -f "$KIT/tokens/tokens.css" ] || python3 "$KIT/tokens/build.py" >/dev/null
+if [ -n "$BRAND" ]; then
+    [ -f "$BRAND" ] || { echo "brand.json non trovato: $BRAND" >&2; exit 1; }
+fi
 
 TARGET="$DEST/ui"
 if [ -d "$TARGET" ] && [ "$FORCE" -ne 1 ]; then
@@ -42,21 +51,33 @@ if [ -d "$TARGET" ] && [ "$FORCE" -ne 1 ]; then
 fi
 
 mkdir -p "$TARGET"/{vendor,fonts,icons}
-cp "$KIT/bases/$VENDOR"                 "$TARGET/vendor/$VENDOR"
-cp "$KIT/tokens/tokens.css"             "$TARGET/tokens.css"
-cp "$KIT/tokens/base.json"              "$TARGET/tokens.base.json"
-cp "$KIT/tokens/semantic.json"          "$TARGET/tokens.semantic.json"
-cp "$KIT/tokens/build.py"               "$TARGET/tokens.build.py"
-cp "$KIT/tokens/tokens.tailwind.css"    "$TARGET/tokens.tailwind.css"
-cp "$KIT/base.css"                      "$TARGET/base.css"
-cp "$KIT/fonts/inter-var.woff2"         "$TARGET/fonts/"
+cp "$KIT/bases/$VENDOR"                  "$TARGET/vendor/$VENDOR"
+cp "$KIT/tokens/tokens.css"              "$TARGET/tokens.css"
+cp "$KIT/tokens/base.json"               "$TARGET/tokens.base.json"
+cp "$KIT/tokens/semantic.json"           "$TARGET/tokens.semantic.json"
+cp "$KIT/tokens/build.py"                "$TARGET/tokens.build.py"
+cp "$KIT/tokens/tokens.tailwind.css"     "$TARGET/tokens.tailwind.css"
+cp "$KIT/base.css"                       "$TARGET/base.css"
+cp "$KIT/fonts/inter-var.woff2"          "$TARGET/fonts/"
 cp "$KIT/fonts/jetbrains-mono-var.woff2" "$TARGET/fonts/"
-cp "$KIT/fonts/LICENSE-OFL.txt"         "$TARGET/fonts/"
-cp "$KIT/icons/tabler-sprite.svg"       "$TARGET/icons/"
-cp "$KIT/templates/dashboard.html"      "$TARGET/dashboard.html"
+cp "$KIT/fonts/LICENSE-OFL.txt"          "$TARGET/fonts/"
+cp "$KIT/icons/tabler-sprite.svg"        "$TARGET/icons/"
+cp "$KIT/templates/dashboard.html"       "$TARGET/dashboard.html"
+cp "$KIT/../skills/ui-internal/references/DESIGN.md" "$DEST/DESIGN.md"
 # Il template nasce su Pico: allinea il <link> alla base scelta.
 sed -i.bak "s|vendor/pico.min.css|vendor/$VENDOR|" "$TARGET/dashboard.html" && rm -f "$TARGET/dashboard.html.bak"
-cp "$KIT/../skills/ui-internal/references/DESIGN.md"  "$DEST/DESIGN.md"
+
+BRAND_LINK=""
+if [ -n "$BRAND" ]; then
+    mkdir -p "$TARGET/brand"
+    python3 "$KIT/brand/build.py" "$BRAND" --out "$TARGET/brand" >/dev/null || {
+        echo "brand non generato: vedi l'errore di build.py" >&2; exit 1; }
+    # il template carica il brand dopo base.css, così i ruoli bianchi vincono
+    sed -i.bak 's|<link rel="stylesheet" href="base.css">|&\n<link rel="stylesheet" href="brand/brand.css">|' \
+        "$TARGET/dashboard.html" && rm -f "$TARGET/dashboard.html.bak"
+    BRAND_LINK='
+  <link rel="stylesheet" href="ui/brand/brand.css">'
+fi
 
 cat <<EOF
 
@@ -65,11 +86,26 @@ Kit installato in $TARGET (base: $BASE)
 Nel <head> della pagina, in questo ordine:
 
   <link rel="stylesheet" href="ui/vendor/$VENDOR">
-  <link rel="stylesheet" href="ui/tokens.css">
+  <link rel="stylesheet" href="ui/tokens.css">${BRAND_LINK}
   <link rel="stylesheet" href="ui/base.css">
 
 Parti da $TARGET/dashboard.html: è una pagina completa e già conforme.
 Le regole stanno in $DEST/DESIGN.md (da leggere prima di scrivere codice).
+EOF
+
+if [ -n "$BRAND" ]; then
+    cat <<EOF
+
+Brand: $(python3 -c "import json,sys;print(json.load(open('$BRAND')).get('name',''))")
+  $TARGET/brand/brand.css        override dei token
+  $TARGET/brand/assets/          logo.svg, logo-mono.svg, mark.svg, favicon.svg, sprite.svg
+  $TARGET/brand/contrast.md      rapporti WCAG misurati
+
+Le icone brand si usano come le altre: <use href="ui/brand/assets/sprite.svg#i-brand-lettera">
+EOF
+fi
+
+cat <<EOF
 
 Nota: le icone usano <use href="ui/icons/tabler-sprite.svg#i-nome">. Se apri il
 file con file:// e non compaiono, servi la cartella via http o inlina lo sprite.
