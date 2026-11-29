@@ -83,9 +83,16 @@ forza. Non scrivere media query di tema nei componenti: i token cambiano da soli
 ## Brand
 
 Un'identità aziendale si applica solo tramite `brand.css` generato (skill
-`ui-brand`), che ridefinisce i ruoli di accento: `--color-accent`,
-`--color-accent-fg`, `--color-accent-hover`, `--color-focus`. Non si cambiano a
-mano i colori nel CSS dei componenti.
+`ui-brand`). Il brand ridefinisce **l'intera palette**, non solo l'accento: da un
+colore seme si generano in OKLCh superfici, bordi e testo con una traccia della
+tinta del marchio, oltre ad accento e focus. Non si cambiano a mano i colori nel
+CSS dei componenti.
+
+- I neutri tinti restano neutri: croma ≤ 0.030. Oltre, l'interfaccia sembra un
+  tema, non uno strumento.
+- Il secondario del brand non diventa testo (fallirebbe il contrasto): è il
+  filetto da 2px sotto l'header e il colore della selezione.
+- Ogni coppia è misurata: si sposta la luminosità, non la soglia.
 
 - Gli stati `ok / warn / fail / info` **non** si brandizzano: un errore resta
   rosso anche in un brand giallo.

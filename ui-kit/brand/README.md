@@ -7,7 +7,8 @@ riempimenti, si genera il CSS e si **misura** il contrasto.
 ```
 brand/
 ├── fetch.py              scarica gli asset elencati in sources[] (sha256 + licenza)
-├── build.py              brand.json → brand.css + logo + marchio + icone + contrast.md
+├── palette.py            genera la palette completa (OKLCH) da un colore seme
+├── build.py              brand.json → brand.css + logo + marchio + icone + PNG + misure
 └── <slug>/
     ├── brand.json        la definizione
     ├── assets/           scaricati (logo.svg, …) + SOURCES.md generato
@@ -39,11 +40,58 @@ il logo nell'header della pagina demo.
 | `logo.file` | no | SVG scaricato da usare come logo (viene ripulito: via metadati Inkscape/RDF) |
 | `logo.mono_file` | no | sorgente per la versione monocromatica; serve un file senza fondo pieno |
 | `palette` | no | documentazione dei colori trovati, non viene applicata |
-| `colors.light` / `colors.dark` | no | ruoli da ridefinire: `bg, surface, surface2, border, borderStrong, text, textMuted, textFaint, accent, accentFg, accentHover, focus` |
+| `palette` | no | `{auto: true}` prende il seme dal logo; oppure `{seed: "#0047bb", secondary: "#eedc00"}` |
+| `colors.light` / `colors.dark` | no | override puntuali sopra la palette generata (stessi ruoli) |
 | `radius.{1,2,3}` | no | raggi |
 | `font.sans[]` | no | famiglia (solo font che hai il diritto di servire) |
 | `mark` | no | `{letters, bg, fg, radius}`: marchio quadrato generato quando il brand non ha un simbolo |
 | `icons[]` | no | `{name, paths[]}`: icone aggiuntive come `<symbol id="i-brand-<name>">` |
+
+## Paletta generata (palette.py)
+
+Da un solo colore seme si ricava **tutta** la palette, in OkLCh:
+
+- i neutri (sfondo, superfici, bordi, testo) prendono una traccia della tinta
+  del brand: croma massimo 0.030, quindi un blu dà grigi bluastri, non un tema
+  colorato;
+- `--color-accent` è il seme in chiaro; in scuro la luminosità sale finché il
+  contrasto con `accentFg` non arriva a 4.5:1;
+- `borderStrong` viene portato a 3:1 sul fondo (WCAG 1.4.11, bordi dei controlli);
+- gli stati hanno tinta fissa, ma se il seme è troppo vicino a uno di essi quello
+  stato si sposta (un brand blu non rende "info" indistinguibile dal primario:
+  `info` va sul ciano);
+- **tutte** le coppie vengono misurate: nessuna soglia viene abbassata, si muove
+  la luminosità.
+
+```bash
+python3 palette.py "#0047bb" --secondary "#eedc00"        # tabella dei contrasti
+python3 palette.py "#0047bb" --json                       # la palette grezza
+```
+
+Il secondario del brand (qui il giallo Poste) non diventa testo: diventa il
+filetto sotto l'header (`--brand-rule: 2px solid …`) e il colore della
+selezione. Un giallo usato come testo fallirebbe il contrasto, come è giusto.
+
+## Risoluzione degli asset
+
+Un logo si giudica dalla sorgente, non da come appare a 16px:
+
+| Controllo | Comportamento |
+|---|---|
+| Raster incorporato in un SVG (`<image>` o `data:image/`) | segnalato in `quality.md`: la definizione è quella del bitmap |
+| Logo raster (`.png`, `.jpg`) | segnalato: serve l'SVG o una PNG a 4x dell'uso previsto |
+| `viewBox` mancante | segnalato: l'asset scala male |
+| Unità piccolissime (`viewBox` < 32) | segnalato: è un disegno pensato per un font-icona |
+| Testo come `<text>` | segnalato: senza il font il logo cambia forma, meglio i tracciati |
+
+Con `--raster` (e `resvg` in PATH) genera i PNG che servono ai contesti che non
+leggono il vettore: `favicon-32.png`, `apple-touch-icon-180.png`,
+`icon-512.png`, `logo@3x.png` (minimo 1200px). Se `resvg` non c'è, lo scrive e
+salta solo quel passo: il resto del kit funziona lo stesso.
+
+```bash
+python3 build.py posteitaliane/brand.json --raster --strict
+```
 
 ### Cosa **non** si brandizza
 

@@ -47,20 +47,28 @@ leggibilità.
    ```
    I più frequenti sono i colori del marchio. Se serve la palette digitale,
    cerca gli esadecimali nel CSS del sito con `webfetch` e `rg -o`.
-5. **Compila `colors`** nel `brand.json`: di norma bastano `accent`,
-   `accentFg`, `accentHover`, `focus` per tema chiaro e scuro. I ruoli di stato
-   restano semantici.
+5. **Definisci la palette**: non scrivere i colori a mano, lasciali generare.
+   - se il logo esiste: `"palette": {"auto": true, "secondary": "<secondo colore>"}`
+     estrae il seme dai riempimenti del file scaricato;
+   - se non esiste: `"palette": {"seed": "#0047bb"}`.
+   `palette.py` ricava tutti i ruoli in OKLCh (neutri tinti dal brand, accenti,
+   stati) e sposta solo la luminosità per far passare i contrasti. `colors.*`
+   resta per override puntuali.
 6. **Genera**:
    ```bash
    python3 ~/.agents/ui-kit/brand/build.py <brand>/brand.json --strict
    ```
    Esce 1 se `accentFg`/`accent` o `text`/`bg` sono sotto 4.5:1. In quel caso
    si corregge il colore, non la soglia.
-7. **Installa** nel progetto:
+7. **Controlla la risoluzione** in `out/quality.md`: se il logo incorpora un
+   raster, è una PNG o non ha `viewBox`, va chiesto un asset migliore al brand.
+   Con `--raster` vengono prodotti favicon 32, apple-touch 180, icona 512 e
+   `logo@3x` (≥1200px), così nessun contesto deve ingrandire il vettore.
+8. **Installa** nel progetto:
    ```bash
    bash ~/.agents/ui-kit/install.sh <pico|tabler|franken> ./progetto --brand <brand>/brand.json
    ```
-8. **Guarda il risultato** in un browser, tema chiaro e scuro. Se non puoi
+9. **Guarda il risultato** in un browser, tema chiaro e scuro. Se non puoi
    aprire un browser, dillo: il contrasto misurato non sostituisce l'occhio.
 
 ## Se il marchio non esiste online
