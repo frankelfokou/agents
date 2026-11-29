@@ -7,7 +7,7 @@ Seme `#0047bb`. Palette generata in OKLCH, misure sulla palette finale.
 | light | `text` su `bg` | 15.83 | 4.5 | ok |
 | light | `text` su `surface` | 16.54 | 4.5 | ok |
 | light | `textMuted` su `surface2` | 6.04 | 4.5 | ok |
-| light | `textFaint` su `bg` | 4.40 | 4.5 | **BASSO** |
+| light | `textFaint` su `bg` | 4.60 | 4.5 | ok |
 | light | `accentFg` su `accent` | 8.02 | 4.5 | ok |
 | light | `ok` su `surface` | 5.11 | 4.5 | ok |
 | light | `warn` su `surface` | 5.51 | 4.5 | ok |
