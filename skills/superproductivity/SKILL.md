@@ -76,6 +76,71 @@ Risposte sempre `{ok,data}` oppure `{ok:false,error:{code,message}}`. Filtra con
   non calcolarlo a mano, usa `tagId=TODAY`.
 - **`projectId: "INBOX_PROJECT"`** e' l'Inbox; gli id dei progetti si leggono da `/projects`
   (`title`), non si inventano.
+- **`plannedAt` non e' il Planner**: e' un alias legacy, mappato su `dueWithTime` e poi
+  eliminato (PATCH `plannedAt` -> `dueWithTime` con lo stesso epoch, `dueDay` invariato,
+  verificato il 2026-11-30). Per pianificare un giorno usa `dueDay`, che e' una data di
+  calendario.
+- **`increment` vale solo su `ClickCounter`**: su uno `StopWatch` da 400 `INVALID_INPUT`;
+  il suo valore si scrive in millisecondi con `PUT /simple-counters/:id/value`.
+- **`PUT /simple-counters/:id/value` con `0` lascia la chiave**: `countOnDay` conserva
+  `"YYYY-MM-DD": 0`. Non c'e' endpoint per cancellare un giorno.
+
+## Abitudini e ricorrenze
+
+Abitudini e counter sono la stessa entita' (`/simple-counters`): `countOnDay` e' la mappa
+giorno -> valore, per uno `StopWatch` il valore e' in millisecondi e `streakMinValue` e' la
+soglia della serie (es. `1800000` = 30 minuti).
+
+```bash
+sp-api GET /simple-counters                                  # id, type, streak, countOnDay
+sp-api PUT /simple-counters/<id>/value '{"value":3}'         # valore di oggi
+sp-api PUT /simple-counters/<id>/value '{"value":2,"date":"2026-11-27"}'   # correzione/backfill
+sp-api POST /simple-counters/<id>/increment '{"by":2}'       # +2 su oggi
+```
+
+Task ricorrenti: `POST /task-repeat-cfgs` non crea un task nuovo, rende ricorrente quello
+indicato da `taskId`. `quickSetting` (`DAILY`, `WEEKLY_CURRENT_WEEKDAY`,
+`MONTHLY_CURRENT_DATE`, `MONTHLY_FIRST_DAY`, `MONTHLY_LAST_DAY`, `MONTHLY_NTH_WEEKDAY`,
+`MONDAY_TO_FRIDAY`, `CUSTOM`) calcola `repeatCycle`, `repeatEvery` e i giorni; con `CUSTOM`
+li passi espliciti (`repeatCycle`, `repeatEvery`, `monday`...`sunday`). Orario di avvio e
+reminder vengono dal task.
+
+```bash
+sp-api POST /task-repeat-cfgs '{"taskId":"<id>","quickSetting":"MONDAY_TO_FRIDAY"}'
+sp-api GET '/task-repeat-cfgs?projectId=<id>'
+sp-api PATCH /task-repeat-cfgs/<id> '{"isPaused":true}'
+sp-api DELETE /task-repeat-cfgs/<id>        # scollega anche i task gia' generati
+```
+
+## Plugin: installare uno ZIP senza GUI
+
+`sp-plugin-install.py` nella cartella della skill (solo stdlib: gira anche sul Mac, che non ha
+node) apre `#/config`, entra nella sezione Plugin, passa lo ZIP all'input file via CDP e
+conferma il dialog di sicurezza. Serve riavviare l'app con la porta di debug:
+
+```bash
+# Linux, flatpak
+flatpak kill com.super_productivity.SuperProductivity
+setsid nohup flatpak run com.super_productivity.SuperProductivity --remote-debugging-port=9222 \
+  >/tmp/sp-debug.log 2>&1 < /dev/null &
+
+# macOS, via ssh senza RemoteCommand
+osascript -e 'quit app "Super Productivity"'
+open -na "/Applications/Super Productivity.app" --args --remote-debugging-port=9222
+
+python3 ~/.agents/skills/superproductivity/sp-plugin-install.py <plugin>.zip
+```
+
+Poi chiudi e riapri **senza** il flag: non serve tenere aperta una porta di debug su ogni avvio.
+
+- L'installazione **non si sincronizza** fra i device: va ripetuta su ogni macchina.
+- I plugin si aggiornano reinstallando lo stesso `id`; il dialog di rischio compare a ogni
+  upload e sul Mac puo' metterci ~5 s a comparire (lo script aspetta fino a 20 s).
+- La voce di menu e' "Plugins" in inglese ma "Plugin" (singolare) in italiano.
+- Verifica senza GUI: IndexedDB **`SUPPluginCache`**, store `plugins`, con `manifest` salvato
+  come **stringa JSON**. A app chiusa, `grep -ac <plugin-id>` sui file `.ldb`/`.log` in
+  `~/.var/app/com.super_productivity.SuperProductivity/config/superProductivity/IndexedDB/file__0.indexeddb.leveldb`
+  (Linux) o `~/Library/Application Support/superProductivity/IndexedDB/file__0.indexeddb.leveldb` (Mac).
 
 ## MCP: esiste, ma sta spento
 
