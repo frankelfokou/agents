@@ -54,6 +54,8 @@ cp "$KIT/fonts/jetbrains-mono-var.woff2" "$TARGET/fonts/"
 cp "$KIT/fonts/LICENSE-OFL.txt"         "$TARGET/fonts/"
 cp "$KIT/icons/tabler-sprite.svg"       "$TARGET/icons/"
 cp "$KIT/templates/dashboard.html"      "$TARGET/dashboard.html"
+# Il template nasce su Pico: allinea il <link> alla base scelta.
+sed -i.bak "s|vendor/pico.min.css|vendor/$VENDOR|" "$TARGET/dashboard.html" && rm -f "$TARGET/dashboard.html.bak"
 cp "$KIT/../skills/ui-internal/references/DESIGN.md"  "$DEST/DESIGN.md"
 
 cat <<EOF
