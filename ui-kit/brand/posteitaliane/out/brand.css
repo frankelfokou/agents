@@ -1,25 +1,63 @@
-/* brand.css — generato da brand/build.py per Poste Italiane
-   Si carica dopo tokens.css: ridefinisce solo i ruoli elencati. */
+/* brand.css — Poste Italiane, generato da brand/build.py
+   Seme: #0047bb | secondario: #eedc00
+   Si carica dopo tokens.css: ridefinisce la palette, non le regole di layout. */
 :root {
+  --color-bg: #f6f9ff;
+  --color-surface: #fdfeff;
+  --color-surface2: #ebf1fc;
+  --color-border: #d9e0ec;
+  --color-text: #161e2d;
+  --color-text-muted: #525b6b;
+  --color-text-faint: #6c7585;
+  --color-border-strong: #8e949f;
   --color-accent: #0047bb;
   --color-accent-fg: #ffffff;
-  --color-accent-hover: #003c9f;
+  --color-accent-hover: #013793;
   --color-focus: #0047bb;
+  --color-ok: #107e3b;
+  --color-warn: #896104;
+  --color-fail: #af3c3a;
+  --color-info: #096bb7;
+  --brand-secondary: #eedc00;
 }
 
 [data-theme="dark"] {
-  --color-accent: #6f9dff;
+  --color-bg: #0d131c;
+  --color-surface: #161c27;
+  --color-surface2: #202835;
+  --color-border: #2e3746;
+  --color-text: #e9edf3;
+  --color-text-muted: #a6adb9;
+  --color-text-faint: #858d99;
+  --color-border-strong: #667182;
+  --color-accent: #5a95ff;
   --color-accent-fg: #0f1115;
-  --color-accent-hover: #85adfc;
-  --color-focus: #85adfc;
+  --color-accent-hover: #85b1fe;
+  --color-focus: #5a95ff;
+  --color-ok: #7cd591;
+  --color-warn: #e9b452;
+  --color-fail: #ffa099;
+  --color-info: #8ac3fe;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --color-accent: #6f9dff;
+    --color-bg: #0d131c;
+    --color-surface: #161c27;
+    --color-surface2: #202835;
+    --color-border: #2e3746;
+    --color-text: #e9edf3;
+    --color-text-muted: #a6adb9;
+    --color-text-faint: #858d99;
+    --color-border-strong: #667182;
+    --color-accent: #5a95ff;
     --color-accent-fg: #0f1115;
-    --color-accent-hover: #85adfc;
-    --color-focus: #85adfc;
+    --color-accent-hover: #85b1fe;
+    --color-focus: #5a95ff;
+    --color-ok: #7cd591;
+    --color-warn: #e9b452;
+    --color-fail: #ffa099;
+    --color-info: #8ac3fe;
   }
 }
 

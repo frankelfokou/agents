@@ -28,23 +28,9 @@
     "note": "wordmark; il marchio quadrato è generato (mark.svg)"
   },
   "palette": {
-    "blu-poste": "#0047bb",
-    "giallo-poste": "#eedc00",
-    "_nota": "I due colori sono estratti dai riempimenti del logo, non stimati a occhio."
-  },
-  "colors": {
-    "light": {
-      "accent": "#0047bb",
-      "accentFg": "#ffffff",
-      "accentHover": "#003c9f",
-      "focus": "#0047bb"
-    },
-    "dark": {
-      "accent": "#6f9dff",
-      "accentFg": "#0f1115",
-      "accentHover": "#85adfc",
-      "focus": "#85adfc"
-    }
+    "auto": true,
+    "secondary": "#eedc00",
+    "note": "seme estratto dal logo (blu Poste); secondario = giallo Poste. I ruoli si generano in OKLCH, non si scrivono a mano."
   },
   "mark": {
     "letters": "PI",
