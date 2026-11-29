@@ -73,7 +73,7 @@ if [ -n "$BRAND" ]; then
     python3 "$KIT/brand/build.py" "$BRAND" --out "$TARGET/brand" >/dev/null || {
         echo "brand non generato: vedi l'errore di build.py" >&2; exit 1; }
     # il template carica il brand dopo base.css, così i ruoli bianchi vincono
-    sed -i.bak 's|<link rel="stylesheet" href="base.css">|&\n<link rel="stylesheet" href="brand/brand.css">|' \
+    sed -i.bak 's|<link rel="stylesheet" href="tokens.css">|&\n<link rel="stylesheet" href="brand/brand.css">|' \
         "$TARGET/dashboard.html" && rm -f "$TARGET/dashboard.html.bak"
     BRAND_LINK='
   <link rel="stylesheet" href="ui/brand/brand.css">'
