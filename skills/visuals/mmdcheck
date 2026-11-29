@@ -137,8 +137,9 @@ def check(path_label: str, source: str, args, mmdc: str | None, theme: dict) -> 
         src = Path(td) / "in.mmd"
         src.write_text(source)
         png = Path(args.keep).with_suffix(".png") if args.keep else Path(td) / "out.png"
-        cmd = [mmdc, "-i", str(src), "-o", str(png), "-t", args.mermaid_theme,
-               "-b", args.bg, "-c", str(args.theme)]
+        cmd = [mmdc, "-i", str(src), "-o", str(png), "-b", args.bg, "-c", str(args.theme)]
+        if args.mermaid_theme:
+            cmd += ["-t", args.mermaid_theme]
         proc = subprocess.run(cmd, capture_output=True, text=True)
         if proc.returncode != 0:
             msg = (proc.stderr or proc.stdout).strip().splitlines()
