@@ -70,7 +70,8 @@ p:last-child { margin-bottom: 0; }
    tipografica è del kit, i componenti restano loro. */
 body :is(h1, h2, h3, h4, h5, h6, p, dl, dt, dd, ul, ol, li, figure, figcaption,
 table, td, th, caption, label, legend, strong, b, em, small, time, output,
-code, kbd, samp, span:not([class])) {
+code, kbd, samp, span:not([class]), header, footer, main, nav, section,
+article, aside, dialog) {
   color: inherit !important;
 }
 
