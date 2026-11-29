@@ -22,3 +22,4 @@
 
 
 ## Riferimenti
+- **Elementi visivi supportati dal client: emoji, HTML inline, mermaid; no KaTeX** — **Elementi visivi supportati dal client** — Mermaid tutti i tipi (anche block-beta, architecture-beta, sankey, xychart); emoji native (anche nei label mermaid); HTML inline sanitizzato (`kbd`, `mark`, `sub`, `sup`, `details`/`summary`, `progress`). Non ci sono KaTeX (`$...$`) né footnote. Palette semantica fissa: 🟢 ok, 🟡 attenzione, 🔴 rotto, 🔵 info, in mermaid con `classDef ... stroke`. Compatti:  ... <!-- mem:627b7976d03d0691 -->
