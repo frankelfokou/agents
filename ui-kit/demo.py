@@ -45,6 +45,64 @@ INDICE = """<!doctype html>
 </body></html>
 """
 
+AUDIT = """<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><title>audit di leggibilità</title>
+<style>
+ body{{font:13px/1.5 ui-monospace,monospace;margin:0;padding:24px;background:#0f1115;color:#e6eaef}}
+ h1{{font-size:16px;margin:0 0 12px}} table{{border-collapse:collapse;font-size:12px}}
+ td,th{{border:1px solid #262e38;padding:3px 8px;text-align:left}} .ok{{color:#4ade80}} .ko{{color:#f87171}}
+ iframe{{position:absolute;left:-99999px;width:1100px;height:900px;border:0}}
+</style></head><body>
+<h1>Audit di leggibilità — {n_basi} basi × 2 temi</h1>
+<p id="esito">misura in corso…</p>
+<table id="tabella"></table>
+{frames}
+<script>
+const frames = [...document.querySelectorAll('iframe')];
+const wait = f => new Promise(r => f.contentDocument?.readyState === 'complete' ? r() : f.addEventListener('load', r, {{once:true}}));
+const nums = c => (c.match(/[\d.]+/g) ?? []).map(Number);
+const lum = ([r,g,b]) => {{ const k = v => {{ v/=255; return v<=0.03928 ? v/12.92 : ((v+0.055)/1.055)**2.4; }}; return 0.2126*k(r)+0.7152*k(g)+0.0722*k(b); }};
+const ratio = (a,b) => {{ const la=lum(a), lb=lum(b), hi=Math.max(la,lb), lo=Math.min(la,lb); return (hi+0.05)/(lo+0.05); }};
+const bgOf = (el, doc) => {{ let n = el; while (n && n !== doc.documentElement) {{ const v = nums(getComputedStyle(n).backgroundColor); if (v[3] === undefined || v[3] > 0.5) return v.slice(0,3); n = n.parentElement; }} return nums(getComputedStyle(doc.body).backgroundColor).slice(0,3); }};
+const sel = 'h1, td strong, td.ui-num, th, p, label, .ui-muted, .ui-badge, button, code, pre.ui-log, header';
+(async () => {{
+  await Promise.all(frames.map(wait));
+  const bust = Date.now();
+  for (const f of frames) {{
+    const doc = f.contentDocument;
+    for (const l of doc.querySelectorAll('link[rel=stylesheet]')) l.href = l.href.split('?')[0] + '?bust=' + bust;
+    const st = doc.createElement('style');
+    st.textContent = '*,*::before,*::after{{transition:none!important;animation:none!important}}';
+    doc.head.append(st);
+  }}
+  await new Promise(r => setTimeout(r, 600));
+  const righe = []; let coppie = 0, minimo = 99, rotti = 0;
+  for (const f of frames) {{
+    const doc = f.contentDocument, base = f.dataset.base;
+    for (const tema of ['light','dark']) {{
+      doc.documentElement.setAttribute('data-theme', tema);
+      let peggiore = 99, fail = [];
+      for (const el of doc.querySelectorAll(sel)) {{
+        coppie++;
+        const cs = getComputedStyle(el);
+        const r = ratio(nums(cs.color).slice(0,3), bgOf(el, doc));
+        minimo = Math.min(minimo, r); peggiore = Math.min(peggiore, r);
+        const soglia = parseFloat(cs.fontSize) >= 18 ? 3 : 4.5;
+        if (r < soglia) fail.push(`${{el.tagName.toLowerCase()}}="${{(el.textContent||'').trim().slice(0,10)}}" ${{r.toFixed(2)}}`);
+      }}
+      rotti += fail.length;
+      righe.push(`<tr><td>${{base}}</td><td>${{tema}}</td><td class="${{fail.length ? 'ko' : 'ok'}}">${{fail.length ? fail.slice(0,3).join(' · ') : 'ok'}}</td><td>${{peggiore.toFixed(2)}}</td></tr>`);
+    }}
+  }}
+  document.getElementById('tabella').innerHTML = '<tr><th>base</th><th>tema</th><th>sotto soglia</th><th>minimo</th></tr>' + righe.join('');
+  document.getElementById('esito').innerHTML = rotti
+    ? `<span class="ko">${{rotti}} coppie sotto soglia</span> su ${{coppie}} misurate`
+    : `<span class="ok">tutte leggibili</span> — ${{coppie}} coppie misura­te, minimo ${{minimo.toFixed(2)}}:1`;
+}})();
+</script>
+</body></html>
+"""
+
 
 def basi_css() -> list[str]:
     data = json.loads(CATALOG.read_text(encoding="utf-8"))
@@ -86,6 +144,12 @@ def main() -> int:
         blocchi.append(f'<h2>{nome}</h2>\n  <ul>\n' + "\n".join(righe) + "\n  </ul>")
 
     (out / "index.html").write_text(INDICE.format(blocchi="\n".join(blocchi)), encoding="utf-8")
+    frames = "\n".join(
+        f'<iframe data-base="{b}" src="{brands and json.loads(Path(brands[0]).read_text()).get("slug", "brand")}/{b}/ui/dashboard.html"></iframe>'
+        for b in basi
+    )
+    (out / "audit.html").write_text(AUDIT.format(n_basi=len(basi), frames=frames), encoding="utf-8")
+    print(f"audit: {out / 'audit.html'}")
     print(f"\nindice: {out / 'index.html'}")
     print(f"servi con: python3 -m http.server 8080 -d {out}")
     return 0
