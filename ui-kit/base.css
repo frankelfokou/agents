@@ -132,6 +132,9 @@ pre {
   border-bottom: 1px solid var(--color-border);
   font-size: var(--text-sm);
   font-weight: 600;
+  /* esplicito: alcuni framework colorano l'elemento header con la loro
+     intestazione applicativa, e il testo sparirebbe sul loro sfondo */
+  background: var(--color-surface);
 }
 
 .ui-panel > .ui-panel-body { padding: var(--space-5); }
