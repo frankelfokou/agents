@@ -6,6 +6,7 @@
   --color-neutral-200: #e2e8f0;
   --color-neutral-300: #cbd5e1;
   --color-neutral-400: #94a3b8;
+  --color-neutral-450: #7c8b9f;
   --color-neutral-500: #64748b;
   --color-neutral-600: #475569;
   --color-neutral-700: #334155;
@@ -16,6 +17,8 @@
   --color-ink-850: #1c232c;
   --color-ink-800: #262e38;
   --color-ink-700: #364150;
+  --color-ink-500: #708095;
+  --color-ink-400: #7a8695;
   --color-ink-300: #9aa4b2;
   --color-ink-200: #e6eaef;
   --color-green-700: #15803d;
@@ -53,7 +56,7 @@
   --color-surface: #ffffff;
   --color-surface2: #f1f5f9;
   --color-border: #e2e8f0;
-  --color-border-strong: #cbd5e1;
+  --color-border-strong: #7c8b9f;
   --color-text: #0f172a;
   --color-text-muted: #475569;
   --color-text-faint: #64748b;
@@ -76,6 +79,7 @@
     --color-neutral-200: #e2e8f0;
     --color-neutral-300: #cbd5e1;
     --color-neutral-400: #94a3b8;
+    --color-neutral-450: #7c8b9f;
     --color-neutral-500: #64748b;
     --color-neutral-600: #475569;
     --color-neutral-700: #334155;
@@ -86,6 +90,8 @@
     --color-ink-850: #1c232c;
     --color-ink-800: #262e38;
     --color-ink-700: #364150;
+    --color-ink-500: #708095;
+    --color-ink-400: #7a8695;
     --color-ink-300: #9aa4b2;
     --color-ink-200: #e6eaef;
     --color-green-700: #15803d;
@@ -123,10 +129,10 @@
     --color-surface: #151a21;
     --color-surface2: #1c232c;
     --color-border: #262e38;
-    --color-border-strong: #364150;
+    --color-border-strong: #708095;
     --color-text: #e6eaef;
     --color-text-muted: #9aa4b2;
-    --color-text-faint: #364150;
+    --color-text-faint: #7a8695;
     --color-accent: #e6eaef;
     --color-accent-fg: #0f1115;
     --color-accent-hover: #ffffff;
@@ -146,6 +152,7 @@
   --color-neutral-200: #e2e8f0;
   --color-neutral-300: #cbd5e1;
   --color-neutral-400: #94a3b8;
+  --color-neutral-450: #7c8b9f;
   --color-neutral-500: #64748b;
   --color-neutral-600: #475569;
   --color-neutral-700: #334155;
@@ -156,6 +163,8 @@
   --color-ink-850: #1c232c;
   --color-ink-800: #262e38;
   --color-ink-700: #364150;
+  --color-ink-500: #708095;
+  --color-ink-400: #7a8695;
   --color-ink-300: #9aa4b2;
   --color-ink-200: #e6eaef;
   --color-green-700: #15803d;
@@ -193,10 +202,10 @@
   --color-surface: #151a21;
   --color-surface2: #1c232c;
   --color-border: #262e38;
-  --color-border-strong: #364150;
+  --color-border-strong: #708095;
   --color-text: #e6eaef;
   --color-text-muted: #9aa4b2;
-  --color-text-faint: #364150;
+  --color-text-faint: #7a8695;
   --color-accent: #e6eaef;
   --color-accent-fg: #0f1115;
   --color-accent-hover: #ffffff;
