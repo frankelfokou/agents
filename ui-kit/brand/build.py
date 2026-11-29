@@ -106,6 +106,72 @@ def inspect_svg(raw: str, name: str) -> list[str]:
     return notes
 
 
+# Adattatori: mappano la nostra palette sulle variabili dei framework, così
+# anche i LORO componenti (pf-v6-c-button, cds--btn, btn, …) prendono il brand.
+ADAPTERS = {
+    "pico": ("pico.min.css", {
+        "--pico-primary": "accent", "--pico-primary-background": "accent",
+        "--pico-primary-hover": "accentHover", "--pico-color": "text",
+        "--pico-background-color": "bg", "--pico-card-background-color": "surface",
+        "--pico-border-color": "border", "--pico-muted-color": "textMuted",
+    }),
+    "tabler": ("tabler.min.css", {
+        "--tblr-primary": "accent", "--tblr-body-bg": "bg",
+        "--tblr-body-color": "text", "--tblr-border-color": "border",
+        "--tblr-bg-surface": "surface", "--tblr-link-color": "accent",
+    }),
+    "primer": ("primer.css", {
+        "--fgColor-accent": "accent", "--fgColor-default": "text",
+        "--fgColor-muted": "textMuted", "--bgColor-default": "bg",
+        "--bgColor-muted": "surface2", "--borderColor-default": "border",
+        "--fgColor-success": "ok", "--fgColor-danger": "fail",
+        "--fgColor-attention": "warn", "--bgColor-accent-emphasis": "accent",
+    }),
+    "patternfly": ("patternfly.min.css", {
+        "--pf-t--global--color--brand--default": "accent",
+        "--pf-t--global--color--brand--hover": "accentHover",
+        "--pf-t--global--color--brand--clicked": "accentHover",
+        "--pf-t--global--color--status--success--default": "ok",
+        "--pf-t--global--color--status--danger--default": "fail",
+        "--pf-t--global--color--status--warning--default": "warn",
+    }),
+    "carbon": ("carbon.min.css", {
+        "--cds-background": "bg", "--cds-layer": "surface",
+        "--cds-layer-accent": "surface2", "--cds-border-subtle": "border",
+        "--cds-text-primary": "text", "--cds-text-secondary": "textMuted",
+        "--cds-interactive": "accent", "--cds-support-success": "ok",
+        "--cds-support-error": "fail", "--cds-support-warning": "warn",
+        "--cds-support-info": "info",
+    }),
+}
+
+
+def write_adapters(out: Path, roles: dict, bases_dir: Path) -> list[str]:
+    """Un file per framework, con i soli ruoli che quel framework conosce."""
+    adir = out / "adapters"
+    adir.mkdir(parents=True, exist_ok=True)
+    scritti = []
+    for name, (css_file, mapping) in ADAPTERS.items():
+        css_path = bases_dir / css_file
+        known = css_path.read_text(encoding="utf-8", errors="replace") if css_path.exists() else ""
+        ignoti = [var for var in mapping if known and var not in known]
+        lines = [f"/* {name}.css — adattatore di brand generato da brand/build.py",
+                 "   Da caricare dopo il CSS del framework. */", ":root {"]
+        for var, role in mapping.items():
+            lines.append(f"  {var}: {roles['light'][role]};")
+        lines += ["}", "", '[data-theme="dark"] {']
+        for var, role in mapping.items():
+            lines.append(f"  {var}: {roles['dark'][role]};")
+        lines += ["}", "", "@media (prefers-color-scheme: dark) {",
+                  '  :root:not([data-theme="light"]) {']
+        for var, role in mapping.items():
+            lines.append(f"    {var}: {roles['dark'][role]};")
+        lines += ["  }", "}", ""]
+        (adir / f"{name}.css").write_text("\n".join(lines), encoding="utf-8")
+        scritti.append(f"{name}.css ({len(mapping)} variabili" + (f", {len(ignoti)} non trovate nel CSS" if ignoti else "") + ")")
+    return scritti
+
+
 def lettermark(letters: str, bg: str, fg: str, radius: float = 4) -> str:
     size = 64
     font = 26 if len(letters) <= 2 else 20
@@ -245,6 +311,8 @@ def main() -> int:
         )
 
     (out / "brand.css").write_text("\n".join(css) + "\n", encoding="utf-8")
+    adattatori = write_adapters(out, roles, HERE / "bases")
+    quality.extend("adattatore " + a for a in adattatori)
 
     # ---- PNG: nessun contesto deve ingrandire un vettore ----
     if args.raster:

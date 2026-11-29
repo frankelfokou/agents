@@ -1,0 +1,30 @@
+/* tabler.css — adattatore di brand generato da brand/build.py
+   Da caricare dopo il CSS del framework. */
+:root {
+  --tblr-primary: #0047bb;
+  --tblr-body-bg: #f6f9ff;
+  --tblr-body-color: #111e35;
+  --tblr-border-color: #d5e0f3;
+  --tblr-bg-surface: #fdfeff;
+  --tblr-link-color: #0047bb;
+}
+
+[data-theme="dark"] {
+  --tblr-primary: #5a95ff;
+  --tblr-body-bg: #0a1321;
+  --tblr-body-color: #e7edf7;
+  --tblr-border-color: #29374e;
+  --tblr-bg-surface: #121c2d;
+  --tblr-link-color: #5a95ff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --tblr-primary: #5a95ff;
+    --tblr-body-bg: #0a1321;
+    --tblr-body-color: #e7edf7;
+    --tblr-border-color: #29374e;
+    --tblr-bg-surface: #121c2d;
+    --tblr-link-color: #5a95ff;
+  }
+}

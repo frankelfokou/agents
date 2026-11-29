@@ -1,0 +1,30 @@
+/* patternfly.css — adattatore di brand generato da brand/build.py
+   Da caricare dopo il CSS del framework. */
+:root {
+  --pf-t--global--color--brand--default: #0047bb;
+  --pf-t--global--color--brand--hover: #013793;
+  --pf-t--global--color--brand--clicked: #013793;
+  --pf-t--global--color--status--success--default: #107e3b;
+  --pf-t--global--color--status--danger--default: #af3c3a;
+  --pf-t--global--color--status--warning--default: #896104;
+}
+
+[data-theme="dark"] {
+  --pf-t--global--color--brand--default: #5a95ff;
+  --pf-t--global--color--brand--hover: #85b1fe;
+  --pf-t--global--color--brand--clicked: #85b1fe;
+  --pf-t--global--color--status--success--default: #7cd591;
+  --pf-t--global--color--status--danger--default: #ffa099;
+  --pf-t--global--color--status--warning--default: #e9b452;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --pf-t--global--color--brand--default: #5a95ff;
+    --pf-t--global--color--brand--hover: #85b1fe;
+    --pf-t--global--color--brand--clicked: #85b1fe;
+    --pf-t--global--color--status--success--default: #7cd591;
+    --pf-t--global--color--status--danger--default: #ffa099;
+    --pf-t--global--color--status--warning--default: #e9b452;
+  }
+}
