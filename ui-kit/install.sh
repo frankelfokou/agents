@@ -34,7 +34,8 @@ case "$BASE" in
     pico)    VENDOR="pico.min.css" ;;
     tabler)  VENDOR="tabler.min.css" ;;
     franken) VENDOR="franken-core.min.css" ;;
-    *) echo "base sconosciuta: $BASE (pico|tabler|franken)" >&2; exit 2 ;;
+    primer)  VENDOR="primer.css" ;;
+    *) echo "base sconosciuta: $BASE (pico|tabler|franken|primer)" >&2; exit 2 ;;
 esac
 
 [ -f "$KIT/bases/$VENDOR" ] || { echo "manca $KIT/bases/$VENDOR" >&2; exit 1; }
