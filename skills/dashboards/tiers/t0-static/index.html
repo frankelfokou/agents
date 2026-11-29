@@ -68,11 +68,23 @@ const CSV_URL = "https://raw.githubusercontent.com/plotly/datasets/master/gapmin
 const COLORS = {Asia:"#1c7ed6",Europe:"#2f9e44",Africa:"#e03131",Americas:"#f08c00",Oceania:"#868e96"};
 let ROWS = [], chart;
 
-// CSV minimale: il dataset non ha virgole dentro i campi
+// CSV con supporto ai campi fra virgolette ("Congo, Dem. Rep."): un split(",")
+// sbriciola quei nomi e sposta continente/popolazione di una colonna.
 function parseCSV(text){
-  const [head, ...lines] = text.trim().split("\n");
-  const cols = head.split(",");
-  return lines.map(l=>{const v=l.split(",");const o={};cols.forEach((c,i)=>o[c]=v[i]);
+  const rows=[]; let field="", row=[], q=false;
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(q){
+      if(c==='"'){ if(text[i+1]==='"'){field+='"';i++;} else q=false; }
+      else field+=c;
+    } else if(c==='"') q=true;
+    else if(c===","){ row.push(field); field=""; }
+    else if(c==="\n"){ row.push(field); rows.push(row); row=[]; field=""; }
+    else if(c!=="\r") field+=c;
+  }
+  if(field||row.length){ row.push(field); rows.push(row); }
+  const [head,...lines]=rows;
+  return lines.filter(r=>r.length>1).map(v=>{const o={};head.forEach((c,i)=>o[c]=v[i]);
     o.year=+o.year;o.pop=+o.pop;o.lifeExp=+o.lifeExp;o.gdpPercap=+o.gdpPercap;return o;});
 }
 
