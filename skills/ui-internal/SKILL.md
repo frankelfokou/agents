@@ -65,16 +65,51 @@ skill `ui-brand`, che scarica gli asset ufficiali, estrae la palette e genera
 `ui/brand/brand.css`. Il brand ridefinisce solo i ruoli di accento (e al più
 superfici, raggi, font); gli stati `ok/warn/fail/info` restano semantici.
 
-### Scelta della base
+### Scelta della base, progetto per progetto
 
-| Base | Quando | Costo |
+Non esiste una base giusta in assoluto: dipende dallo stack del progetto e dal
+tipo di schermata. Il catalogo verificato (licenza, provenienza, peso,
+comando di installazione) è [../../ui-kit/bases.json](../../ui-kit/bases.json);
+la scelta si fa con lo script, non a memoria:
+
+```bash
+python3 ~/.agents/ui-kit/decide.py --stack css --page dashboard --density alta
+python3 ~/.agents/ui-kit/decide.py --stack react --page console --license permissiva
+python3 ~/.agents/ui-kit/decide.py --list
+```
+
+Risposte: `--stack css|react`, `--page dashboard|console|form|logs|docs|prototipo`,
+`--density alta|bassa`, `--bundle piccolo`, `--license permissiva|qualsiasi`,
+`--origin devops|neutra`, `--build si|no`. Lo script esclude per vincolo (React
+senza build, licenza non permissiva) e ordina per aderenza, spiegando i motivi.
+
+**Un progetto, una base.** Mescolare due sistemi in un'applicazione produce due
+vocabolari di componenti: si sceglie una volta, si annota la scelta e si resta lì.
+
+Annota la decisione nel progetto, dove la vede chi arriva dopo — `ui/DECISIONI.md`
+o la sezione UI dell'`AGENTS.md` del progetto:
+
+```markdown
+## UI
+- base: tabler (MIT, 86 KB gzip) — pannello multi-vista con tabelle dense
+- scartate: pico (troppo minimale per 4 viste), patternfly (1.8 MB senza build)
+- layout: dashboard; brand: nessuno
+- scelta registrata il 2026-11-29 con decide.py --stack css --page dashboard
+```
+
+### Come si presenta
+
+La base non decide l'impaginato. `--layout` sceglie la pagina di partenza, gli
+altri restano copiati in `ui/layouts/`:
+
+| Layout | Presentazione | Adatto a |
 |---|---|---|
-| `pico` | pagina singola, form, rendering lato server (Go, Python, Rust templating), nessuna build JS | 83 KB, classless: stila l'HTML semantico |
-| `tabler` | pannello multi-pagina con tabelle, navbar, modali, grafici | 684 KB, Bootstrap sotto, JS opzionale |
-| `franken` | servono componenti (tab, dropdown, accordion) senza framework JS | 196 KB core, HTML-first su UIkit |
+| `dashboard` (default) | metriche in testa, tabella filtrabile, log e form a fianco | pannelli operativi, stato di più servizi |
+| `list-detail` | elenco a sinistra, scheda e log a destra, frecce su/giù | esplorare una risorsa alla volta (pod, host, tenant) |
 
-Regola pratica: **se non sai, `pico`**. Se la pagina ha più di tre viste
-collegate e una navbar, `tabler`.
+Lo stesso layout funziona su tutte le basi: è markup e token, non componenti del
+framework. Per questo la diversità vera si ottiene cambiando *presentazione*,
+non sommando framework.
 
 ## Regole
 

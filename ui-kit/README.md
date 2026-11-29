@@ -5,7 +5,10 @@ Asset del kit UI per tool interni, usati dalla skill `ui-internal`
 dotazione che la skill descrive.
 
 ```
-bases/     pico.min.css, tabler.min.css, franken-core.min.css (vendorizzati)
+bases.json catalogo delle basi: licenza, provenienza, peso, adatta a (verificato)
+bases/     pico.min.css, tabler.min.css, franken-core.min.css, primer.css
+decide.py  sceglie la base progetto per progetto, con i motivi
+templates/ dashboard.html (tabella), list-detail.html (elenco + dettaglio)
 fonts/     Inter + JetBrains Mono variable, woff2 + LICENSE-OFL.txt
 icons/     tabler-sprite.svg (19 icone, <symbol id="i-...">)
 tokens/    base.json + semantic.json (DTCG) + build.py + tokens.css generato
@@ -18,8 +21,10 @@ brand/     brandizzazione: fetch.py, build.py, una cartella per brand
 ## Uso
 
 ```bash
+python3 decide.py --stack css --page dashboard   # quale base, e perché
 ./install.sh pico    /percorso/progetto      # nuova installazione
 ./install.sh tabler  /percorso/progetto --force   # aggiornamento
+./install.sh pico    /percorso/progetto --layout list-detail
 ./install.sh pico    /percorso/progetto --brand brand/posteitaliane/brand.json
 ```
 
