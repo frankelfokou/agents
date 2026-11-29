@@ -16,6 +16,10 @@
       "license": "riferimento per la palette digitale; nessun asset scaricato"
     }
   ],
+  "logo": {
+    "file": "logo.svg",
+    "note": "wordmark; il marchio quadrato è generato (mark.svg)"
+  },
   "palette": {
     "blu-poste": "#0047bb",
     "giallo-poste": "#eedc00",
@@ -35,7 +39,12 @@
       "focus": "#85adfc"
     }
   },
-  "mark": { "letters": "PI", "bg": "#0047bb", "fg": "#ffffff", "radius": 6 },
+  "mark": {
+    "letters": "PI",
+    "bg": "#0047bb",
+    "fg": "#ffffff",
+    "radius": 6
+  },
   "icons": [
     {
       "name": "lettera",
