@@ -19,7 +19,7 @@ Fonte unica, versionata su GitHub, degli elementi **cross-agent** delle mie macc
 
 `skills/` contiene **solo cartelle di skill**. Niente README, script o file di servizio: opencode registrerebbe `skills/README.md` come skill `README`.
 
-`memory/` è lo scope **globale** del server MCP `memory`: `MEMORY.md` è il livello L1 (poche righe, sempre nel prompt, condivise tra le macchine via git), `global.db` è il livello L2 (archivio cercabile, locale alla macchina). La memoria di **progetto** vive invece in `<progetto>/.agents/memory/` e si crea con `opencode-memory-server init --project`.
+`memory/` è lo scope **globale** del server MCP `memory`: `MEMORY.md` è il livello L1 (poche righe, sempre nel prompt, condivise tra le macchine via git), `global.db` è il livello L2 (archivio cercabile, locale alla macchina). La memoria di **progetto** vive invece in `<progetto>/.agents/memory/` e nasce con `opencode-memory-server init --project` o alla prima scrittura, se il progetto contiene `.agents/` o `openspec/`.
 
 ## Cosa è cross-compatibile
 
