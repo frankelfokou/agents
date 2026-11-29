@@ -1,7 +1,7 @@
 # ui-kit
 
-Asset del kit UI per tool interni, usati dalla skill `ui-internal`
-(`skills/ui-internal/SKILL.md`). Questa cartella non è una skill: è la
+Asset del kit UI per tool interni, usati dalla skill `ui`
+(`skills/ui/SKILL.md`). Questa cartella non è una skill: è la
 dotazione che la skill descrive.
 
 ```

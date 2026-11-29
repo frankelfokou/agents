@@ -80,7 +80,7 @@ cp "$KIT/icons/tabler-sprite.svg"        "$TARGET/icons/"
 [ -f "$KIT/templates/$LAYOUT.html" ] || { echo "layout sconosciuto: $LAYOUT (dashboard|list-detail)" >&2; exit 2; }
 cp "$KIT/templates/$LAYOUT.html"         "$TARGET/dashboard.html"
 mkdir -p "$TARGET/layouts" && cp "$KIT"/templates/*.html "$TARGET/layouts/"
-cp "$KIT/../skills/ui-internal/references/DESIGN.md" "$DEST/DESIGN.md"
+cp "$KIT/../skills/ui/references/DESIGN.md" "$DEST/DESIGN.md"
 # Il template nasce su Pico: allinea il <link> alla base scelta.
 sed -i.bak "s|vendor/pico.min.css|vendor/$VENDOR|" "$TARGET/dashboard.html" && rm -f "$TARGET/dashboard.html.bak"
 

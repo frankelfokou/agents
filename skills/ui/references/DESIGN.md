@@ -88,8 +88,8 @@ forza. Non scrivere media query di tema nei componenti: i token cambiano da soli
 
 ## Brand
 
-Un'identità aziendale si applica solo tramite `brand.css` generato (skill
-`ui-brand`). Il brand ridefinisce **l'intera palette**, non solo l'accento: da un
+Un'identità aziendale si applica solo tramite `brand.css` generato (sezione
+Brand della skill, `references/brand.md`). Il brand ridefinisce **l'intera palette**, non solo l'accento: da un
 colore seme si generano in OKLCh superfici, bordi e testo con una traccia della
 tinta del marchio, oltre ad accento e focus. Non si cambiano a mano i colori nel
 CSS dei componenti.

@@ -1,5 +1,5 @@
 {
-  "$description": "Token primitivi del kit ui-internal. Nessun ruolo semantico qui: solo valori. I ruoli stanno in semantic.json. Formato W3C Design Tokens (DTCG).",
+  "$description": "Token primitivi del kit ui. Nessun ruolo semantico qui: solo valori. I ruoli stanno in semantic.json. Formato W3C Design Tokens (DTCG).",
   "color": {
     "neutral": {
       "0":   { "$type": "color", "$value": "#ffffff" },
