@@ -1,7 +1,7 @@
 # Skills
 
 Competenze riutilizzabili dagli agenti. Una sottocartella per skill, ciascuna con un file `SKILL.md`.
-Stato al 2026-11-29: **21 skill** in `skills/`, più 4 di sistema fornite dall'app (`browser`,
+Stato al 2026-11-29: **20 skill** in `skills/`, più 4 di sistema fornite dall'app (`browser`,
 `context7-mcp`, `opencode`, `report`).
 
 ## Skill scritte qui
