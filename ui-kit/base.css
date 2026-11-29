@@ -245,7 +245,6 @@ input, select, textarea {
   border-radius: var(--radius-2);
   background: var(--color-surface);
   background-image: none;
-  appearance: none;
   color: var(--color-text);
   font: inherit;
   font-size: var(--text-sm);
