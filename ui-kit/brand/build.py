@@ -212,7 +212,10 @@ def main() -> int:
         vb = re.search(r'viewBox="([\d.]+) ([\d.]+) ([\d.]+) ([\d.]+)"', sanitized)
         if vb and float(vb.group(4)) > 0:
             ratio = float(vb.group(3)) / float(vb.group(4))
-        logo_for_css = "assets/logo-mono.svg" if (mono_src and mono_src.exists()) else "assets/logo.svg"
+        # Il path è relativo a base.css (ui/base.css), che è dove il var() viene
+        # consumato: un url() dentro una custom property si risolve lì, non in
+        # brand.css. Il layout è fissato dall'installer, quindi il percorso è noto.
+        logo_for_css = "brand/assets/logo-mono.svg" if (mono_src and mono_src.exists()) else "brand/assets/logo.svg"
         css += ["", f':root {{ --brand-logo: url("{logo_for_css}"); }}']
         if ratio:
             css += [f":root {{ --brand-logo-ratio: {ratio:.3f}; }}"]
