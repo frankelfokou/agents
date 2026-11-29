@@ -124,7 +124,7 @@ def build(seed: str, secondary: str | None = None, *, tint: float = 1.0) -> dict
     diventano colorati e l'interfaccia sembra un tema, non uno strumento.
     """
     Ls, Cs, Hs = hex_to_oklch(seed)
-    neutral_c = min(0.022, Cs * 0.10) * tint
+    neutral_c = min(0.030, Cs * 0.16) * tint
 
     def n(L: float, c: float | None = None) -> str:
         return oklch_to_hex(L, (c if c is not None else neutral_c), Hs)
