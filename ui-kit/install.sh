@@ -75,6 +75,10 @@ if [ -n "$BRAND" ]; then
     # il template carica il brand dopo base.css, così i ruoli bianchi vincono
     sed -i.bak 's|<link rel="stylesheet" href="tokens.css">|&\n<link rel="stylesheet" href="brand/brand.css">|' \
         "$TARGET/dashboard.html" && rm -f "$TARGET/dashboard.html.bak"
+    # il logo prende il posto del nome prodotto nell'header della pagina demo
+    nome=$(python3 -c "import json;print(json.load(open('$BRAND')).get('name',''))")
+    sed -i.bak "s|<strong>deploy</strong>|<img src=\"brand/assets/logo.svg\" alt=\"$nome\" style=\"height:16px;width:auto\">|" \
+        "$TARGET/dashboard.html" && rm -f "$TARGET/dashboard.html.bak"
     BRAND_LINK='
   <link rel="stylesheet" href="ui/brand/brand.css">'
 fi
