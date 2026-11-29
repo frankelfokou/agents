@@ -1,0 +1,39 @@
+{
+  "$description": "Ruoli semantici: cosa significa un colore, non che colore è. Ogni ruolo ha una variante light e una dark, risolte in tokens.css da build.py. Il codice non usa mai i primitivi direttamente.",
+  "light": {
+    "bg":       { "$type": "color", "$value": "{color.neutral.50}" },
+    "surface":  { "$type": "color", "$value": "{color.neutral.0}" },
+    "surface2": { "$type": "color", "$value": "{color.neutral.100}" },
+    "border":   { "$type": "color", "$value": "{color.neutral.200}" },
+    "borderStrong": { "$type": "color", "$value": "{color.neutral.300}" },
+    "text":     { "$type": "color", "$value": "{color.neutral.900}" },
+    "textMuted": { "$type": "color", "$value": "{color.neutral.600}" },
+    "textFaint": { "$type": "color", "$value": "{color.neutral.500}" },
+    "accent":   { "$type": "color", "$value": "{color.neutral.900}" },
+    "accentFg": { "$type": "color", "$value": "{color.neutral.0}" },
+    "accentHover": { "$type": "color", "$value": "{color.neutral.800}" },
+    "focus":    { "$type": "color", "$value": "{color.blue.700}" },
+    "ok":       { "$type": "color", "$value": "{color.green.700}" },
+    "warn":     { "$type": "color", "$value": "{color.amber.700}" },
+    "fail":     { "$type": "color", "$value": "{color.red.700}" },
+    "info":     { "$type": "color", "$value": "{color.blue.700}" }
+  },
+  "dark": {
+    "bg":       { "$type": "color", "$value": "{color.ink.950}" },
+    "surface":  { "$type": "color", "$value": "{color.ink.900}" },
+    "surface2": { "$type": "color", "$value": "{color.ink.850}" },
+    "border":   { "$type": "color", "$value": "{color.ink.800}" },
+    "borderStrong": { "$type": "color", "$value": "{color.ink.700}" },
+    "text":     { "$type": "color", "$value": "{color.ink.200}" },
+    "textMuted": { "$type": "color", "$value": "{color.ink.300}" },
+    "textFaint": { "$type": "color", "$value": "{color.ink.700}" },
+    "accent":   { "$type": "color", "$value": "{color.ink.200}" },
+    "accentFg": { "$type": "color", "$value": "{color.ink.950}" },
+    "accentHover": { "$type": "color", "$value": "{color.neutral.0}" },
+    "focus":    { "$type": "color", "$value": "{color.blue.400}" },
+    "ok":       { "$type": "color", "$value": "{color.green.400}" },
+    "warn":     { "$type": "color", "$value": "{color.amber.400}" },
+    "fail":     { "$type": "color", "$value": "{color.red.400}" },
+    "info":     { "$type": "color", "$value": "{color.blue.400}" }
+  }
+}
