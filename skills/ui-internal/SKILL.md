@@ -38,7 +38,9 @@ identici su Linux e macOS.
 | Brand su richiesta | [../../ui-kit/brand/](../../ui-kit/brand/README.md) | `fetch.py` + `build.py`; usa la skill `ui-brand` |
 | Token DTCG + build | [../../ui-kit/tokens/](../../ui-kit/tokens/build.py) | `build.py` genera `tokens.css` |
 | CSS di densità | [../../ui-kit/base.css](../../ui-kit/base.css) | si carica dopo il framework |
-| Scheletri CSS | [../../ui-kit/bases/](../../ui-kit/bases/pico.min.css) | pico, tabler, franken |
+| Scheletri CSS | [../../ui-kit/bases/](../../ui-kit/bases/pico.min.css) | pico, franken, tabler, primer, patternfly, carbon |
+| Catalogo e scelta | [../../ui-kit/bases.json](../../ui-kit/bases.json), [../../ui-kit/decide.py](../../ui-kit/decide.py) | licenze, pesi, cosa copre, comando di installazione |
+| Adattatori di brand | [../../ui-kit/brand/build.py](../../ui-kit/brand/build.py) | un CSS per framework: i suoi componenti prendono l'accento del brand |
 | Font self-hosted | [../../ui-kit/fonts/](../../ui-kit/fonts/) | Inter + JetBrains Mono, OFL |
 | Icone | [../../ui-kit/icons/tabler-sprite.svg](../../ui-kit/icons/tabler-sprite.svg) | sprite SVG, 19 icone, Tabler MIT |
 | Pagina di riferimento | [../../ui-kit/templates/dashboard.html](../../ui-kit/templates/dashboard.html) | completa e già conforme |
@@ -85,6 +87,24 @@ senza build, licenza non permissiva) e ordina per aderenza, spiegando i motivi.
 
 **Un progetto, una base.** Mescolare due sistemi in un'applicazione produce due
 vocabolari di componenti: si sceglie una volta, si annota la scelta e si resta lì.
+
+Le basi installabili oggi, tutte brandizzabili: `pico`, `franken`, `tabler`,
+`primer`, `patternfly`, `carbon`. Le basi solo React (Cloudscape, Carbon React,
+PatternFly React, Primer React, Mantine, Kumo, shadcn, EUI, @grafana/ui) sono nel
+catalogo con licenza, uso interno ammesso e meccanismo di theming, ma richiedono
+un progetto Node: il kit non le impacchetta.
+
+### Brandizzare anche i componenti del framework
+
+`build.py` genera un adattatore per ogni framework che espone variabili CSS
+(`pico`, `tabler`, `primer`, `patternfly`, `carbon`): mappa la palette sui loro
+token, così `.pf-v6-c-button`, `.cds--btn`, `.btn` prendono l'accento del brand.
+`install.sh --brand` collega quello giusto nella pagina.
+
+Limite da conoscere: mappare **superfici e testo** di un framework rompe i suoi
+interni (in PatternFly i label derivano sfondo e testo dagli stessi token e
+diventano illeggibili). L'adattatore tocca accento e stati; il tema completo si
+fa con l'API di theming del framework, non con override CSS.
 
 Annota la decisione nel progetto, dove la vede chi arriva dopo — `ui/DECISIONI.md`
 o la sezione UI dell'`AGENTS.md` del progetto:

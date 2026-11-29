@@ -6,7 +6,7 @@ dotazione che la skill descrive.
 
 ```
 bases.json catalogo delle basi: licenza, provenienza, peso, adatta a (verificato)
-bases/     pico.min.css, tabler.min.css, franken-core.min.css, primer.css
+bases/     pico, franken, tabler, primer, patternfly (+fonts), carbon — tutti vendorizzati
 decide.py  sceglie la base progetto per progetto, con i motivi
 templates/ dashboard.html (tabella), list-detail.html (elenco + dettaglio)
 fonts/     Inter + JetBrains Mono variable, woff2 + LICENSE-OFL.txt
