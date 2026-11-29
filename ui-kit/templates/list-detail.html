@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Servizi — elenco e dettaglio</title>
+<link rel="stylesheet" href="vendor/pico.min.css">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="base.css">
+<style>
+  /* Layout "elenco + dettaglio": due colonne, la lista resta ferma.
+     Tutto con i token del kit, nessun componente del framework. */
+  .split { display: grid; grid-template-columns: minmax(260px, 340px) 1fr; gap: 0; height: 100vh; }
+  .split__list { border-right: 1px solid var(--color-border); background: var(--color-surface); overflow: auto; }
+  .split__detail { overflow: auto; background: var(--color-bg); }
+  .list { margin: 0; padding: 0; list-style: none; }
+  .list__item {
+    display: block; width: 100%; text-align: left; height: auto;
+    padding: var(--space-4) var(--space-5);
+    border: 0; border-bottom: 1px solid var(--color-border);
+    border-radius: 0; background: transparent;
+  }
+  .list__item:hover { background: var(--color-surface2); }
+  .list__item[aria-selected="true"] {
+    background: var(--color-surface2);
+    box-shadow: inset 3px 0 0 var(--color-accent);
+  }
+  .kv { display: grid; grid-template-columns: 140px 1fr; gap: 0; border-top: 1px solid var(--color-border); }
+  .kv > dt, .kv > dd { margin: 0; padding: var(--space-4) var(--space-5); border-bottom: 1px solid var(--color-border); font-size: var(--text-sm); }
+  .kv > dt { color: var(--color-text-muted); background: var(--color-surface2); }
+  .kv > dd { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+  @media (max-width: 900px) {
+    .split { grid-template-columns: 1fr; height: auto; }
+    .split__list { border-right: 0; border-bottom: 1px solid var(--color-border); max-height: 40vh; }
+  }
+</style>
+</head>
+<body>
+
+<header class="ui-toolbar">
+  <svg class="ui-icon"><use href="icons/tabler-sprite.svg#i-server-2"></use></svg>
+  <strong>deploy</strong>
+  <span class="ui-muted">/ produzione-eu</span>
+  <span class="ui-grow"></span>
+  <select id="theme" aria-label="Tema">
+    <option value="auto">auto</option>
+    <option value="light">light</option>
+    <option value="dark">dark</option>
+  </select>
+</header>
+
+<div class="split">
+  <nav class="split__list" aria-label="Servizi">
+    <div class="ui-toolbar" style="border-bottom:1px solid var(--color-border)">
+      <div class="ui-row ui-grow" style="gap:6px">
+        <svg class="ui-icon ui-icon-sm ui-faint"><use href="icons/tabler-sprite.svg#i-search"></use></svg>
+        <input type="search" id="cerca" placeholder="Filtra" aria-label="Filtra servizi" style="width:100%">
+      </div>
+    </div>
+    <ul class="list" id="elenco" role="listbox" aria-label="Servizi">
+      <li><button class="list__item" role="option" aria-selected="true" data-nome="api-gateway" data-stato="sano">
+        <span class="ui-row ui-grow"><strong>api-gateway</strong><span class="ui-grow"></span><span class="ui-badge ui-badge-ok">sano</span></span>
+        <span class="ui-faint ui-mono" style="font-size:11px">ns: edge · 6/6</span>
+      </button></li>
+      <li><button class="list__item" role="option" aria-selected="false" data-nome="ingest-worker" data-stato="degradato">
+        <span class="ui-row ui-grow"><strong>ingest-worker</strong><span class="ui-grow"></span><span class="ui-badge ui-badge-warn">degradato</span></span>
+        <span class="ui-faint ui-mono" style="font-size:11px">ns: data · 3/4</span>
+      </button></li>
+      <li><button class="list__item" role="option" aria-selected="false" data-nome="report-etl" data-stato="fallito">
+        <span class="ui-row ui-grow"><strong>report-etl</strong><span class="ui-grow"></span><span class="ui-badge ui-badge-fail">fallito</span></span>
+        <span class="ui-faint ui-mono" style="font-size:11px">ns: jobs · 0/1</span>
+      </button></li>
+      <li><button class="list__item" role="option" aria-selected="false" data-nome="billing-cron" data-stato="pausa">
+        <span class="ui-row ui-grow"><strong>billing-cron</strong><span class="ui-grow"></span><span class="ui-badge ui-badge-idle">in pausa</span></span>
+        <span class="ui-faint ui-mono" style="font-size:11px">ns: jobs · 0/1</span>
+      </button></li>
+    </ul>
+  </nav>
+
+  <main class="split__detail">
+    <div class="ui-page ui-stack" style="max-width:900px">
+      <div class="ui-row ui-wrap">
+        <div class="ui-grow">
+          <h1 id="titolo">api-gateway</h1>
+          <p class="ui-muted" style="font-size:var(--text-sm)">
+            <span id="stato-testo">sano</span> · ultimo deploy <time datetime="2026-11-29T01:42:10Z">29/11 01:42</time> da <code>main@4f2c1ab</code>
+          </p>
+        </div>
+        <div class="ui-row">
+          <button class="ui-btn">Ricarica</button>
+          <button class="ui-btn ui-btn-primary">
+            <svg class="ui-icon ui-icon-sm"><use href="icons/tabler-sprite.svg#i-player-play"></use></svg>
+            Deploy
+          </button>
+        </div>
+      </div>
+
+      <section class="ui-panel">
+        <header>Scheda</header>
+        <dl class="kv" style="border-top:0">
+          <dt>Repliche</dt><dd id="kv-repliche">6/6</dd>
+          <dt>p95</dt><dd>38 ms</dd>
+          <dt>Versione</dt><dd>1.14.2</dd>
+          <dt>Immagine</dt><dd>registry/api-gateway:1.14.2</dd>
+          <dt>Commit</dt><dd>4f2c1ab</dd>
+          <dt>Namespace</dt><dd>edge</dd>
+        </dl>
+      </section>
+
+      <section class="ui-panel">
+        <header>
+          <svg class="ui-icon ui-icon-sm"><use href="icons/tabler-sprite.svg#i-terminal-2"></use></svg>
+          Log recenti
+        </header>
+        <pre class="ui-log"><span class="ui-ts">01:42:07</span> GET /v1/health 200 3ms
+<span class="ui-ts">01:42:09</span> upstream ingest-worker: connessione ripristinata
+<span class="ui-ts">01:42:11</span> <span class="ui-err">ERR</span> sink kafka timed out dopo 30s
+<span class="ui-ts">01:42:12</span> retry batch 0f3a: 2/3
+<span class="ui-ts">01:42:14</span> <span class="ui-ok">OK</span> batch 0f3a committato (12.480 righe)</pre>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script>
+  // selezione esclusiva nella lista + frecce su/giù, come una lista vera
+  const voci = [...document.querySelectorAll('#elenco [role="option"]')];
+  const scegli = (voce) => {
+    for (const v of voci) v.setAttribute('aria-selected', String(v === voce));
+    document.getElementById('titolo').textContent = voce.dataset.nome;
+    document.getElementById('stato-testo').textContent = voce.dataset.stato;
+    voce.scrollIntoView({ block: 'nearest' });
+  };
+  document.getElementById('elenco').addEventListener('click', (e) => {
+    const voce = e.target.closest('[role="option"]');
+    if (voce) scegli(voce);
+  });
+  document.getElementById('elenco').addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    e.preventDefault();
+    const attuale = voci.findIndex(v => v.getAttribute('aria-selected') === 'true');
+    const prossimo = Math.min(voci.length - 1, Math.max(0, attuale + (e.key === 'ArrowDown' ? 1 : -1)));
+    voci[prossimo].focus();
+    scegli(voci[prossimo]);
+  });
+  document.getElementById('cerca').addEventListener('input', (e) => {
+    const q = e.target.value.toLowerCase();
+    for (const v of voci) v.parentElement.hidden = q && !v.dataset.nome.toLowerCase().includes(q);
+  });
+  document.getElementById('theme').addEventListener('change', (e) => {
+    if (e.target.value === 'auto') document.documentElement.removeAttribute('data-theme');
+    else document.documentElement.setAttribute('data-theme', e.target.value);
+  });
+</script>
+</body>
+</html>
