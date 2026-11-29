@@ -1,3 +1,4 @@
+export LC_ALL=C   # EPOCHREALTIME usa il separatore decimale della locale: senza questo, awk legge 0
 #!/usr/bin/env bash
 # verify.sh - avvia ogni tier, verifica che risponda 200 e riporta i tempi.
 # Uso: bash verify.sh [t0|t1|t2|t3|all]
