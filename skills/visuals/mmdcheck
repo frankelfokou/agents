@@ -1,0 +1,197 @@
+#!/usr/bin/env python3
+"""mmdcheck - valida un diagramma Mermaid prima di consegnarlo.
+
+Tre controlli, in ordine di importanza:
+  1. lint statico   -> regole ricavate da difetti reali (fill senza color, \\n nei label, label lunghe)
+  2. render         -> mmdc; un parse error e' un errore, non un dettaglio
+  3. contrasto      -> misura bg/fg sul PNG renderizzato (euristica globale, non locale)
+
+Uso:
+    mmdcheck diagramma.mmd [...]          # esce 1 se c'e' almeno un errore
+    mmdcheck - < diagramma.mmd            # da stdin
+    mmdcheck --keep x.mmd                 # tiene il PNG per ispezione
+    mmdcheck --theme altro.json x.mmd     # tema diverso dal theme.json della skill
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import subprocess
+import sys
+import tempfile
+from collections import Counter
+from pathlib import Path
+
+SKILL_DIR = Path(__file__).resolve().parent
+DEFAULT_THEME = SKILL_DIR / "theme.json"
+DEFAULT_BG = "#1e1e1e"
+
+OK, WARN, ERR, INFO = "OK", "WARN", "ERR", "INFO"
+MARK = {OK: "🟢", WARN: "🟡", ERR: "🔴", INFO: "🔵"}
+
+# ---------------------------------------------------------------- utilità
+
+def find_mmdc() -> str | None:
+    from shutil import which
+    if (p := which("mmdc")):
+        return p
+    cache = Path.home() / ".npm" / "_npx"
+    if cache.is_dir():
+        for cand in sorted(cache.glob("*/node_modules/.bin/mmdc")):
+            if cand.exists():
+                return str(cand)
+    return None
+
+
+def load_theme(path: Path) -> dict:
+    raw = json.loads(path.read_text())
+    # il tema puo' contenere chiavi descrittive non previste da mermaid
+    return {k: v for k, v in raw.items() if not k.startswith("$") and k != "palette"}
+
+
+def luminance(hex_color: str) -> float:
+    h = hex_color.lstrip("#")
+    r, g, b = (int(h[i : i + 2], 16) / 255 for i in (0, 2, 4))
+    f = lambda c: c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+    return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b)
+
+
+def contrast(a: str, b: str) -> float:
+    la, lb = luminance(a), luminance(b)
+    hi, lo = max(la, lb), min(la, lb)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+# ---------------------------------------------------------------- 1. lint
+
+STYLE_RE = re.compile(r"^\s*style\s+(?P<node>[^\s]+)\s+(?P<props>.+)$", re.M)
+CLASS_STYLE_RE = re.compile(r"^\s*classDef\s+(?P<name>[^\s]+)\s+(?P<props>.+)$", re.M)
+LABEL_RE = re.compile(r'\[(?P<text>"[^"]*"|\[[^\]]*\]|[^\]]*)\]')
+
+
+def lint(source: str) -> list[tuple[str, str]]:
+    out: list[tuple[str, str]] = []
+
+    # a) fill chiaro senza color esplicito: testo del tema su fondo chiaro = illeggibile
+    for rx, what in ((STYLE_RE, "style"), (CLASS_STYLE_RE, "classDef")):
+        for m in rx.finditer(source):
+            props = m.group("props")
+            fill = re.search(r"fill:\s*(#[0-9a-fA-F]{3,8})", props)
+            has_color = re.search(r"(?:^|,)\s*color:\s*#", props)
+            if fill and not has_color and luminance(fill.group(1)) > 0.5:
+                out.append((ERR, f"{what} {m.group('node') or m.group('name')}: "
+                                 f"fill chiaro {fill.group(1)} senza color -> "
+                                 f"testo chiaro su fondo chiaro (1.3:1). "
+                                 f"Aggiungi color:#1e1e1e oppure usa stroke."))
+
+    # b) \n letterale nelle etichette: mermaid non va a capo
+    if re.search(r"\[[^\]]*\\n[^\]]*\]", source):
+        out.append((ERR, "etichetta con \\n: usare <br/> per andare a capo"))
+
+    # c) etichette troppo lunghe: il nodo si allarga e diventa illeggibile
+    for m in LABEL_RE.finditer(source):
+        text = m.group("text").strip().strip('"')
+        plain = re.sub(r"<[^>]+>", " ", text)
+        if len(plain) > 60:
+            out.append((WARN, f"etichetta di {len(plain)} caratteri: "
+                              f"spezzala con <br/> (max ~40)"))
+            break
+
+    # d) molte righe travestite da un solo flowchart
+    nodes = len(re.findall(r"^\s*\w+[\[\\({]", source, re.M))
+    if nodes > 12 and "%%{init" not in source:
+        out.append((INFO, f"{nodes} nodi senza %%{{init}}%%: valuta piu' diagrammi "
+                          f"o un font piu' grande"))
+    return out
+
+
+# ---------------------------------------------------------------- 3. contrasto
+
+def measure_contrast(png: Path) -> tuple[float, str, str]:
+    from PIL import Image
+
+    img = Image.open(png).convert("RGB")
+    img.thumbnail((500, 500))
+    pixels = list(img.getdata())
+    hexes = [f"#{r:02x}{g:02x}{b:02x}" for r, g, b in pixels]
+
+    bg = Counter(hexes).most_common(1)[0][0]
+    lbg = luminance(bg)
+    far = sorted(hexes, key=lambda c: abs(luminance(c) - lbg))
+    fg = far[-1] if far else bg
+    return contrast(fg, bg), fg, bg
+
+
+# ---------------------------------------------------------------- main
+
+def check(path_label: str, source: str, args, mmdc: str | None, theme: dict) -> list[tuple[str, str]]:
+    results = lint(source)
+
+    if mmdc is None:
+        results.append((WARN, "mmdc non trovato: salto il render"))
+        return results
+
+    with tempfile.TemporaryDirectory() as td:
+        src = Path(td) / "in.mmd"
+        src.write_text(source)
+        png = Path(args.keep).with_suffix(".png") if args.keep else Path(td) / "out.png"
+        cmd = [mmdc, "-i", str(src), "-o", str(png), "-t", args.mermaid_theme,
+               "-b", args.bg, "-c", str(args.theme)]
+        proc = subprocess.run(cmd, capture_output=True, text=True)
+        if proc.returncode != 0:
+            msg = (proc.stderr or proc.stdout).strip().splitlines()
+            err = next((l for l in msg if "rror" in l or "Parse" in l), msg[-1] if msg else "")
+            results.append((ERR, f"render fallito: {err[:160]}"))
+            return results
+        results.append((OK, "render ok"))
+
+        try:
+            ratio, fg, bg = measure_contrast(png)
+            note = f"contrasto globale {ratio:.1f}:1 (fg {fg} su bg {bg})"
+            results.append((OK, note) if ratio >= 4.5 else
+                           (WARN, note + " - sotto 4.5:1, controlla il PNG"))
+        except Exception as exc:  # pragma: no cover
+            results.append((WARN, f"contrasto non misurato: {exc}"))
+
+        if args.keep:
+            results.append((INFO, f"PNG: {png}"))
+    return results
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="Valida un diagramma Mermaid prima della consegna.")
+    ap.add_argument("files", nargs="+", help="file .mmd, oppure - per stdin")
+    ap.add_argument("--theme", type=Path, default=DEFAULT_THEME, help="tema mermaid (JSON)")
+    ap.add_argument("--mermaid-theme", default="base", help="tema passato a mmdc -t (default: base)")
+    ap.add_argument("--bg", default=DEFAULT_BG, help=f"sfondo (default: {DEFAULT_BG})")
+    ap.add_argument("--keep", help="salva il PNG renderizzato in questo percorso")
+    ap.add_argument("--quiet", action="store_true", help="stampa solo gli errori")
+    args = ap.parse_args()
+
+    mmdc = find_mmdc()
+    theme = load_theme(args.theme)
+    errors = 0
+
+    for f in args.files:
+        label = "<stdin>" if f == "-" else f
+        source = sys.stdin.read() if f == "-" else Path(f).read_text()
+        results = check(label, source, args, mmdc, theme)
+        fails = sum(1 for level, _ in results if level == ERR)
+        errors += fails
+
+        if not args.quiet:
+            head = f"{MARK[ERR] if fails else MARK[OK]} {label}"
+            print(head)
+            for level, msg in results:
+                if args.quiet and level != ERR:
+                    continue
+                print(f"   {MARK[level]} {level:4s} {msg}")
+        print() if not args.quiet else None
+
+    return 1 if errors else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
