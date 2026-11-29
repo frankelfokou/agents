@@ -38,8 +38,10 @@ body {
   font-family: var(--font-sans);
   font-size: var(--text-base);
   line-height: var(--line-normal);
-  color: var(--color-text);
-  background: var(--color-bg);
+  /* !important: i framework impostano body:not([cds-text]), body:not(.x)…
+     e la pagina finirebbe con la loro palette, non con la nostra. */
+  color: var(--color-text) !important;
+  background: var(--color-bg) !important;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   font-variant-numeric: tabular-nums;
