@@ -108,6 +108,29 @@
       ],
       "why": "è il sistema di OpenShift: pensato per console infrastrutturali e dati densi",
       "install": "npm i @patternfly/patternfly (CSS completo 1.8 MB: meglio un build selettivo)"
+    },
+    {
+      "id": "carbon",
+      "name": "IBM Carbon (CSS)",
+      "kind": "css",
+      "version": "1.120.0",
+      "license": "Apache-2.0",
+      "origin": "IBM",
+      "gzip_kb": 132,
+      "raw_kb": 1193,
+      "fits": [
+        "dashboard",
+        "console",
+        "tabelle",
+        "log",
+        "enterprise"
+      ],
+      "avoid": [
+        "bundle minimi",
+        "estetica non-IBM"
+      ],
+      "why": "CSS con variabili --cds-*: i componenti nativi (cds--btn, cds--tag) si brandizzano dall'adattatore",
+      "install": "install.sh carbon <dir>"
     }
   ],
   "react": [
@@ -124,7 +147,9 @@
       ],
       "why": "i componenti si copiano nel repo: sono tuoi, personalizzabili, senza dipendenza runtime",
       "caveat": "è la fonte più frequente del look 'generato da AI': va vincolato da DESIGN.md",
-      "install": "npx shadcn@latest init"
+      "install": "npx shadcn@latest init",
+      "theme": "variabili CSS (--primary, --background): l'adattatore di brand vale già",
+      "internal_ok": "si"
     },
     {
       "id": "kumo",
@@ -138,7 +163,9 @@
       ],
       "why": "libreria React scritta per i tool interni di Cloudflare",
       "caveat": "giovane, ecosystem piccolo",
-      "install": "npm i @cloudflare/kumo"
+      "install": "npm i @cloudflare/kumo",
+      "theme": "variabili CSS + Tailwind; palette via @theme",
+      "internal_ok": "si"
     },
     {
       "id": "mantine",
@@ -153,7 +180,9 @@
       ],
       "why": "copertura ampia (form, date, notifiche), theming a token",
       "caveat": "pesante se usi 4 componenti",
-      "install": "npm i @mantine/core @mantine/hooks"
+      "install": "npm i @mantine/core @mantine/hooks",
+      "theme": "MantineProvider + createTheme({ colors, primaryColor })",
+      "internal_ok": "si"
     },
     {
       "id": "cloudscape",
@@ -168,7 +197,9 @@
       ],
       "why": "nato per le console AWS: densità, filtri su molte risorse, pattern di conferma",
       "caveat": "estetica molto riconoscibile (AWS)",
-      "install": "npm i @cloudscape-design/components"
+      "install": "npm i @cloudscape-design/components",
+      "theme": "applyTheme({ tokens }) — token di design, non CSS",
+      "internal_ok": "si"
     },
     {
       "id": "carbon",
@@ -184,7 +215,9 @@
       ],
       "why": "accessibilità e griglie documentate meglio della media; React + Web Components",
       "caveat": "verbose, curva iniziale alta",
-      "install": "npm i @carbon/react"
+      "install": "npm i @carbon/react",
+      "theme": "variabili --cds-* (stesso adattatore della base CSS)",
+      "internal_ok": "si"
     },
     {
       "id": "patternfly-react",
@@ -199,7 +232,9 @@
       ],
       "why": "la versione React dello stesso sistema, con tabelle e topologie",
       "caveat": "accoppiato all'ecosistema Red Hat",
-      "install": "npm i @patternfly/react-core"
+      "install": "npm i @patternfly/react-core",
+      "theme": "variabili --pf-t--global--* (stesso adattatore della base CSS)",
+      "internal_ok": "si"
     },
     {
       "id": "primer-react",
@@ -214,7 +249,9 @@
       ],
       "why": "stessi pattern di GitHub ma componentizzati",
       "caveat": "aggiornamenti frequenti, API in movimento",
-      "install": "npm i @primer/react"
+      "install": "npm i @primer/react",
+      "theme": "ThemeProvider + variabili --fgColor/--bgColor (stesso adattatore)",
+      "internal_ok": "si"
     },
     {
       "id": "grafana-ui",
@@ -229,7 +266,10 @@
       ],
       "why": "pensato per dashboard dense e tema scuro, integra grafici",
       "caveat": "il pacchetto npm dichiara Apache-2.0 ma il progetto Grafana è AGPL: verifica la licenza prima di distribuire",
-      "install": "npm i @grafana/ui"
+      "install": "npm i @grafana/ui",
+      "theme": "ThemeContext: il tema si passa al provider, non via CSS",
+      "internal_ok": "si",
+      "internal_note": "npm dichiara Apache-2.0; il repo Grafana è AGPL-3.0: uso interno ok, ridistribuzione da verificare"
     },
     {
       "id": "eui",
@@ -244,7 +284,10 @@
       ],
       "why": "tabelle e filtri molto curati, tema chiaro/scuro nativi",
       "caveat": "licenza non permissiva: SSPL/Elastic 2.0, da evitare se distribuisci il prodotto",
-      "install": "npm i @elastic/eui"
+      "install": "npm i @elastic/eui",
+      "theme": "EuiProvider + Sass: il tema si compila, non si sovrascrive",
+      "internal_ok": "si, con attenzione",
+      "internal_note": "SSPL/Elastic 2.0: uso interno e modifiche ok, offrirlo come servizio a terzi no"
     }
   ]
 }
