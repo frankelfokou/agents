@@ -114,8 +114,9 @@ def measure_contrast(png: Path) -> tuple[float, str, str]:
 
     img = Image.open(png).convert("RGB")
     img.thumbnail((500, 500))
-    pixels = list(img.getdata())
-    hexes = [f"#{r:02x}{g:02x}{b:02x}" for r, g, b in pixels]
+    raw = img.tobytes()
+    hexes = [f"#{raw[i]:02x}{raw[i + 1]:02x}{raw[i + 2]:02x}"
+             for i in range(0, len(raw), 3)]
 
     bg = Counter(hexes).most_common(1)[0][0]
     lbg = luminance(bg)
