@@ -67,15 +67,22 @@ const bgOf = (el, doc) => {{ let n = el; while (n && n !== doc.documentElement) 
 const sel = 'h1, td strong, td.ui-num, th, p, label, .ui-muted, .ui-badge, button, code, pre.ui-log, header';
 (async () => {{
   await Promise.all(frames.map(wait));
+  // ricarica i fogli e ATTENDE il loro load: senza attesa si misura un CSS
+  // a metà caricamento, e i colori risultano misti (falso allarme)
   const bust = Date.now();
-  for (const f of frames) {{
+  await Promise.all(frames.map(async f => {{
     const doc = f.contentDocument;
-    for (const l of doc.querySelectorAll('link[rel=stylesheet]')) l.href = l.href.split('?')[0] + '?bust=' + bust;
+    await Promise.all([...doc.querySelectorAll('link[rel=stylesheet]')].map(l => new Promise(res => {{
+      const nuovo = l.cloneNode();
+      nuovo.href = l.href.split('?')[0] + '?bust=' + bust;
+      nuovo.onload = nuovo.onerror = () => res();
+      l.replaceWith(nuovo);
+    }})));
     const st = doc.createElement('style');
     st.textContent = '*,*::before,*::after{{transition:none!important;animation:none!important}}';
     doc.head.append(st);
-  }}
-  await new Promise(r => setTimeout(r, 600));
+  }}));
+  await new Promise(r => setTimeout(r, 120));
   const righe = []; let coppie = 0, minimo = 99, rotti = 0;
   const pausa = (ms) => new Promise(r => setTimeout(r, ms));
   for (const f of frames) {{
