@@ -1,0 +1,42 @@
+/* Generato da build.py - Tailwind v4: @import "./tokens.tailwind.css"; */
+@theme {
+  --color-bg: #f8fafc;
+  --color-surface: #ffffff;
+  --color-surface2: #f1f5f9;
+  --color-border: #e2e8f0;
+  --color-border-strong: #cbd5e1;
+  --color-text: #0f172a;
+  --color-text-muted: #475569;
+  --color-text-faint: #64748b;
+  --color-accent: #0f172a;
+  --color-accent-fg: #ffffff;
+  --color-accent-hover: #1e293b;
+  --color-focus: #1d4ed8;
+  --color-ok: #15803d;
+  --color-warn: #b45309;
+  --color-fail: #b91c1c;
+  --color-info: #1d4ed8;
+  --space-0: 0;
+  --space-1: 2px;
+  --space-2: 4px;
+  --space-3: 6px;
+  --space-4: 8px;
+  --space-5: 12px;
+  --space-6: 16px;
+  --space-7: 24px;
+  --space-8: 32px;
+  --radius-1: 3px;
+  --radius-2: 4px;
+  --radius-3: 6px;
+  --font-sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-base: 14px;
+  --text-md: 16px;
+  --text-lg: 20px;
+  --line-tight: 1.25;
+  --line-normal: 1.45;
+  --duration-fast: 90ms;
+  --duration-base: 150ms;
+}

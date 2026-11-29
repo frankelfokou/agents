@@ -103,7 +103,7 @@ def main() -> int:
     (HERE / "tokens.css").write_text("\n".join(css), encoding="utf-8")
 
     tailwind = [
-        "/* Generato da build.py — Tailwind v4: @import "./tokens.tailwind.css"; */",
+        '/* Generato da build.py - Tailwind v4: @import "./tokens.tailwind.css"; */',
         "@theme {",
     ]
     for role, node in semantic["light"].items():
