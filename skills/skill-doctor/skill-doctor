@@ -179,16 +179,16 @@ def load_usage(db_path: Path, days: int | None):
         if days:
             cutoff = int((datetime.now(timezone.utc) - timedelta(days=days)).timestamp() * 1000)
         query = """
-            select json_extract(data, '$.state.input.id') as skill_id,
+            select json_extract(session_part.data, '$.state.input.id') as skill_id,
                    count(*) as calls,
-                   count(distinct session_id) as sessions,
-                   max(time_created) as last_used,
+                   count(distinct session_part.session_id) as sessions,
+                   max(session_part.time_created) as last_used,
                    group_concat(distinct session_v2.agent) as agents
             from session_part
             join session_v2 on session_v2.id = session_part.session_id
-            where json_extract(data, '$.name') = 'skill'
-              and json_extract(data, '$.state.input.id') is not null
-              and time_created >= ?
+            where json_extract(session_part.data, '$.name') = 'skill'
+              and json_extract(session_part.data, '$.state.input.id') is not null
+              and session_part.time_created >= ?
             group by skill_id
         """
         usage = {}
