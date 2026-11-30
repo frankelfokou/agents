@@ -3,7 +3,7 @@ name: humanize-skills
 license: CC-BY-4.0
 description: >-
   Riscrive un testo perché suoni scritto da una persona e non generico da AI:
-  passata di superficie e di struttura, 10 modalità (general, academic, medical,
+  passata di superficie e di struttura, via parole come delve/underscore, 10 modalità (general, academic, medical,
   legal, business, resume, ux, creative, social, technical), 20 lingue, opzioni
   --audit/--strict/--light.
 ---

@@ -2,7 +2,7 @@
 name: docx
 description: >-
   Word: crea, legge, modifica .docx/.dotx, template, indici, intestazioni,
-  immagini, revisioni e commenti. Trigger: 'Word doc', 'report', 'memo',
+  immagini, revisioni, commenti e sostituzioni. Trigger: 'Word doc', 'report', 'memo',
   'letter'. Non PDF, fogli o Google Docs.
 license: Complete terms in LICENSE.txt
 ---
