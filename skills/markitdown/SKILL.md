@@ -1,13 +1,9 @@
 ---
 name: markitdown
-description: |
-  Convert any document or media file to Markdown with Microsoft MarkItDown, for reading,
-  summarizing, searching or feeding an LLM pipeline. Use for PDF, Word (.docx), PowerPoint
-  (.pptx), Excel (.xlsx/.xls), HTML, EPUB, CSV, JSON, XML, ZIP, Outlook .msg, images, audio
-  and YouTube URLs — especially when you need the *text* of a file rather than a faithful
-  copy, or when you want one tool for mixed formats (batch conversion, knowledge base
-  ingestion, quick inspection of a deck or spreadsheet). Do NOT use it when the deliverable
-  is an edited Office file or a high-fidelity layout: use the docx, pdf, pptx or xlsx skill.
+description: >-
+  Converte in Markdown qualsiasi documento o media (PDF, docx, pptx, xlsx, HTML,
+  EPUB, CSV, JSON, XML, ZIP, .msg, immagini, audio, YouTube) per leggerne il
+  testo. Non per Office da modificare: usa docx/pdf/pptx/xlsx.
 license: MIT (MarkItDown, Microsoft)
 ---
 

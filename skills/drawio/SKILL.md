@@ -1,6 +1,9 @@
 ---
 name: drawio
-description: "Use when the user asks to create, generate, draw, or design a diagram, flowchart, architecture diagram, ER diagram, sequence diagram, class diagram, network diagram, mockup, wireframe, or UI sketch, or mentions draw.io, drawio, drawoi, .drawio files, or diagram export to PNG/SVG/PDF. Produces native editable .drawio files — converting Mermaid to draw.io shapes or authoring mxGraph XML — and exports them with the draw.io desktop CLI."
+description: >-
+  Disegni modificabili .drawio: flowchart, architettura, ER, sequence, class,
+  network, mockup, wireframe; conversione Mermaid→draw.io ed export PNG/SVG/PDF
+  via CLI desktop.
 ---
 
 <!-- adattamento-opencode: skill adattata per opencode su macOS; riapplicare dopo un aggiornamento upstream -->

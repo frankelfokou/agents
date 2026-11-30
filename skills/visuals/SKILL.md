@@ -1,18 +1,9 @@
 ---
 name: visuals
-description: |
-  Come rendere una risposta o un documento leggibile a colpo d'occhio: scelta del
-  tipo di diagramma Mermaid in base al contenuto (sequence, state, ER, class, C4,
-  architecture, gantt, timeline, quadrant, sankey, xychart, mindmap, gitGraph,
-  journey, block, requirement), palette semantica colori+emoji, tabelle e
-  micro-visuali compatti, regole di contrasto verificate. Include `mmdcheck`,
-  che valida un diagramma prima della consegna (lint + render + contrasto) e
-  `theme.json`, il tema di riferimento. Usa questa skill quando devi produrre o
-  revisionare una risposta, un report, una pagina di documentazione o un
-  diagramma, o quando una figura risulta illeggibile. Impone che ogni figura e
-  ogni affermazione porti numeri, unità, base di confronto e fonte, e fornisce
-  gli strumenti di confronto (Δ, prima/dopo, baseline, indice, ranking,
-  distribuzione, quadrant) da usare al posto della prosa.
+description: >-
+  Leggibilità visiva: tipo di diagramma Mermaid per contenuto, palette semantica
+  colori+emoji, tabelle compatte, contrasto verificato; `mmdcheck` e
+  `theme.json`. Ogni figura con numeri, unità e fonte.
 ---
 
 # Skill: visuals — schemi, diagrammi e leggibilità

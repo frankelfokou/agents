@@ -1,13 +1,9 @@
 ---
 name: diagrams
-description: |
-  Draw cloud and infrastructure architecture diagrams as Python code with the `diagrams`
-  library (mingrammer), rendered by Graphviz: AWS, Azure, GCP, Kubernetes, on-premises,
-  SaaS, programming frameworks, C4. Use when the user wants an architecture diagram with
-  real service icons, a diagram that lives in version control and regenerates from a
-  script, or an existing architecture described as code. Not for logical flows or
-  sequence diagrams (use the mermaid skill) and not for hand-positioned, hand-editable
-  drawings (use the drawio skill).
+description: >-
+  Diagrammi di architettura cloud/infra come codice Python (`diagrams`,
+  Graphviz): AWS, Azure, GCP, Kubernetes, on-prem, SaaS, C4. Non per flussi
+  logici (mermaid) o disegni a mano (drawio).
 license: MIT (diagrams, mingrammer)
 ---
 

@@ -1,13 +1,9 @@
 ---
 name: infra-review
-description: |
-  Revisione di infrastruttura prima che produca effetti: Dockerfile/Containerfile
-  e flag di runtime, manifest Kubernetes (plain YAML, Helm, Kustomize) e piani
-  Terraform. Copre multi-stage, utente non-root, segreti, securityContext, probe,
-  limiti, destroy e replace, IAM, esposizione di rete, cifratura. Usa questa
-  skill quando l'utente modifica un Dockerfile, un Deployment, un chart o un
-  modulo Terraform, quando incolla un `terraform plan`, o quando chiede se è
-  sicuro applicare. La revisione è read-only: non applica nulla.
+description: >-
+  Revisione read-only di Dockerfile/Containerfile, manifest Kubernetes (YAML,
+  Helm, Kustomize) e piani Terraform: multi-stage, non-root, segreti,
+  securityContext, probe, limiti, destroy/replace, IAM, rete.
 ---
 
 # infra-review — revisionare prima dell'applicazione

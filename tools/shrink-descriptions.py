@@ -42,7 +42,7 @@ DESC = re.compile(r"^description:.*(?:\n[ \t]+.*)*$", re.M)
 
 
 def main() -> int:
-    root = Path(__file__).resolve().parent
+    root = Path(__file__).resolve().parent.parent / "skills"
     changed = 0
     for skill_id, text in NEW.items():
         path = root / skill_id / "SKILL.md"

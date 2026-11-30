@@ -1,14 +1,9 @@
 ---
 name: ui
-description: |
-  Interfacce per tool interni e pannelli operativi: dashboard, tabelle di stato,
-  form di configurazione, viste di log. Tre lavori nello stesso kit: costruire
-  la pagina (scelta dello scheletro CSS fra Pico, Tabler, Franken UI, token e
-  font self-hosted), applicare il brand di un'azienda, rivedere una pagina già
-  fatta misurandone il contrasto. Usa questa skill quando una richiesta riguarda
-  una UI in un progetto, quando il risultato deve essere denso e leggibile
-  invece che "generato da AI", e prima di dichiarare finita una pagina. Non
-  usarla per siti pubblici o landing page.
+description: >-
+  UI per tool interni: dashboard, tabelle di stato, form, viste di log;
+  scheletri CSS Pico, Tabler, Franken UI, brand aziendale, contrasto misurato.
+  Non per siti pubblici o landing page.
 ---
 
 # ui — interfacce per tool interni

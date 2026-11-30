@@ -1,12 +1,9 @@
 ---
 name: mermaid
-description: |
-  Create, validate and render software diagrams in Mermaid syntax: flowcharts, sequence,
-  class, ER, state, C4, gantt, timeline, journey, mindmap, quadrant, git graph, pie.
-  Use when the user asks to diagram, visualize, model, map out or show a flow, or to
-  document architecture, database schemas, code structure or user journeys as a diagram.
-  Covers the syntax of each type, theming, and rendering to SVG/PNG/PDF with the local
-  Mermaid CLI (`mmdc`).
+description: >-
+  Diagrammi Mermaid: flowchart, sequence, class, ER, state, C4, gantt, timeline,
+  journey, mindmap, quadrant, gitGraph, pie; sintassi, temi, render SVG/PNG/PDF
+  con `mmdc`.
 ---
 
 # Mermaid Diagramming

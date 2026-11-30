@@ -1,6 +1,9 @@
 ---
 name: web-crawling
-description: Esegue il crawling di una o più pagine web e ne estrae il contenuto. Siti semplici (il testo è già nell'HTML servito) → consegna in Markdown. Siti complessi (testo caricato via JavaScript, login o paywall, verifica anti-bot, contenuto dietro click o scroll infinito, molte pagine in blocco) → fermarsi e chiedere all'utente formato e via prima di procedere. Usa Crawl4AI locale (`crwl`) quando serve un browser vero. Per PDF, docx, xlsx non è questa skill: `markitdown`.
+description: >-
+  Crawl di pagine web ed estrazione del contenuto in Markdown; siti con JS,
+  login o anti-bot richiedono conferma su formato e via; Crawl4AI (`crwl`). Non
+  per PDF/docx/xlsx (markitdown).
 ---
 
 # Web crawling

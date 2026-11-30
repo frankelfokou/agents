@@ -1,6 +1,8 @@
 ---
 name: openspec
-description: The starting point for anything OpenSpec. Use when the user asks for OpenSpec work without naming a skill, is unsure how to do something in OpenSpec, asks where a change stands or what to do next, or asks for several OpenSpec steps at once. Also use when the user says "openspec" and no more specific OpenSpec skill fits.
+description: >-
+  Punto di partenza per OpenSpec: richiesta OpenSpec che non nomina una skill,
+  dubbio su dove iniziare, stato di un change, o più passi insieme.
 allowed-tools: Bash(openspec:*)
 license: MIT
 compatibility: Requires openspec CLI.

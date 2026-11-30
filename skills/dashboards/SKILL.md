@@ -1,15 +1,9 @@
 ---
 name: dashboards
-description: |
-  Dai dati locali o da una fonte esterna a una pagina leggibile, con quattro
-  livelli pronti e verificati: T0 pagina HTML statica (zero dipendenze Python),
-  T1 DuckDB come motore SQL che esporta JSON, T2 marimo reattivo per simulazioni
-  what-if, T3 Streamlit per dashboard con filtri e KPI. Include la matrice
-  decisionale con soglie, i comandi esatti, gli errori già incontrati e
-  `tools/verify.sh` che avvia ogni livello e misura il tempo al primo 200. Usa
-  questa skill quando l'utente chiede una dashboard, una simulazione con slider,
-  grafici interattivi, oppure quando un'analisi deve diventare una pagina e non
-  una tabella in chat.
+description: >-
+  Dashboard e simulazioni da dati locali o esterni: pagina HTML statica,
+  DuckDB+JSON, marimo per what-if, Streamlit con filtri e KPI. Verifica con
+  `tools/verify.sh`.
 ---
 
 # Skill: dashboards — dai dati alla pagina

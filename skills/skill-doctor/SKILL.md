@@ -1,9 +1,8 @@
 ---
 name: skill-doctor
-description: |
-  Misura quanto costano le skill di opencode e quante volte sono state usate
-  davvero. Legge descrizioni e permessi e interroga il database delle sessioni.
-  Usala quando l'utente chiede quali skill pesano, quali non usa, o di potarle.
+description: >-
+  Costo e uso reale delle skill opencode: byte annunciati per step, chiamate dal
+  database delle sessioni. Usala per sapere quali skill pesano e quali non usi.
 ---
 
 # Skill doctor

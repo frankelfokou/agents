@@ -1,6 +1,9 @@
 ---
 name: superproductivity
-description: Legge e modifica i task di Super Productivity (app desktop) della macchina locale - task di oggi, ricerca, creazione, completamento, archiviazione, tempo tracciato, progetti, tag, abitudini/counter, task ricorrenti - chiamando la Local REST API con il wrapper `sp-api`, e installa plugin via Chrome DevTools Protocol con `sp-plugin-install.py`. Usa questa skill quando la richiesta riguarda i task dell'utente ("cosa ho da fare oggi", "aggiungi un task", "segna come fatto", "quanto tempo ho passato su X", "spunta l'abitudine"), i suoi progetti/tag/abitudini, o quando chiede di installare o aggiornare un plugin di Super Productivity.
+description: >-
+  Task di Super Productivity via Local REST API (`sp-api`): task di oggi,
+  ricerca, creazione, completamento, archiviazione, tempo tracciato, progetti,
+  tag, abitudini; plugin via CDP (`sp-plugin-install.py`).
 ---
 
 # Super Productivity

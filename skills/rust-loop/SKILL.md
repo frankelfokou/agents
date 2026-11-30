@@ -1,9 +1,8 @@
 ---
 name: rust-loop
-description: |
-  Verify a Rust change end to end with fmt, clippy, tests and feature
-  combinations, keeping the diff minimal. Use when editing Rust code, when a
-  cargo build or test fails, or before declaring a Rust task complete.
+description: >-
+  Verifica un cambio Rust end-to-end: fmt, clippy, test e combinazioni di
+  feature, con diff minimo. Quando modifichi Rust o un build/test fallisce.
 ---
 
 # Rust: il ciclo di verifica
