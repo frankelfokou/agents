@@ -16,9 +16,7 @@
 - **Mac: un solo Python, il 3.14** — `python3`/`pip3` → 3.14.10 (symlink manuali in `/opt/homebrew/bin`), keg 3.15 unlinked, `pip install` senza flag via `~/.config/pip/pip.conf`. Non rilanciare `brew link python@3.15`. <!-- mem:8bcb3bda675bb4bd -->
 - **Memoria L1+L2 sincronizzata da sola** — `~/.agents/tools/mem-sync`: specchio `memory/global.ndjson` + fusione per `updated_at` + commit/pull/push. Timer ogni 2 min: `mem-sync.timer` (Linux), `com.user.mem-sync` (Mac). <!-- mem:7188fce7dd95f7a7 -->
 - **Stile di risposta** — mai blocchi di testo: al massimo 2-3 frasi di fila, ogni elemento enumerato su una riga, riga vuota fra sezioni, titoli e sottotitoli; tabelle e diagrammi al posto della prosa, frasi complete. Dettagli in L2. <!-- mem:2f3564318d9cd88e -->
-- **Cambiamenti: quattro blocchi** — ogni valutazione o proposta di modifica porta as-is (con i numeri), to-be (con il criterio di riuscita), processo (con le dipendenze) e conseguenze. Anche per le modifiche gia' fatte. Dettagli in L2. <!-- mem:b0b556cb1da448e4 -->
-
-
+- **Cambiamenti: quattro blocchi** — ogni valutazione o proposta di modifica porta as-is (con i numeri), to-be (con il criterio di riuscita), processo (con le dipendenze) e conseguenze. Anche per le modifiche già fatte. Dettagli in L2. <!-- mem:b0b556cb1da448e4 -->
 
 ## Trappole note
 
@@ -26,7 +24,6 @@
 - **Mermaid: mai `fill` chiaro senza `color`** — testo del tema chiaro su fondo chiaro = 1.3:1, illeggibile. Enfasi con `stroke:#e03131,stroke-width:2px`; se serve il fill, sempre anche `color:#1e1e1e`. Verifica con `mmdc` da cache npx. <!-- mem:16334d13aa6b15e5 -->
 - **Mac: bash 3.2 e PATH** — niente `EPOCHREALTIME`, `stat -c` è BSD (usare `wc -c`); `~/Library/Python/3.14/bin` e `/opt/homebrew/bin` non sono nel PATH via ssh. <!-- mem:4f040961aa7f639e -->
 - **Syncthing fermo al 95% o con errori: dir con file ignorati** — se una dir è stata cancellata da un device ma sull'altro contiene file ignorati (`*.sync-conflict-*`), Syncthing non la rimuove. Serve il prefisso `(?d)` in `.stignore`. Nota: `.stignore` è **per device**, non si sincronizza. <!-- mem:6d5c5362f872641e -->
-
 
 ## Riferimenti
 
