@@ -16,6 +16,8 @@
 - **Risposte empiriche** — ogni affermazione porta valore + unità, base di confronto, finestra temporale, n e fonte; vietati aggettivi senza misura e medie senza dispersione. Se un numero sta in tabella non va in prosa. Dettagli: skill `visuals` §0. <!-- mem:446d134c251f57f3 -->
 - **Mac: un solo Python, il 3.14** — `python3`/`pip3` → 3.14.10 (symlink manuali in `/opt/homebrew/bin`), keg 3.15 unlinked, `pip install` senza flag via `~/.config/pip/pip.conf`. Non rilanciare `brew link python@3.15`. <!-- mem:8bcb3bda675bb4bd -->
 - **Memoria L1+L2 sincronizzata da sola** — `~/.agents/tools/mem-sync`: specchio `memory/global.ndjson` + fusione per `updated_at` + commit/pull/push. Timer ogni 2 min: `mem-sync.timer` (Linux), `com.user.mem-sync` (Mac). <!-- mem:7188fce7dd95f7a7 -->
+- **Stile: prosa italiana completa, non telegrammi; elenchi con frasi intere** — **Stile: frasi intere, non telegrammi** — elenchi e tabelle restano, ma ogni voce è una frase completa con articolo, soggetto e verbo; connettivi espliciti (quindi, perché, invece) al posto delle frecce; prima frase = risposta diretta. Il "schematico" non autorizza a saltare parole. <!-- mem:3c0957868ee5c75c -->
+
 
 ## Trappole note
 
