@@ -15,10 +15,7 @@
 - **Risposte empiriche** — ogni affermazione porta valore + unità, base di confronto, finestra temporale, n e fonte; vietati aggettivi senza misura e medie senza dispersione. Se un numero sta in tabella non va in prosa. Dettagli: skill `visuals` §0. <!-- mem:446d134c251f57f3 -->
 - **Mac: un solo Python, il 3.14** — `python3`/`pip3` → 3.14.10 (symlink manuali in `/opt/homebrew/bin`), keg 3.15 unlinked, `pip install` senza flag via `~/.config/pip/pip.conf`. Non rilanciare `brew link python@3.15`. <!-- mem:8bcb3bda675bb4bd -->
 - **Memoria L1+L2 sincronizzata da sola** — `~/.agents/tools/mem-sync`: specchio `memory/global.ndjson` + fusione per `updated_at` + commit/pull/push. Timer ogni 2 min: `mem-sync.timer` (Linux), `com.user.mem-sync` (Mac). <!-- mem:7188fce7dd95f7a7 -->
-- **Stile di risposta** — schematico nelle forme (elenchi, tabelle, mermaid, grassetto sui termini chiave) e completo nella sintassi: ogni voce è una frase con articolo, soggetto e verbo, i connettivi sono espliciti (quindi, perché, invece) e la prima frase risponde direttamente alla domanda. Dettagli in L2. <!-- mem:3c0957868ee5c75c -->
-- **Risposta: conclusione diretta, poi dettaglio; strutture visive al posto dei paragrafi** — prima la conclusione in 1-5 frasi, poi una sezione di dettaglio; elenchi, tabelle, mermaid e grassetto al posto dei paragrafi; mai blocchi di prosa se una struttura funziona. Frasi complete. <!-- mem:83fe0141dd285c46 -->
-
-
+- **Stile di risposta** — prima la conclusione in 1–5 frasi, poi una sezione di dettaglio con i dati; elenchi, tabelle, mermaid e grassetto al posto dei paragrafi, mai blocchi di prosa quando una struttura funziona; le frasi restano complete. Dettagli in L2. <!-- mem:83fe0141dd285c46 -->
 
 ## Trappole note
 
