@@ -180,7 +180,7 @@ con il trattino. Patch locale (per device, in IndexedDB `SUPPluginCache` > `plug
 `ai-assistant`, campo `indexHtml`): il blocco `// Unordered lists` accetta indentazione e
 aggiunge `margin-left` alle voci di secondo livello. L'originale e' salvato in `localStorage`
 sotto `__ai_assistant_orig_indexHtml`; reinstallare o aggiornare il plugin la cancella.
-Script: `/tmp/opencode/patch_plugin.py` (idempotente, gira via CDP).
+Script: `patch-ai-renderer.py` (idempotente, CDP sulla porta 9222; usa `cdp.py`).
 
 ## Se `sp-api` non c'e'
 
