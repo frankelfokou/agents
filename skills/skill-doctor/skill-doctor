@@ -207,8 +207,14 @@ def collect(args):
     rules = load_rules(Path(args.config), Path(args.agents), args.agent)
     usage, warning = load_usage(Path(args.db), args.days)
 
-    entries, seen = [], {}
+    entries, seen, seen_roots = [], {}, set()
     for label, root in skill_sources(cwd):
+        # ~/.agents/skills compare anche fra le sorgenti di progetto: stesso
+        # disco, una sola volta, con l'etichetta di precedenza piu' alta.
+        key = str(root.resolve()) if root.exists() else str(root)
+        if key in seen_roots:
+            continue
+        seen_roots.add(key)
         for skill_id, path in discover(root):
             try:
                 frontmatter = split_frontmatter(path.read_text())
