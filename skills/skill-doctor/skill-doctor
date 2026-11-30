@@ -1,0 +1,319 @@
+#!/usr/bin/env python3
+"""skill-doctor: costo e utilizzo reale delle skill registrate in opencode.
+
+Perche' esiste
+--------------
+opencode elenca al modello, a ogni step, ID, nome e descrizione di ogni skill
+visibile (docs/skills, sezione "Loading"). Il costo non e' per sessione ma per
+step, e si ripete identico in ogni subagent. Una skill mai usata costa comunque.
+
+Questo script misura quel costo e lo confronta con l'uso registrato nel
+database delle sessioni. Non modifica nulla: stampa un report.
+
+Uso
+---
+    skill-doctor                      report markdown della skill visibili
+    skill-doctor --agent planner      visibilita' calcolata per un altro agente
+    skill-doctor --days 30            uso limitato agli ultimi 30 giorni
+    skill-doctor --json               output JSON
+    skill-doctor --db /path/db        database alternativo
+
+Codici di uscita: 0 sempre, salvo errori di lettura (2).
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import sqlite3
+import sys
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+HOME = Path.home()
+DEFAULT_DB = HOME / ".local/share/opencode/opencode.db"
+DEFAULT_CONFIG = HOME / ".config/opencode/opencode.json"
+DEFAULT_AGENTS = HOME / ".config/opencode/agents"
+
+# Stima volutamente grossolana: dichiarata nel report, non spacciata per misura.
+BYTES_PER_TOKEN = 4.0
+
+
+# ---------------------------------------------------------------- discovery --
+
+def skill_sources(cwd: Path):
+    """Sorgenti nell'ordine di precedenza di opencode (le ultime vincono)."""
+    out = [
+        ("claude/globale", HOME / ".claude/skills"),
+        ("agents/globale", HOME / ".agents/skills"),
+        ("opencode/globale", HOME / ".config/opencode/skills"),
+    ]
+    # Progetto: dalla radice verso la cwd, come fa opencode.
+    for directory in reversed([cwd.resolve(), *cwd.resolve().parents]):
+        for name in (".claude/skills", ".agents/skills", ".opencode/skills"):
+            out.append((f"progetto:{directory}", directory / name))
+    return out
+
+
+def discover(root: Path, limit: int = 6):
+    """Skill in una sorgente: *.md in radice e cartelle con SKILL.md, fino a 6 livelli."""
+    if not root.is_dir():
+        return []
+    found = []
+    for path in sorted(root.iterdir()):
+        if path.name.startswith(".") or path.name == "node_modules":
+            continue
+        if path.is_file() and path.suffix == ".md":
+            found.append((path.stem, path))
+        elif path.is_dir():
+            stack = [(path, 1)]
+            while stack:
+                current, depth = stack.pop()
+                if depth > limit:
+                    continue
+                candidate = current / "SKILL.md"
+                if candidate.is_file():
+                    found.append((current.name, candidate))
+                    continue
+                for child in sorted(current.iterdir()):
+                    if child.is_dir() and not child.name.startswith("."):
+                        stack.append((child, depth + 1))
+    return found
+
+
+# -------------------------------------------------------------- frontmatter --
+
+def split_frontmatter(text: str):
+    match = re.match(r"\A---\n(.*?)\n---\n", text, re.S)
+    return match.group(1) if match else ""
+
+
+def scalar(frontmatter: str, name: str):
+    """Valore scalare di primo livello, anche con blocco `|` o `>`."""
+    lines = frontmatter.splitlines()
+    for index, line in enumerate(lines):
+        match = re.match(rf"^{re.escape(name)}:\s*(.*)$", line)
+        if not match:
+            continue
+        value = match.group(1).strip()
+        if value in ("|", ">", "|-", ">-"):
+            block = []
+            for follow in lines[index + 1:]:
+                if follow and not follow[0].isspace():
+                    break
+                block.append(follow.strip())
+            return " ".join(part for part in block if part).strip()
+        return value.strip("\"'")
+    return None
+
+
+def nested_flag(frontmatter: str) -> bool:
+    """metadata.opencode/autoinvoke: false oppure disable-model-invocation: true."""
+    if re.search(r"^\s+opencode/autoinvoke:\s*false\s*$", frontmatter, re.M):
+        return True
+    return bool(re.search(r"^disable-model-invocation:\s*true\s*$", frontmatter, re.M))
+
+
+# --------------------------------------------------------------- permessi --
+# Regole come in opencode: si applicano in ordine, vince l'ultima che combacia.
+# Il globale viene prima delle regole dell'agente.
+
+def parse_rules(text: str):
+    rules, current = [], {}
+    for line in text.splitlines():
+        match = re.match(r"^\s*-?\s*(action|resource|effect):\s*(.+?)\s*$", line)
+        if not match:
+            continue
+        key, value = match.group(1), match.group(2).strip("\"'")
+        if key == "action" and current:
+            rules.append(current)
+            current = {}
+        current[key] = value
+    if current:
+        rules.append(current)
+    return [rule for rule in rules if "action" in rule and "effect" in rule]
+
+
+def glob_match(pattern: str, value: str) -> bool:
+    regex = "".join(".*" if c == "*" else "." if c == "?" else re.escape(c) for c in pattern)
+    return re.fullmatch(regex, value) is not None
+
+
+def load_rules(config_path: Path, agents_dir: Path, agent: str):
+    rules = []
+    if config_path.is_file():
+        try:
+            data = json.loads(config_path.read_text())
+        except json.JSONDecodeError:
+            data = {}
+        rules += [r for r in data.get("permissions", [])
+                  if isinstance(r, dict) and "action" in r and "effect" in r]
+        override = data.get("agents", {}).get(agent, {})
+        rules += [r for r in override.get("permissions", [])
+                  if isinstance(r, dict) and "action" in r and "effect" in r]
+    agent_file = agents_dir / f"{agent}.md"
+    if agent_file.is_file():
+        rules += parse_rules(split_frontmatter(agent_file.read_text()))
+    return rules
+
+
+def skill_visibility(rules, skill_id: str) -> str:
+    effect = "allow"
+    for rule in rules:
+        if glob_match(rule["action"], "skill") and glob_match(rule["resource"], skill_id):
+            effect = rule["effect"]
+    return effect
+
+
+# -------------------------------------------------------------------- uso --
+
+def load_usage(db_path: Path, days: int | None):
+    """Conta le chiamate al tool skill per ID, con sessioni distinte e ultimo uso."""
+    if not db_path.is_file():
+        return {}, "database assente: uso non misurabile"
+    try:
+        db = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
+        cutoff = 0
+        if days:
+            cutoff = int((datetime.now(timezone.utc) - timedelta(days=days)).timestamp() * 1000)
+        query = """
+            select json_extract(data, '$.state.input.id') as skill_id,
+                   count(*) as calls,
+                   count(distinct session_id) as sessions,
+                   max(time_created) as last_used,
+                   group_concat(distinct session_v2.agent) as agents
+            from session_part
+            join session_v2 on session_v2.id = session_part.session_id
+            where json_extract(data, '$.name') = 'skill'
+              and json_extract(data, '$.state.input.id') is not null
+              and time_created >= ?
+            group by skill_id
+        """
+        usage = {}
+        for skill_id, calls, sessions, last_used, agents in db.execute(query, (cutoff,)):
+            usage[skill_id] = {"calls": calls, "sessions": sessions,
+                               "last_used": last_used, "agents": (agents or "").split(",")}
+        return usage, None
+    except sqlite3.Error as error:  # schema cambiato o DB di un'altra versione
+        return {}, f"database illeggibile: {error}"
+
+
+# ---------------------------------------------------------------- report --
+
+def collect(args):
+    cwd = Path(args.cwd or os.getcwd())
+    rules = load_rules(Path(args.config), Path(args.agents), args.agent)
+    usage, warning = load_usage(Path(args.db), args.days)
+
+    entries, seen = [], {}
+    for label, root in skill_sources(cwd):
+        for skill_id, path in discover(root):
+            try:
+                frontmatter = split_frontmatter(path.read_text())
+            except OSError:
+                continue
+            description = scalar(frontmatter, "description") or ""
+            hidden = nested_flag(frontmatter)
+            effect = skill_visibility(rules, skill_id)
+            visible = bool(description) and not hidden and effect != "deny"
+            entry = {
+                "id": skill_id,
+                "source": label,
+                "path": str(path),
+                "bytes": len(description.encode()),
+                "has_description": bool(description),
+                "autoinvoke_off": hidden,
+                "permission": effect,
+                "visible": visible,
+                "shadowed": skill_id in seen,
+            }
+            entries.append(entry)
+            seen[skill_id] = entry
+    for entry in entries:
+        stats = usage.get(entry["id"], {})
+        entry["calls"] = stats.get("calls", 0)
+        entry["sessions"] = stats.get("sessions", 0)
+        entry["last_used"] = stats.get("last_used")
+        entry["agents"] = stats.get("agents", [])
+    return entries, warning
+
+
+def tokens(nbytes: int) -> int:
+    return round(nbytes / BYTES_PER_TOKEN)
+
+
+def verdict(entry):
+    if not entry["has_description"]:
+        return "non annunciata (senza description)"
+    if entry["permission"] == "deny":
+        return "costo 0 (deny)"
+    if entry["autoinvoke_off"]:
+        return "costo 0 (autoinvoke: false)"
+    if entry["calls"] == 0:
+        return "mai usata: candidata a autoinvoke: false"
+    return "in uso"
+
+
+def render_markdown(entries, warning, args):
+    visible = [e for e in entries if e["visible"]]
+    total_bytes = sum(e["bytes"] for e in visible)
+    unused = [e for e in visible if e["calls"] == 0]
+    used = [e for e in visible if e["calls"] > 0]
+    out = []
+    out.append(f"# Skill: costo e uso\n")
+    out.append(f"- Agente di riferimento: `{args.agent}`")
+    out.append(f"- Skill scoperte: **{len(entries)}**, annunciate al modello: **{len(visible)}**")
+    out.append(f"- Descrizioni annunciate: **{total_bytes} B** (~**{tokens(total_bytes)}** token, "
+               f"stima a {BYTES_PER_TOKEN:.0f} B/token), pagate **a ogni step** e in ogni subagent")
+    out.append(f"- Mai usate: **{len(unused)}** su {len(visible)}; usate almeno una volta: **{len(used)}**")
+    if args.days:
+        out.append(f"- Finestra di uso: ultimi {args.days} giorni")
+    if warning:
+        out.append(f"- **Attenzione**: {warning}")
+    out.append("")
+    out.append("| skill | B | ~tok | chiamate | sessioni | ultimo uso | stato |")
+    out.append("|---|---|---|---|---|---|---|")
+    ordered = sorted(visible, key=lambda e: (-e["bytes"], e["id"]))
+    for entry in ordered:
+        last = "—"
+        if entry["last_used"]:
+            last = datetime.fromtimestamp(entry["last_used"] / 1000, timezone.utc).strftime("%Y-%m-%d")
+        out.append(f"| `{entry['id']}` | {entry['bytes']} | {tokens(entry['bytes'])} | "
+                   f"{entry['calls']} | {entry['sessions']} | {last} | {verdict(entry)} |")
+    nascoste = [e for e in entries if not e["visible"]]
+    if nascoste:
+        out.append("")
+        out.append(f"Non annunciate al modello ({len(nascoste)}): "
+                   + ", ".join(f"`{e['id']}`" for e in sorted(nascoste, key=lambda x: x["id"])))
+    ombre = [e for e in entries if e["shadowed"]]
+    if ombre:
+        out.append("")
+        out.append("ID duplicati (vince l'ultima sorgente): "
+                   + ", ".join(f"`{e['id']}` da {e['source']}" for e in ombre))
+    return "\n".join(out)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Costo e utilizzo delle skill in opencode.")
+    parser.add_argument("--db", default=os.environ.get("OPENCODE_DB", str(DEFAULT_DB)))
+    parser.add_argument("--config", default=str(DEFAULT_CONFIG))
+    parser.add_argument("--agents", default=str(DEFAULT_AGENTS))
+    parser.add_argument("--agent", default="builder", help="agente di cui calcolare la visibilita'")
+    parser.add_argument("--days", type=int, default=None, help="limita l'uso agli ultimi N giorni")
+    parser.add_argument("--cwd", default=None, help="directory del progetto (default: cwd)")
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args()
+
+    entries, warning = collect(args)
+    if args.json:
+        print(json.dumps({"agent": args.agent, "warning": warning,
+                          "skills": entries}, ensure_ascii=False, indent=2))
+    else:
+        print(render_markdown(entries, warning, args))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
