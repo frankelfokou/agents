@@ -16,6 +16,8 @@
 - **Mac: un solo Python, il 3.14** — `python3`/`pip3` → 3.14.10 (symlink manuali in `/opt/homebrew/bin`), keg 3.15 unlinked, `pip install` senza flag via `~/.config/pip/pip.conf`. Non rilanciare `brew link python@3.15`. <!-- mem:8bcb3bda675bb4bd -->
 - **Memoria L1+L2 sincronizzata da sola** — `~/.agents/tools/mem-sync`: specchio `memory/global.ndjson` + fusione per `updated_at` + commit/pull/push. Timer ogni 2 min: `mem-sync.timer` (Linux), `com.user.mem-sync` (Mac). <!-- mem:7188fce7dd95f7a7 -->
 - **Stile di risposta** — prima la conclusione in 1–5 frasi, poi una sezione di dettaglio con i dati; elenchi, tabelle, mermaid e grassetto al posto dei paragrafi, mai blocchi di prosa quando una struttura funziona; le frasi restano complete. Dettagli in L2. <!-- mem:83fe0141dd285c46 -->
+- **Impaginazione: mai blocchi di testo, una riga per elemento, titoli e righe vuote** — nessun blocco di testo: massimo 2-3 frasi di fila; ogni elemento enumerato va su una riga propria, riga vuota fra sezioni, titoli e sottotitoli; tabelle al posto della prosa. <!-- mem:2f3564318d9cd88e -->
+
 
 ## Trappole note
 
