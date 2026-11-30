@@ -16,7 +16,7 @@
 - **Mac: un solo Python, il 3.14** — `python3`/`pip3` → 3.14.10 (symlink manuali in `/opt/homebrew/bin`), keg 3.15 unlinked, `pip install` senza flag via `~/.config/pip/pip.conf`. Non rilanciare `brew link python@3.15`. <!-- mem:8bcb3bda675bb4bd -->
 - **Memoria L1+L2 sincronizzata da sola** — `~/.agents/tools/mem-sync`: specchio `memory/global.ndjson` + fusione per `updated_at` + commit/pull/push. Timer ogni 2 min: `mem-sync.timer` (Linux), `com.user.mem-sync` (Mac). <!-- mem:7188fce7dd95f7a7 -->
 - **Stile di risposta** — mai blocchi di testo: al massimo 2-3 frasi di fila, ogni elemento enumerato su una riga, riga vuota fra sezioni, titoli e sottotitoli; tabelle e diagrammi al posto della prosa, frasi complete. Dettagli in L2. <!-- mem:2f3564318d9cd88e -->
-- **Valutazioni e cambiamenti: sempre as-is, to-be, processo, conseguenze** — ogni valutazione o proposta di modifica porta quattro blocchi: as-is con i numeri, to-be con il criterio, processo con le dipendenze, conseguenze. Anche per le modifiche già fatte. <!-- mem:b0b556cb1da448e4 -->
+- **Cambiamenti: quattro blocchi** — ogni valutazione o proposta di modifica porta as-is (con i numeri), to-be (con il criterio di riuscita), processo (con le dipendenze) e conseguenze. Anche per le modifiche gia' fatte. Dettagli in L2. <!-- mem:b0b556cb1da448e4 -->
 
 
 
