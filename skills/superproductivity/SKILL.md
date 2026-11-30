@@ -172,7 +172,7 @@ Nel plugin: Base URL `http://127.0.0.1:3877/v1`, API Key qualunque (es. `local`)
 `private_Library/LaunchAgents/com.user.sp-ai-proxy.plist.tmpl` (`RunAtLoad` + `KeepAlive`,
 python 3.14 di Homebrew, log in `~/Library/Logs/sp-ai-proxy.*`), da caricare una volta con
 `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.user.sp-ai-proxy.plist`.
-La configurazione del plugin non si sincronizza: va rifatta su ogni macchina.
+La configurazione del plugin non e' garantita sincronizzata: va verificata su ogni macchina.
 
 ## Se `sp-api` non c'e'
 
