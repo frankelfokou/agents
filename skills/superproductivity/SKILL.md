@@ -174,6 +174,14 @@ python 3.14 di Homebrew, log in `~/Library/Logs/sp-ai-proxy.*`), da caricare una
 `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.user.sp-ai-proxy.plist`.
 La configurazione del plugin non e' garantita sincronizzata: va verificata su ogni macchina.
 
+Formattazione: il `renderMarkdown` del plugin (1.7.0) converte in `<li>` solo le righe che
+iniziano esattamente con `- `, quindi le liste annidate del modello (`  - voce`) restano testo
+con il trattino. Patch locale (per device, in IndexedDB `SUPPluginCache` > `plugins` >
+`ai-assistant`, campo `indexHtml`): il blocco `// Unordered lists` accetta indentazione e
+aggiunge `margin-left` alle voci di secondo livello. L'originale e' salvato in `localStorage`
+sotto `__ai_assistant_orig_indexHtml`; reinstallare o aggiornare il plugin la cancella.
+Script: `/tmp/opencode/patch_plugin.py` (idempotente, gira via CDP).
+
 ## Se `sp-api` non c'e'
 
 E' uno script chezmoi (`dot_local/bin/executable_sp-api`): `chezmoi apply ~/.local/bin/sp-api`.
