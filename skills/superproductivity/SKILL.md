@@ -154,6 +154,22 @@ e l'app ne conserva solo lo SHA-256 in `assistant-access-verifier`. Per accender
 `"disabled": true` da `mcp.servers.super-productivity` nel template chezmoi
 `dot_config/opencode/opencode.json.tmpl` e fare `chezmoi apply`.
 
+## Plugin AI Assistant: OpenCode Go passa da un proxy
+
+Il plugin `ai-assistant` manda solo `Content-Type` e `Authorization`, mentre
+`https://opencode.ai/inference/go/openai/v1` pretende `x-opencode-session` e risponde
+`400 MissingSessionID` (accetta anche `x-session-id` o `x-conversation-id`). Non ha campi per
+header custom, quindi la configurazione diretta non puo' funzionare. Soluzione installata:
+`sp-ai-proxy` (chezmoi `dot_local/bin/executable_sp-ai-proxy` + unit
+`dot_config/systemd/user/sp-ai-proxy.service`), loopback `127.0.0.1:3877`, legge la chiave Go
+dalla `credential` di `~/.local/share/opencode/opencode.db`, aggiunge l'header con un id
+stabile in `~/.local/state/sp-ai-proxy/session` e inoltra `/v1/{chat/completions,models,...}`.
+
+Nel plugin: Base URL `http://127.0.0.1:3877/v1`, API Key qualunque (es. `local`), modello
+`gpt-6-luna` (0.10/0.50 $ per 1M, tool calling, ctx 1.05M). Verifica:
+`journalctl --user -u sp-ai-proxy -n 3 -o cat` deve mostrare `200 ... tokens=`; l'unit e'
+`enabled`, quindi parte al login. Su macOS serve un agente launchd equivalente: l'unit non c'e'.
+
 ## Se `sp-api` non c'e'
 
 E' uno script chezmoi (`dot_local/bin/executable_sp-api`): `chezmoi apply ~/.local/bin/sp-api`.
