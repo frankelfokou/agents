@@ -3,7 +3,7 @@ name: markitdown
 description: >-
   Converte in Markdown qualsiasi documento o media (PDF, docx, pptx, xlsx, HTML,
   EPUB, CSV, JSON, XML, ZIP, .msg, immagini, audio, YouTube) per leggerne il
-  testo. Non per Office da modificare: usa docx/pdf/pptx/xlsx.
+  testo, anche in blocco. Non per Office da modificare: usa docx/pdf/pptx/xlsx.
 license: MIT (MarkItDown, Microsoft)
 ---
 
