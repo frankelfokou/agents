@@ -168,7 +168,11 @@ stabile in `~/.local/state/sp-ai-proxy/session` e inoltra `/v1/{chat/completions
 Nel plugin: Base URL `http://127.0.0.1:3877/v1`, API Key qualunque (es. `local`), modello
 `gpt-6-luna` (0.10/0.50 $ per 1M, tool calling, ctx 1.05M). Verifica:
 `journalctl --user -u sp-ai-proxy -n 3 -o cat` deve mostrare `200 ... tokens=`; l'unit e'
-`enabled`, quindi parte al login. Su macOS serve un agente launchd equivalente: l'unit non c'e'.
+`enabled`, quindi parte al login. Su macOS c'e' l'agente
+`private_Library/LaunchAgents/com.user.sp-ai-proxy.plist.tmpl` (`RunAtLoad` + `KeepAlive`,
+python 3.14 di Homebrew, log in `~/Library/Logs/sp-ai-proxy.*`), da caricare una volta con
+`launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.user.sp-ai-proxy.plist`.
+La configurazione del plugin non si sincronizza: va rifatta su ogni macchina.
 
 ## Se `sp-api` non c'e'
 
