@@ -11,7 +11,6 @@
 
 - **Chiusura task: decido io** — review finale del diff, commit e archive OpenSpec in autonomia; chiedo solo per requisiti ambigui o azioni distruttive. <!-- mem:5f2e83b9b4d02853 -->
 - **Progetto default** — per lavoro su sistema e opencode: Linux `~/Documents/Defaul_Opencode_Project`, Mac `~/Documents/Default_Opencode_Project` (la grafia diverge: sul Mac c'è la "t"). <!-- mem:25f10d1852f22280 -->
-
 - **Tipo di diagramma** — mappare il contenuto sul tipo adatto (sequence, state, ER, class, C4, architecture, gantt, timeline, quadrant, sankey, xychart, mindmap, journey, block); flowchart solo come ripiego. Matrice completa in L2. <!-- mem:cf700d4525dbeb4d -->
 - **Risposte empiriche** — ogni affermazione porta valore + unità, base di confronto, finestra temporale, n e fonte; vietati aggettivi senza misura e medie senza dispersione. Se un numero sta in tabella non va in prosa. Dettagli: skill `visuals` §0. <!-- mem:446d134c251f57f3 -->
 - **Mac: un solo Python, il 3.14** — `python3`/`pip3` → 3.14.10 (symlink manuali in `/opt/homebrew/bin`), keg 3.15 unlinked, `pip install` senza flag via `~/.config/pip/pip.conf`. Non rilanciare `brew link python@3.15`. <!-- mem:8bcb3bda675bb4bd -->
