@@ -16,11 +16,8 @@
 - **Mac: un solo Python, il 3.14** — `python3`/`pip3` → 3.14.10 (symlink manuali in `/opt/homebrew/bin`), keg 3.15 unlinked, `pip install` senza flag via `~/.config/pip/pip.conf`. Non rilanciare `brew link python@3.15`. <!-- mem:8bcb3bda675bb4bd -->
 - **Memoria L1+L2 sincronizzata da sola** — `~/.agents/tools/mem-sync`: specchio `memory/global.ndjson` + fusione per `updated_at` + commit/pull/push. Timer ogni 2 min: `mem-sync.timer` (Linux), `com.user.mem-sync` (Mac). <!-- mem:7188fce7dd95f7a7 -->
 - **Stile di risposta** — mai blocchi di testo: al massimo 2-3 frasi di fila, ogni elemento enumerato su una riga, riga vuota fra sezioni, titoli e sottotitoli; tabelle e diagrammi al posto della prosa, frasi complete. Dettagli in L2. <!-- mem:2f3564318d9cd88e -->
-- **Cambiamenti: quattro blocchi** — ogni valutazione o proposta di modifica porta as-is (con i numeri), to-be (con il criterio di riuscita), processo (con le dipendenze) e conseguenze. Anche per le modifiche già fatte. Dettagli in L2. <!-- mem:b0b556cb1da448e4 -->
 - **Grafica scelta dal contesto** — tabella colorata per i confronti, state/sequence per i processi, quadrant per i trade-off, sankey/pie per le quantità, xychart/sparkline per il tempo, mindmap/block per le gerarchie, timeline per le cronologie. Palette 🟢🟡🔴🔵, in mermaid solo via `classDef stroke`. <!-- mem:30c3f02be2ed3769 -->
-- **Dopo un cambio eseguito: resoconto e intoppi; i quattro blocchi solo per ciò che resta** — dopo un cambio eseguito: solo resoconto schematico (operazioni, verifica, intoppi). I quattro blocchi as-is/to-be/processo/conseguenze vanno dopo il resoconto e solo per i cambiamenti che restano da fare. <!-- mem:813ef6a83f653fdd -->
-
-
+- **Dopo un cambio: solo resoconto** — operazioni, file, verifica, intoppi; niente quattro blocchi quando il lavoro e' chiuso. As-is/to-be/processo/conseguenze solo dopo il resoconto e solo per cio' che resta da fare. Dettagli in L2. <!-- mem:813ef6a83f653fdd -->
 
 ## Trappole note
 
