@@ -14,6 +14,7 @@ Stato al 2026-11-29: **20 skill** in `skills/`, più 4 di sistema fornite dall'a
 | `rust-loop` | Verifica di una modifica Rust: fmt, clippy, test, combinazioni di feature, diff minimo | nessuno: usa il toolchain del progetto |
 | `markitdown` | Conversione di documenti in Markdown: PDF, Office, HTML, EPUB, audio, URL | `markitdown` in user-site; scritta sopra la documentazione di [microsoft/markitdown](https://github.com/microsoft/markitdown), MIT |
 | `diagrams` | Diagrammi di architettura in Python, resi con Graphviz e icone dei provider | `diagrams` in user-site, `dot`; scritta sopra la documentazione di [mingrammer/diagrams](https://github.com/mingrammer/diagrams), MIT |
+| `obsidian` | Vault Obsidian dalla CLI ufficiale (`obsidian`) o dai tool MCP `obsidian_*`: lettura, ricerca, scrittura, proprietà, task, backlink, query `.base` | `references/cli.md` (help completo della CLI); server MCP in `~/.config/opencode/mcp/obsidian_server.py` |
 
 ## Gestite da un lock esterno
 
