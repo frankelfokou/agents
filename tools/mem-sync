@@ -152,26 +152,32 @@ def cmd_import(con: sqlite3.Connection, records: list[dict] | None = None,
 # ---------------------------------------------------------------- sync
 
 def _import_remote(con: sqlite3.Connection) -> int:
-    """Assorbe memory/global.ndjson di origin/main nel DB locale."""
-    remote = git("show", "origin/main:memory/global.ndjson")
-    if remote.returncode != 0 or not remote.stdout.strip():
+    """Assorbe ogni memory/global*.ndjson di origin/main nel DB locale.
+
+    Comprende il vecchio `global.ndjson` (congelato) e lo specchio dell'altra
+    macchina: la fusione riga per riga per uid rende i duplicati innocui.
+    """
+    listing = git("ls-tree", "-r", "--name-only", "origin/main", "--", "memory/")
+    if listing.returncode != 0:
         return 0
-    with tempfile.NamedTemporaryFile("w", suffix=".ndjson", delete=False) as fh:
-        fh.write(remote.stdout)
-        tmp_path = Path(fh.name)
-    try:
-        new, upd = cmd_import(con, read_mirror(tmp_path), "origin/main")
-    finally:
-        tmp_path.unlink(missing_ok=True)
-    return new + upd
 
-
-def _commit_mirror(msg: str) -> bool:
-    if not git("status", "--porcelain", "memory/global.ndjson").stdout.strip():
-        return False
-    git("add", "memory/global.ndjson")
-    git("commit", "-q", "-m", msg)
-    return True
+    total = 0
+    for path in listing.stdout.splitlines():
+        nome = Path(path).name
+        if not (nome.startswith("global") and nome.endswith(".ndjson")):
+            continue
+        blob = git("show", f"origin/main:{path}")
+        if blob.returncode != 0 or not blob.stdout.strip():
+            continue
+        with tempfile.NamedTemporaryFile("w", suffix=".ndjson", delete=False) as fh:
+            fh.write(blob.stdout)
+            tmp_path = Path(fh.name)
+        try:
+            new, upd = cmd_import(con, read_mirror(tmp_path), f"origin/main:{nome}")
+        finally:
+            tmp_path.unlink(missing_ok=True)
+        total += new + upd
+    return total
 
 
 def cmd_sync(con: sqlite3.Connection, tries: int = 3) -> int:
