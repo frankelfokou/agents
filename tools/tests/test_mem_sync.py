@@ -122,7 +122,7 @@ def fatto(db: Path, uid: str, body: str, updated_at: str = T1,
           deleted_at: str | None = None, superseded_by: str | None = None) -> None:
     h = hashlib.sha256(body.encode()).hexdigest()
     scrittura(db,
-              "INSERT INTO facts (uid,kind,title,body,tags,source,project,hash,"
+              "INSERT OR REPLACE INTO facts (uid,kind,title,body,tags,source,project,hash,"
               "created_at,updated_at,deleted_at,superseded_by) "
               "VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
               (uid, "note", f"titolo {uid}", body, "", "", "", h,

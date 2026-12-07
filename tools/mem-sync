@@ -128,8 +128,15 @@ def _chiave_ordine(updated_at, hash_, body) -> tuple[str, str, str]:
 def _valori(rec: dict) -> tuple:
     """Valori per le colonne NOT NULL che hanno un default nello schema."""
     default = {"kind": "note", "tags": "", "source": "", "project": ""}
-    return tuple(rec.get(f) if rec.get(f) is not None else default.get(f)
-                 for f in FACT_FIELDS)
+    valori = []
+    for f in FACT_FIELDS:
+        v = rec.get(f)
+        if v is None:
+            v = default.get(f)
+        if v is None and f == "created_at":
+            v = rec.get("updated_at") or ""   # record senza created_at
+        valori.append(v)
+    return tuple(valori)
 
 
 def cmd_import(con: sqlite3.Connection, records: list[dict] | None = None,
