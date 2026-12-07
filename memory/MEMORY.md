@@ -27,6 +27,8 @@
 - **Mermaid: mai `fill` chiaro senza `color`** — testo del tema chiaro su fondo chiaro = 1.3:1, illeggibile. Enfasi con `stroke:#e03131,stroke-width:2px`; se serve il fill, sempre anche `color:#1e1e1e`. Verifica con `mmdc` da cache npx. <!-- mem:16334d13aa6b15e5 -->
 - **Mac: bash 3.2 e PATH** — niente `EPOCHREALTIME`, `stat -c` è BSD (usare `wc -c`); `~/Library/Python/3.14/bin` e `/opt/homebrew/bin` non sono nel PATH via ssh. <!-- mem:4f040961aa7f639e -->
 - **Syncthing fermo al 95% o con errori: dir con file ignorati** — se una dir è stata cancellata da un device ma sull'altro contiene file ignorati (`*.sync-conflict-*`), Syncthing non la rimuove. Serve il prefisso `(?d)` in `.stignore`. Nota: `.stignore` è **per device**, non si sincronizza. <!-- mem:6d5c5362f872641e -->
+- **MEMORY.md è condivisa: merge=union la rende a prova di promozione simultanea** — due macchine che promuovono insieme non si bloccano: `memory/MEMORY.md merge=union` in `~/.agents/.gitattributes`, tiene entrambe le righe. La L1 resta **un file unico condiviso**; la divisione per host riguarda solo lo specchio L2. <!-- mem:9d398ebb9e221ace -->
+
 
 ## Riferimenti
 
