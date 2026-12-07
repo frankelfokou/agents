@@ -1,0 +1,474 @@
+#!/usr/bin/env python3
+"""Test esaustivi di mem-sync: fusione L2 (SQLite) e driver union della L1.
+
+    python3 ~/.agents/tools/tests/test_mem_sync.py -v
+
+Non tocca i dati veri: ogni test crea un sandbox in una directory temporanea
+con una copia di `tools/mem-sync` e lo schema copiato dal DB reale (sola
+lettura), così i test usano lo schema vero e non una copia che può derivare.
+
+Copertura:
+
+  L2 (fusione fra macchine)
+    - roundtrip export/import senza perdite (fatti e link)
+    - updated_at più recente vince, in entrambe le direzioni
+    - l'ordine di import non cambia il risultato (commutatività)
+    - pari updated_at con contenuti diversi: vince sempre lo stesso lato
+    - cancellazione soft che propaga, e aggiornamento più recente che la batte
+    - link come insieme (unione, nessun duplicato)
+    - import idempotente
+    - riga rotta ignorata senza fermare la sync
+    - `_import_remote` legge tutti i memory/global*.ndjson di origin/main
+    - `cmd_sync` non esegue operazioni git (un solo client: git-sync-rs)
+
+  L1 (driver merge=union di git)
+    - aggiunte nello stesso punto su due rami: rebase pulito, entrambe le righe
+    - stessa riga modificata da entrambi: union tiene entrambe le versioni
+    - cancellazione su un lato e altro lato intatto: la cancellazione passa
+    - cancellazione contro modifica: vince la versione modificata
+    - sezioni diverse: nessuna riga persa, nessun duplicato
+    - l'attributo viaggia con il clone (arriva dal tree, non dal config locale)
+    - rebase idempotente
+    - CONTROLLO NEGATIVO: senza l'attributo lo stesso caso va in conflitto
+"""
+
+from __future__ import annotations
+
+import hashlib
+import importlib.util
+import shutil
+import sqlite3
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+AGENTS = Path(__file__).resolve().parents[2]
+SRC = AGENTS / "tools" / "mem-sync"
+LIVE_DB = AGENTS / "memory" / "global.db"
+
+# Tabelle di servizio di FTS5: le crea la CREATE VIRTUAL TABLE.
+SHADOW = ("facts_fts_data", "facts_fts_idx", "facts_fts_config", "facts_fts_docsize")
+
+T1 = "2026-01-01T00:00:00+00:00"
+T2 = "2026-01-02T00:00:00+00:00"
+T3 = "2026-01-03T00:00:00+00:00"
+
+
+# ---------------------------------------------------------------- infrastruttura
+
+def schema() -> list[str]:
+    """DDL del DB reale, letto in sola lettura."""
+    if not LIVE_DB.exists():
+        raise RuntimeError(f"schema non disponibile: {LIVE_DB}")
+    con = sqlite3.connect(f"file:{LIVE_DB}?mode=ro", uri=True)
+    righe = [r[0] for r in con.execute(
+        "SELECT sql FROM sqlite_master WHERE sql IS NOT NULL ORDER BY rowid")]
+    con.close()
+    ddl = [s for s in righe if not any(f"'{t}'" in s for t in SHADOW)]
+    if not any("CREATE TABLE facts" in s for s in ddl):
+        raise RuntimeError("schema senza tabella facts: DB inatteso")
+    return ddl
+
+
+def sandbox(prefisso: str = "ms") -> Path:
+    """Copia di mem-sync + DB con lo schema reale, in una dir temporanea."""
+    root = Path(tempfile.mkdtemp(prefix=f"{prefisso}-"))
+    (root / "tools").mkdir()
+    (root / "memory").mkdir()
+    shutil.copy2(SRC, root / "tools" / "mem-sync")
+    con = sqlite3.connect(root / "memory" / "global.db")
+    for stmt in schema():
+        con.execute(stmt)
+    con.commit()
+    con.close()
+    return root
+
+
+def carica(root: Path):
+    nome = "memsync_" + hashlib.md5(str(root).encode()).hexdigest()[:8]
+    spec = importlib.util.spec_from_file_location(nome, root / "tools" / "mem-sync")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def scrittura(db: Path, sql: str, params: tuple = ()) -> None:
+    con = sqlite3.connect(db)
+    con.execute(sql, params)
+    con.commit()
+    con.close()
+
+
+def fatto(db: Path, uid: str, body: str, updated_at: str = T1,
+          deleted_at: str | None = None, superseded_by: str | None = None) -> None:
+    h = hashlib.sha256(body.encode()).hexdigest()
+    scrittura(db,
+              "INSERT INTO facts (uid,kind,title,body,tags,source,project,hash,"
+              "created_at,updated_at,deleted_at,superseded_by) "
+              "VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+              (uid, "note", f"titolo {uid}", body, "", "", "", h,
+               T1, updated_at, deleted_at, superseded_by))
+
+
+def leggi(db: Path, uid: str):
+    con = sqlite3.connect(db)
+    con.row_factory = sqlite3.Row
+    r = con.execute("SELECT * FROM facts WHERE uid=?", (uid,)).fetchone()
+    con.close()
+    return dict(r) if r else None
+
+
+def conta(db: Path, tabella: str) -> int:
+    con = sqlite3.connect(db)
+    n = con.execute(f"SELECT count(*) FROM {tabella}").fetchone()[0]
+    con.close()
+    return n
+
+
+def link(db: Path, da: str, a: str, relazione: str = "related") -> None:
+    scrittura(db, "INSERT OR IGNORE INTO links (from_uid,to_uid,relation,created_at) "
+                  "VALUES (?,?,?,?)", (da, a, relazione, T1))
+
+
+def leggi_link(db: Path) -> set[tuple]:
+    con = sqlite3.connect(db)
+    out = set(con.execute("SELECT from_uid,to_uid,relation FROM links").fetchall())
+    con.close()
+    return out
+
+
+def specchio(mod, records: list[dict] | None = None) -> list[dict]:
+    """Scrive lo specchio della macchina e ne restituisce i record."""
+    con = mod.connect()
+    try:
+        mod.cmd_export(con)
+    finally:
+        con.close()
+    return mod.read_mirror(mod.MIRROR)
+
+
+def importa(mod, records: list[dict], sorgente: str = "altra") -> tuple[int, int]:
+    con = mod.connect()
+    try:
+        return mod.cmd_import(con, records, sorgente)
+    finally:
+        con.close()
+
+
+# ---------------------------------------------------------------- L2: fusione
+
+class FusioneL2(unittest.TestCase):
+    """La memoria L2 di due host deve convergere, qualunque sia l'ordine."""
+
+    def setUp(self):
+        self.a = sandbox("a")
+        self.b = sandbox("b")
+        self.ma = carica(self.a)
+        self.mb = carica(self.b)
+        self.dba = self.a / "memory" / "global.db"
+        self.dbb = self.b / "memory" / "global.db"
+
+    def test_roundtrip_senza_perdite(self):
+        fatto(self.dba, "u1", "corpo uno")
+        fatto(self.dba, "u2", "corpo due")
+        link(self.dba, "u1", "u2", "depends_on")
+        recs = specchio(self.ma)
+        importa(self.mb, recs)
+        self.assertEqual(conta(self.dbb, "facts"), 2)
+        self.assertEqual(leggi(self.dbb, "u1")["body"], "corpo uno")
+        self.assertEqual(leggi_link(self.dbb), {("u1", "u2", "depends_on")})
+
+    def test_updated_at_piu_recente_vince_da_a_a_b(self):
+        fatto(self.dba, "u1", "nuovo", updated_at=T2)
+        fatto(self.dbb, "u1", "vecchio", updated_at=T1)
+        importa(self.mb, specchio(self.ma))
+        self.assertEqual(leggi(self.dbb, "u1")["body"], "nuovo")
+
+    def test_updated_at_piu_recente_vince_da_b_ad_a(self):
+        fatto(self.dba, "u1", "vecchio", updated_at=T1)
+        fatto(self.dbb, "u1", "nuovo", updated_at=T2)
+        importa(self.ma, specchio(self.mb))
+        self.assertEqual(leggi(self.dba, "u1")["body"], "nuovo")
+
+    def test_ordine_di_import_non_conta(self):
+        """Due record dello stesso uid: il risultato non dipende dall'ordine."""
+        fatto(self.dba, "u1", "vecchio", updated_at=T1)
+        fatto(self.dba, "u1", "nuovo", updated_at=T2)
+        recs = specchio(self.ma)
+        c = sandbox("c")
+        mc = carica(c)
+        importa(mc, recs)
+        importa(mc, list(reversed(recs)))
+        self.assertEqual(leggi(c / "memory" / "global.db", "u1")["body"], "nuovo")
+
+    def test_pari_data_converge_sullo_stesso_vincente(self):
+        """Stesso uid, stesso updated_at, contenuti diversi: A→B == B→A."""
+        fatto(self.dba, "u1", "corpo di A", updated_at=T1)
+        fatto(self.dbb, "u1", "corpo di B", updated_at=T1)
+        importa(self.mb, specchio(self.ma))   # A dentro B
+        importa(self.ma, specchio(self.mb))   # B dentro A
+        corpo_b = leggi(self.dbb, "u1")["body"]
+        corpo_a = leggi(self.dba, "u1")["body"]
+        self.assertEqual(corpo_a, corpo_b,
+                         "con updated_at uguali i due host devono scegliere lo stesso")
+
+    def test_cancellazione_soft_propaga(self):
+        fatto(self.dba, "u1", "corpo", updated_at=T1, deleted_at=T2)
+        importa(self.mb, specchio(self.ma))
+        self.assertEqual(leggi(self.dbb, "u1")["deleted_at"], T2)
+
+    def test_aggiornamento_piu_recente_batte_la_cancellazione(self):
+        fatto(self.dba, "u1", "corpo", updated_at=T2, deleted_at=T2)
+        fatto(self.dbb, "u1", "rivisto", updated_at=T3)
+        importa(self.mb, specchio(self.ma))
+        riga = leggi(self.dbb, "u1")
+        self.assertEqual(riga["body"], "rivisto")
+        self.assertIsNone(riga["deleted_at"])
+
+    def test_superseded_by_propaga(self):
+        fatto(self.dba, "u1", "corpo", updated_at=T2, superseded_by="u2")
+        importa(self.mb, specchio(self.ma))
+        self.assertEqual(leggi(self.dbb, "u1")["superseded_by"], "u2")
+
+    def test_link_sono_insieme(self):
+        fatto(self.dba, "u1", "a")
+        fatto(self.dba, "u2", "b")
+        fatto(self.dba, "u3", "c")
+        link(self.dba, "u1", "u2")
+        link(self.dbb, "u2", "u3")
+        importa(self.mb, specchio(self.ma))
+        importa(self.ma, specchio(self.mb))
+        atteso = {("u1", "u2", "related"), ("u2", "u3", "related")}
+        self.assertEqual(leggi_link(self.dba), atteso)
+        self.assertEqual(leggi_link(self.dbb), atteso)
+
+    def test_import_idempotente(self):
+        fatto(self.dba, "u1", "corpo")
+        recs = specchio(self.ma)
+        importa(self.mb, recs)
+        nuovo, aggiornato = importa(self.mb, recs)
+        self.assertEqual((nuovo, aggiornato), (0, 0))
+
+    def test_riga_rotta_ignorata(self):
+        recs = [{"t": "fact"}, {"t": "fact", "uid": ""}, {"t": "fact", "uid": "u9", "body": "ok",
+                                                          "updated_at": T1, "hash": "h"}]
+        importa(self.mb, recs)
+        self.assertEqual(conta(self.dbb, "facts"), 1)
+
+    def test_specchio_e_per_host(self):
+        self.assertEqual(self.ma.MIRROR.name, f"global.{self.ma.MOUNT}.ndjson")
+        self.assertTrue(self.ma.MOUNT and "/" not in self.ma.MOUNT)
+
+    def test_import_remote_legge_tutti_i_file(self):
+        """`_import_remote` prende ogni global*.ndjson da origin/main."""
+        self.ma.git("init", "-q", "-b", "main", check=True)
+        self.ma.git("add", "-A", check=True)
+        self.ma.git("-c", "user.name=T", "-c", "user.email=t@t", "commit", "-q", "-m", "base", check=True)
+        fatto(self.dba, "u1", "da A")
+        specchio(self.ma)                       # memory/global.<host>.ndjson
+        importa(self.mb, [])                    # B vuoto
+        shutil.copy2(self.ma.MIRROR, self.a / "memory" / "global.altro.ndjson")
+        self.ma.git("add", "-A", check=True)
+        self.ma.git("-c", "user.name=T", "-c", "user.email=t@t", "commit", "-q", "-m", "specchi", check=True)
+        self.ma.git("update-ref", "refs/remotes/origin/main", "HEAD", check=True)
+        con = self.mb.connect()
+        try:
+            self.mb._import_remote(con)
+        finally:
+            con.close()
+        self.assertEqual(conta(self.dbb, "facts"), 1)
+
+    def test_cmd_sync_non_tocca_git(self):
+        """mem-sync scrive il file e basta: di git si occupa git-sync-rs."""
+        self.ma.git("init", "-q", "-b", "main", check=True)
+        fatto(self.dba, "u1", "corpo")
+        con = self.ma.connect()
+        try:
+            self.ma.cmd_sync(con)
+        finally:
+            con.close()
+        self.assertTrue(self.ma.MIRROR.exists(), "lo specchio deve essere scritto")
+        stato = self.ma.git("status", "--porcelain", check=True).stdout
+        self.assertIn(self.ma.MIRROR.name, stato)
+        log = self.ma.git("log", "--oneline", check=False)
+        self.assertNotEqual(log.returncode, 0,
+                            "nessun commit: il repo sandbox non deve averne")
+
+
+# ---------------------------------------------------------------- L1: union
+
+class UnionL1(unittest.TestCase):
+    """Il driver merge=union applicato a memory/MEMORY.md."""
+
+    CON_ATTRIBUTO = True
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp(prefix="l1-"))
+        self.r = self.tmp / "repo"
+        self.r.mkdir()
+        self.g("init", "-q", "-b", "main")
+        if self.CON_ATTRIBUTO:
+            (self.r / ".gitattributes").write_text("memory/MEMORY.md merge=union\n")
+        (self.r / "memory").mkdir()
+        self.scrivi("- base\n")
+        self.commit("base")
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    # helper
+    def g(self, *args, check=True):
+        return subprocess.run(
+            ["git", "-C", str(self.r), "-c", "user.name=T", "-c", "user.email=t@t",
+             "-c", "core.hooksPath=/dev/null", *args],
+            capture_output=True, text=True, check=check)
+
+    def scrivi(self, testo: str) -> None:
+        (self.r / "memory" / "MEMORY.md").write_text(testo)
+
+    def leggi(self) -> str:
+        return (self.r / "memory" / "MEMORY.md").read_text()
+
+    def commit(self, msg: str) -> None:
+        self.g("add", "-A")
+        self.g("commit", "-q", "-m", msg)
+
+    def ramo(self, nome: str, contenuto: str) -> None:
+        self.g("checkout", "-q", "-B", nome)
+        self.scrivi(contenuto)
+        self.commit(nome)
+
+    def rebase(self, onto: str):
+        return self.g("rebase", onto, check=False)
+
+    def assert_pulito(self):
+        self.assertNotIn("<<<<<<<", self.leggi())
+        self.assertNotIn(">>>>>>>", self.leggi())
+        self.assertEqual(self.g("status", "--porcelain").stdout.strip(), "",
+                         "rebase completato senza file in conflitto")
+
+    # casi
+    def test_aggiunte_nello_stesso_punto(self):
+        self.ramo("ramo", "- base\n- dal ramo\n")
+        self.g("checkout", "-q", "main")
+        self.scrivi("- base\n- da main\n")
+        self.commit("main")
+        res = self.rebase("main")
+        self.assertEqual(res.returncode, 0, res.stderr)
+        self.assert_pulito()
+        contenuto = self.leggi()
+        self.assertIn("- dal ramo", contenuto)
+        self.assertIn("- da main", contenuto)
+
+    def test_stessa_riga_modificata_da_entrambi(self):
+        self.ramo("ramo", "- X-ramo\n")
+        self.g("checkout", "-q", "main")
+        self.scrivi("- X-main\n")
+        self.commit("main")
+        res = self.rebase("main")
+        self.assertEqual(res.returncode, 0, res.stderr)
+        self.assert_pulito()
+        contenuto = self.leggi()
+        self.assertIn("- X-main", contenuto)
+        self.assertIn("- X-ramo", contenuto)
+
+    def test_cancellazione_contro_lato_intatto(self):
+        self.scrivi("- base\n- A\n- B\n")
+        self.commit("tre righe")
+        self.ramo("ramo", "- base\n- A\n")
+        self.g("checkout", "-q", "main")
+        self.scrivi("- base\n- A\n- B\n- C\n")
+        self.commit("main")
+        res = self.rebase("main")
+        self.assertEqual(res.returncode, 0, res.stderr)
+        self.assert_pulito()
+        contenuto = self.leggi()
+        self.assertNotIn("- B", contenuto, "la cancellazione da un solo lato deve passare")
+        self.assertIn("- C", contenuto)
+
+    def test_cancellazione_contro_modifica(self):
+        self.scrivi("- base\n- B\n")
+        self.commit("due righe")
+        self.ramo("ramo", "- base\n")
+        self.g("checkout", "-q", "main")
+        self.scrivi("- base\n- B2\n")
+        self.commit("main")
+        self.rebase("main")
+        self.assert_pulito()
+        self.assertIn("- B2", self.leggi(), "vince la versione modificata")
+
+    def test_sezioni_diverse_senza_duplicati(self):
+        self.ramo("ramo", "- testa\n- base\n")
+        self.g("checkout", "-q", "main")
+        self.scrivi("- base\n- coda\n")
+        self.commit("main")
+        res = self.rebase("main")
+        self.assertEqual(res.returncode, 0, res.stderr)
+        self.assert_pulito()
+        contenuto = self.leggi()
+        for riga in ("- testa", "- base", "- coda"):
+            self.assertEqual(contenuto.count(riga), 1, f"{riga} una sola volta")
+
+    def test_merge_oltre_al_rebase(self):
+        self.ramo("ramo", "- base\n- dal ramo\n")
+        self.g("checkout", "-q", "main")
+        self.scrivi("- base\n- da main\n")
+        self.commit("main")
+        res = self.g("merge", "--no-ff", "-m", "unione", "ramo", check=False)
+        self.assertEqual(res.returncode, 0, res.stderr)
+        self.assert_pulito()
+        self.assertIn("- dal ramo", self.leggi())
+        self.assertIn("- da main", self.leggi())
+
+    def test_attributo_viaggia_con_il_clone(self):
+        """L'attributo sta nel tree: un clone lo eredita senza config locale."""
+        self.g("add", "-A")
+        self.g("commit", "-q", "-m", "base")
+        bare = self.tmp / "origin.git"
+        subprocess.run(["git", "clone", "--bare", "-q", str(self.r), str(bare)], check=True)
+        clone = self.tmp / "clone"
+        subprocess.run(["git", "clone", "-q", str(bare), str(clone)], check=True)
+        out = subprocess.run(["git", "-C", str(clone), "check-attr", "merge",
+                              "memory/MEMORY.md"], capture_output=True, text=True, check=True)
+        self.assertIn("union", out.stdout)
+
+    def test_rebase_idempotente(self):
+        self.ramo("ramo", "- base\n- dal ramo\n")
+        self.g("checkout", "-q", "main")
+        self.scrivi("- base\n- da main\n")
+        self.commit("main")
+        self.rebase("main")
+        prima = self.leggi()
+        self.rebase("main")                  # già allineato: non deve cambiare nulla
+        self.assertEqual(self.leggi(), prima)
+        self.assertEqual(self.g("status", "--porcelain").stdout.strip(), "")
+
+
+class UnionL1SenzaAttributo(UnionL1):
+    """Controllo negativo: senza `merge=union` lo stesso caso va in conflitto.
+
+    Serve a dimostrare che l'attributo è la causa della non-conflittualità:
+    se qualcuno lo rimuove, questo test continua a passare ma quello sopra no.
+    """
+
+    CON_ATTRIBUTO = False
+
+    def assert_pulito(self):
+        # qui ci aspettiamo il conflitto, quindi non riusiamo l'asserzione
+        raise AssertionError("non usato")
+
+    def test_senza_attributo_si_ferma(self):
+        for nome in [n for n in dir(self) if n.startswith("test_") and n != "test_senza_attributo_si_ferma"]:
+            setattr(self, nome, None)        # solo questo test conta
+        self.ramo("ramo", "- base\n- dal ramo\n")
+        self.g("checkout", "-q", "main")
+        self.scrivi("- base\n- da main\n")
+        self.commit("main")
+        res = self.rebase("main")
+        self.assertNotEqual(res.returncode, 0, "senza attributo il rebase deve fallire")
+        self.assertIn("<<<<<<<", self.leggi(), "e lasciare i marker di conflitto")
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
