@@ -26,6 +26,27 @@ Fonte unica, versionata su GitHub, degli elementi **cross-agent** delle mie macc
 
 `memory/` è lo scope **globale** del server MCP `memory`: `MEMORY.md` è il livello L1 (poche righe, sempre nel prompt, condivise tra le macchine via git), `global.db` è il livello L2 (archivio cercabile, locale alla macchina). La memoria di **progetto** vive invece in `<progetto>/.agents/memory/` e nasce con `opencode-memory-server init --project` o alla prima scrittura, se il progetto contiene `.agents/` o `openspec/`.
 
+## Memoria fra le macchine
+
+Sono due livelli con due meccanismi diversi, e conviene non confonderli.
+
+**L1 — un file unico condiviso.** `memory/MEMORY.md` è lo stesso file su tutte le macchine. `.gitattributes` gli applica `merge=union`: la L1 è una lista di righe indipendenti con il marker `<!-- mem:<uid> -->`, quindi due macchine che promuovono nello stesso momento sommano le righe invece di andare in conflitto. `union` agisce solo sugli hunk in conflitto: una cancellazione fatta da un lato passa, ma se due scritture toccano righe adiacenti il risultato tiene entrambe (nessuna riga persa, al massimo un doppione visibile).
+
+**L2 — un DB per macchina, uno specchio per macchina.** Il DB SQLite resta locale; ogni macchina esporta il **proprio** specchio `memory/global.<host>.ndjson` e importa tutti i `global*.ndjson` presenti in `origin/main`. Due scrittori su percorsi diversi non possono entrare in conflitto.
+
+La fusione, in `tools/mem-sync`, ha queste regole:
+
+| Caso | Esito |
+| --- | --- |
+| Fatti con `updated_at` diverso | vince il più recente |
+| Pari `updated_at`, contenuto diverso | vince la chiave maggiore di `(hash, body)`: **lo stesso lato su ogni macchina**, indipendentemente dall'ordine di import |
+| Cancellazione soft (`deleted_at`) | propaga e vince se è più recente |
+| Cancellazione hard (`DELETE`) | **non** propaga: il fatto rinasce dal lato che lo ha ancora. Usare il soft delete |
+| Link | insieme che cresce: l'unione non perde nulla, ma un link rimosso da un lato torna |
+| Riga malformata | scartata, la sync continua |
+
+Un solo processo fa git: **`git-sync-rs`** (commit, fetch, rebase, push). `mem-sync` legge `origin/main` in sola lettura e scrive solo il proprio file: nessun `fetch`, `commit`, `pull` o `push`. Il lock è in `$TMPDIR`, mai nel repo.
+
 ## Cosa è cross-compatibile
 
 | Elemento | Percorso | Chi lo legge |
@@ -72,9 +93,12 @@ inizializzare la memoria di progetto su un `.agents` symlinkato.
 
 ```bash
 python3 validate-skill.py
+python3 tools/tests/test_mem_sync.py -v   # 28 test: fusione L2 e merge union della L1
 ```
 
-Controlla `SKILL.md`, frontmatter, coerenza `name`/cartella, link relativi e path di altre macchine.
+`validate-skill.py` controlla `SKILL.md`, frontmatter, coerenza `name`/cartella, link relativi e path di altre macchine.
+
+`test_mem_sync.py` non tocca i dati veri: crea sandbox in directory temporanee con una copia di `tools/mem-sync` e lo schema copiato dal DB reale in sola lettura. Copre roundtrip, precedenze, commutatività (ordine di import irrilevante), cancellazioni, link, righe rotte, lettura di tutti gli specchi, e l'intero comportamento di `merge=union` (compreso un controllo negativo senza l'attributo).
 
 ## Cosa non c'è (di proposito)
 
