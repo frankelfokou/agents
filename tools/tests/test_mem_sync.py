@@ -387,22 +387,14 @@ class UnionL1(GitCase):
                          "nessun file in conflitto dopo il rebase")
 
     def test_aggiunte_nello_stesso_punto(self):
-        self.ramo("ramo", "- base\n- dal ramo\n")
-        self.g("checkout", "-q", "main")
-        self.scrivi("- base\n- da main\n")
-        self.commit("main")
-        res = self.rebase("main")
+        res = self.ramo_contro_main("- base\n- dal ramo\n", "- base\n- da main\n")
         self.assertEqual(res.returncode, 0, res.stderr)
         self.assert_pulito()
         self.assertIn("- dal ramo", self.righe())
         self.assertIn("- da main", self.righe())
 
     def test_stessa_riga_modificata_da_entrambi(self):
-        self.ramo("ramo", "- X-ramo\n")
-        self.g("checkout", "-q", "main")
-        self.scrivi("- X-main\n")
-        self.commit("main")
-        res = self.rebase("main")
+        res = self.ramo_contro_main("- X-ramo\n", "- X-main\n")
         self.assertEqual(res.returncode, 0, res.stderr)
         self.assert_pulito()
         self.assertIn("- X-main", self.righe())
@@ -411,11 +403,7 @@ class UnionL1(GitCase):
     def test_cancellazione_contro_lato_intatto(self):
         self.scrivi("- base\n- A\n- B\n")
         self.commit("tre righe")
-        self.ramo("ramo", "- base\n- A\n")
-        self.g("checkout", "-q", "main")
-        self.scrivi("- base\n- A\n- B\n- C\n")
-        self.commit("main")
-        res = self.rebase("main")
+        res = self.ramo_contro_main("- base\n- A\n", "- base\n- A\n- B\n- C\n")
         self.assertEqual(res.returncode, 0, res.stderr)
         self.assert_pulito()
         righe = self.righe()
@@ -425,20 +413,12 @@ class UnionL1(GitCase):
     def test_cancellazione_contro_modifica(self):
         self.scrivi("- base\n- B\n")
         self.commit("due righe")
-        self.ramo("ramo", "- base\n")
-        self.g("checkout", "-q", "main")
-        self.scrivi("- base\n- B2\n")
-        self.commit("main")
-        self.rebase("main")
+        self.ramo_contro_main("- base\n", "- base\n- B2\n")
         self.assert_pulito()
         self.assertIn("- B2", self.righe(), "vince la versione modificata")
 
     def test_sezioni_diverse_senza_duplicati(self):
-        self.ramo("ramo", "- testa\n- base\n")
-        self.g("checkout", "-q", "main")
-        self.scrivi("- base\n- coda\n")
-        self.commit("main")
-        res = self.rebase("main")
+        res = self.ramo_contro_main("- testa\n- base\n", "- base\n- coda\n")
         self.assertEqual(res.returncode, 0, res.stderr)
         self.assert_pulito()
         righe = self.righe()
@@ -469,11 +449,7 @@ class UnionL1(GitCase):
         self.assertIn("union", out.stdout)
 
     def test_rebase_idempotente(self):
-        self.ramo("ramo", "- base\n- dal ramo\n")
-        self.g("checkout", "-q", "main")
-        self.scrivi("- base\n- da main\n")
-        self.commit("main")
-        self.rebase("main")
+        self.ramo_contro_main("- base\n- dal ramo\n", "- base\n- da main\n")
         prima = self.leggi()
         self.rebase("main")                  # già allineato: non deve cambiare nulla
         self.assertEqual(self.leggi(), prima)
