@@ -40,6 +40,7 @@ import contextlib
 import hashlib
 import importlib.util
 import io
+import os
 import shutil
 import sqlite3
 import subprocess
@@ -47,6 +48,14 @@ import tempfile
 import unittest
 from importlib.machinery import SourceFileLoader
 from pathlib import Path
+
+# Test isolati dal git dell'utente: niente hook globali (gitleaks, git-lfs),
+# niente credenziali, niente core.hooksPath. Vale anche per i sottoprocessi git
+# lanciati da mem-sync, che ereditano questo ambiente.
+os.environ["GIT_CONFIG_GLOBAL"] = os.devnull
+os.environ["GIT_CONFIG_SYSTEM"] = os.devnull
+os.environ["GIT_AUTHOR_NAME"] = os.environ["GIT_COMMITTER_NAME"] = "Test"
+os.environ["GIT_AUTHOR_EMAIL"] = os.environ["GIT_COMMITTER_EMAIL"] = "test@example.invalid"
 
 AGENTS = Path(__file__).resolve().parents[2]
 SRC = AGENTS / "tools" / "mem-sync"
