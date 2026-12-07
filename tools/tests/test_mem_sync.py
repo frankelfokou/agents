@@ -62,14 +62,20 @@ T3 = "2026-01-03T00:00:00+00:00"
 # ---------------------------------------------------------------- infrastruttura
 
 def schema() -> list[str]:
-    """DDL del DB reale, letto in sola lettura."""
+    """DDL del DB reale, letto in sola lettura.
+
+    Salta le tabelle di servizio di FTS5 e `sqlite_sequence`: le prime le crea
+    la CREATE VIRTUAL TABLE, la seconda è riservata.
+    """
     if not LIVE_DB.exists():
         raise RuntimeError(f"schema non disponibile: {LIVE_DB}")
     con = sqlite3.connect(f"file:{LIVE_DB}?mode=ro", uri=True)
-    righe = [r[0] for r in con.execute(
-        "SELECT sql FROM sqlite_master WHERE sql IS NOT NULL ORDER BY rowid")]
+    righe = con.execute(
+        "SELECT name, sql FROM sqlite_master WHERE sql IS NOT NULL ORDER BY rowid"
+    ).fetchall()
     con.close()
-    ddl = [s for s in righe if not any(f"'{t}'" in s for t in SHADOW)]
+    ddl = [sql for nome, sql in righe
+           if nome not in SHADOW and not nome.startswith("sqlite_")]
     if not any("CREATE TABLE facts" in s for s in ddl):
         raise RuntimeError("schema senza tabella facts: DB inatteso")
     return ddl
@@ -360,6 +366,15 @@ class GitCase(unittest.TestCase):
 
     def rebase(self, onto: str):
         return self.g("rebase", onto, check=False)
+
+    def ramo_contro_main(self, contenuto_ramo: str, contenuto_main: str):
+        """Prepara le due versioni e ribasa il RAMO su main (come git-sync-rs)."""
+        self.ramo("ramo", contenuto_ramo)
+        self.g("checkout", "-q", "main")
+        self.scrivi(contenuto_main)
+        self.commit("main")
+        self.g("checkout", "-q", "ramo")
+        return self.rebase("main")
 
 
 class UnionL1(GitCase):
