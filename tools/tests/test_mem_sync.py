@@ -97,10 +97,11 @@ def sandbox(prefisso: str = "ms") -> Path:
 
 
 def carica(root: Path):
+    """Carica la copia di mem-sync del sandbox (senza estensione .py)."""
     nome = "memsync_" + hashlib.md5(str(root).encode()).hexdigest()[:8]
-    spec = importlib.util.spec_from_file_location(nome, root / "tools" / "mem-sync")
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
+    loader = SourceFileLoader(nome, str(root / "tools" / "mem-sync"))
+    mod = importlib.util.module_from_spec(importlib.util.spec_from_loader(nome, loader))
+    loader.exec_module(mod)
     return mod
 
 
@@ -401,14 +402,31 @@ class UnionL1(GitCase):
         self.assertIn("- X-main", self.righe())
         self.assertIn("- X-ramo", self.righe())
 
-    def test_cancellazione_contro_lato_intatto(self):
-        self.scrivi("- base\n- A\n- B\n")
+    def test_cancellazione_separata_da_una_modifica(self):
+        """Hunk lontani: la cancellazione di un lato passa anche con union."""
+        self.scrivi("- A\n- B\n- C\n")
         self.commit("tre righe")
-        res = self.ramo_contro_main("- base\n- A\n", "- base\n- A\n- B\n- C\n")
+        res = self.ramo_contro_main("- A\n- C\n", "- A\n- B\n- C\n- D\n")
         self.assertEqual(res.returncode, 0, res.stderr)
         self.assert_pulito()
         righe = self.righe()
-        self.assertNotIn("- B", righe, "la cancellazione da un solo lato deve passare")
+        self.assertNotIn("- B", righe, "la cancellazione deve passare")
+        self.assertIn("- D", righe)
+
+    def test_cancellazione_contigua_a_una_modifica(self):
+        """Limite noto di union: hunk adiacenti → tiene entrambe le versioni.
+
+        Il test lo fissa di proposito: se un giorno il comportamento cambia
+        (per esempio passando a un merge driver nostro) questo test fallisce e
+        ci costringe a prenderne atto.
+        """
+        self.scrivi("- A\n- B\n")
+        self.commit("due righe")
+        res = self.ramo_contro_main("- A\n", "- A\n- B\n- C\n")
+        self.assertEqual(res.returncode, 0, res.stderr)
+        self.assert_pulito()
+        righe = self.righe()
+        self.assertIn("- B", righe, "hunk adiacente: union conserva la riga")
         self.assertIn("- C", righe)
 
     def test_cancellazione_contro_modifica(self):
