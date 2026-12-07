@@ -50,7 +50,6 @@ fi
 
 output=$("$MEM_SYNC" audit --strict "$@" 2>&1)
 rc=$?
-
 log "audit rc=$rc"
 [ -n "$output" ] && printf '%s\n' "$output" >>"$LOG"
 
