@@ -540,6 +540,8 @@ class SenzaAttributo(GitCase):
 class AuditL2(unittest.TestCase):
     """mem-sync audit: cosa è un problema (exit 1) e cosa un avviso (exit 0)."""
 
+    U1 = "aaaaaaaaaaaaaaaa"      # gli uid veri sono esadecimali: il regex dei marker lo pretende
+
     def setUp(self):
         self.a = sandbox("aud")
         self.ma = carica(self.a)
@@ -576,75 +578,85 @@ class AuditL2(unittest.TestCase):
         self.ma.git("commit", "-q", "-m", nome, check=True)
         self.ma.git("update-ref", "refs/remotes/origin/main", "HEAD", check=True)
 
+    @staticmethod
+    def record(uid: str, body: str, updated_at: str = T1) -> dict:
+        return {"t": "fact", "uid": uid, "kind": "note", "title": "t", "body": body,
+                "tags": "", "source": "", "project": "",
+                "hash": hashlib.sha256(body.encode()).hexdigest(),
+                "created_at": T1, "updated_at": updated_at,
+                "deleted_at": None, "superseded_by": None}
+
+    def coppia_ordinata(self):
+        """Due corpi con lo stesso updated_at, dal vincitore al perdente."""
+        a, b = "AAA", "ZZZ"
+        ka = (hashlib.sha256(a.encode()).hexdigest(), a)
+        kb = (hashlib.sha256(b.encode()).hexdigest(), b)
+        return (a, b) if ka > kb else (b, a)
+
     def test_audit_pulito(self):
-        fatto(self.db, "u1", "corpo")
+        fatto(self.db, self.U1, "corpo")
         self.sync_finto()
-        self.l1.write_text("- **voce** — testo <!-- mem:u1 -->\n")
+        self.l1.write_text(f"- **voce** — testo <!-- mem:{self.U1} -->\n")
         self.assertEqual(self.audit(), 0)
 
     def test_audit_marker_orfano(self):
-        fatto(self.db, "u1", "corpo")
+        fatto(self.db, self.U1, "corpo")
         self.sync_finto()
         self.l1.write_text("- **voce** — testo <!-- mem:ffffffffffffffff -->\n")
         self.assertEqual(self.audit(), 1)
 
     def test_audit_marker_duplicato(self):
-        fatto(self.db, "u1", "corpo")
+        fatto(self.db, self.U1, "corpo")
         self.sync_finto()
-        self.l1.write_text("- **a** — x <!-- mem:u1 -->\n- **b** — y <!-- mem:u1 -->\n")
+        self.l1.write_text(f"- **a** — x <!-- mem:{self.U1} -->\n"
+                           f"- **b** — y <!-- mem:{self.U1} -->\n")
         self.assertEqual(self.audit(), 1)
 
     def test_audit_specchio_orfano(self):
-        fatto(self.db, "u1", "corpo")
+        fatto(self.db, self.U1, "corpo")
         self.sync_finto()
         with self.ma.MIRROR.open("a") as fh:
-            fh.write(json.dumps({"t": "fact", "uid": "u9", "hash": "h", "body": "x"}) + "\n")
+            fh.write(json.dumps({"t": "fact", "uid": "bbbbbbbbbbbbbbbb",
+                                 "hash": "h", "body": "x"}) + "\n")
         self.assertEqual(self.audit(), 1)
 
     def test_audit_divergenza_pari_data(self):
-        fatto(self.db, "u1", "AAA")                       # il DB tiene il minore
+        vincente, perdente = self.coppia_ordinata()
+        fatto(self.db, self.U1, perdente)                 # il DB NON ha il vincitore
         self.sync_finto()
-        self.scrivi_remoto("global.altro.ndjson", [
-            {"t": "fact", "uid": "u1", "kind": "note", "title": "t", "body": "ZZZ",
-             "tags": "", "source": "", "project": "",
-             "hash": hashlib.sha256(b"ZZZ").hexdigest(),
-             "created_at": T1, "updated_at": T1, "deleted_at": None, "superseded_by": None}])
-        self.assertEqual(self.audit(), 1, "stesso updated_at e contenuto diverso è una divergenza")
+        self.scrivi_remoto("global.altro.ndjson", [self.record(self.U1, vincente)])
+        self.assertEqual(self.audit(), 1,
+                         "stesso updated_at e contenuto diverso è una divergenza")
 
     def test_audit_db_gia_vincitore_non_e_divergenza(self):
-        fatto(self.db, "u1", "ZZZ")                       # il DB tiene il maggiore
+        vincente, perdente = self.coppia_ordinata()
+        fatto(self.db, self.U1, vincente)                 # il DB ha il vincitore
         self.sync_finto()
-        self.scrivi_remoto("global.altro.ndjson", [
-            {"t": "fact", "uid": "u1", "kind": "note", "title": "t", "body": "AAA",
-             "tags": "", "source": "", "project": "",
-             "hash": hashlib.sha256(b"AAA").hexdigest(),
-             "created_at": T1, "updated_at": T1, "deleted_at": None, "superseded_by": None}])
-        self.assertEqual(self.audit(), 0, "il merge sceglierebbe lo stesso vincitore: nessun problema")
+        self.scrivi_remoto("global.altro.ndjson", [self.record(self.U1, perdente)])
+        self.assertEqual(self.audit(), 0,
+                         "il merge sceglierebbe lo stesso vincitore: nessun problema")
 
     def test_audit_da_importare_e_avviso(self):
-        fatto(self.db, "u1", "corpo")
+        fatto(self.db, self.U1, "corpo")
         self.sync_finto()
-        self.scrivi_remoto("global.altro.ndjson", [
-            {"t": "fact", "uid": "u2", "kind": "note", "title": "t", "body": "altro",
-             "tags": "", "source": "", "project": "",
-             "hash": hashlib.sha256(b"altro").hexdigest(),
-             "created_at": T1, "updated_at": T1, "deleted_at": None, "superseded_by": None}])
+        self.scrivi_remoto("global.altro.ndjson",
+                           [self.record("cccccccccccccccc", "altro")])
         self.assertEqual(self.audit(), 0, "un fatto da importare non è un errore")
         self.assertEqual(self.audit(strict=True), 1, "con --strict sì")
 
     def test_audit_link_orfano_e_avviso(self):
-        fatto(self.db, "u1", "corpo")
+        fatto(self.db, self.U1, "corpo")
         self.sync_finto()
-        link(self.db, "u1", "fantasma")
+        link(self.db, self.U1, "fantasma")
         self.assertEqual(self.audit(), 0)
         self.assertEqual(self.audit(strict=True), 1)
 
     def test_audit_storia_trova_il_fatto_sparito(self):
-        fatto(self.db, "u1", "corpo")
-        fatto(self.db, "u2", "effimero")
-        self.sync_finto("con u2")
-        scrittura(self.db, "DELETE FROM facts WHERE uid=?", ("u2",))
-        self.sync_finto("senza u2")
+        fatto(self.db, self.U1, "corpo")
+        fatto(self.db, "bbbbbbbbbbbbbbbb", "effimero")
+        self.sync_finto("con effimero")
+        scrittura(self.db, "DELETE FROM facts WHERE uid=?", ("bbbbbbbbbbbbbbbb",))
+        self.sync_finto("senza effimero")
         self.assertEqual(self.audit(), 0, "senza --storia il fatto sparito non si vede")
         self.assertEqual(self.audit(storia=True), 1, "con --storia sì")
 
