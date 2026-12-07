@@ -108,14 +108,21 @@ Gira da solo una volta a settimana: `mem-sync-audit.timer` (systemd utente, lune
 
 ## Guardia credenziali opencode
 
-`tools/opencode-cred-guard` esiste per un guasto di OpenCode 2.4.5: la tabella `credential` di `~/.local/share/opencode/opencode.db` deve contenere `value` come JSON **su una riga**. Un valore indentato manda in 500 `/api/model`, `/api/provider` e `/api/integration`, nessun plugin provider si carica e `opencode models` risponde `UnexpectedStatus: 500` (visto il 2026-12-07 su macOS con una credenziale OAuth MCP scritta multilinea).
+`tools/opencode-cred-guard` esiste per un guasto di OpenCode 2.4.5: la tabella `credential` di `~/.local/share/opencode/opencode.db` deve contenere `value` come JSON **su una riga**. Un valore indentato manda in 500 `/api/model`, `/api/provider` e `/api/integration`, nessun plugin provider si carica e `opencode models` risponde `UnexpectedStatus: 500` (visto il 2026-12-07 su macOS, scritto dal refresh OAuth del MCP datadog).
 
-Il guard compatta i valori con `json()`, che conserva il contenuto (token compresi), tiene un solo backup `opencode.db.bak-guard` e riavvia il servizio **solo** se dopo la riparazione `opencode models` continua a fallire. Se non c'è niente da riparare non stampa nulla.
+La difesa sta in due pezzi, in quest'ordine di importanza.
+
+| Livello | Cosa | Quando agisce |
+| --- | --- | --- |
+| Trigger SQL `credential_compact_ins` / `credential_compact_upd` | `json(NEW.value)` sulla stessa scrittura, se `json_valid` e c'è un a capo | a ogni INSERT/UPDATE: la riga multi-linea non esiste mai |
+| Guardia `tools/opencode-cred-guard` | compatta le righe esistenti con `json()`, ricrea i trigger se una migrazione li ha persi, riavvia il servizio solo se dopo la riparazione `opencode models` fallisce ancora | ogni minuto |
+
+Il guard tiene un solo backup `opencode.db.bak-guard` (stato precedente alla riparazione) e non stampa nulla quando non ha niente da fare.
 
 | Macchina | Scheduler | Cadenza | Log |
 | --- | --- | --- | --- |
-| Linux | `opencode-cred-guard.timer` (systemd utente) | 5 min | journal utente |
-| macOS | `com.user.opencode-cred-guard` (launchd) | 300 s | `~/Library/Logs/opencode-cred-guard.out` |
+| Linux | `opencode-cred-guard.timer` (systemd utente) | 1 min | journal utente |
+| macOS | `com.user.opencode-cred-guard` (launchd) | 60 s | `~/Library/Logs/opencode-cred-guard.out` |
 
 Verifica senza toccare i dati veri: copia il DB, rompi una credenziale, punta `OPENCODE_DB` alla copia ed esegui il guard con `--dry-run` e poi senza. `--dry-run` elenca soltanto le credenziali da compattare.
 
