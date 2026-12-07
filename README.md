@@ -106,6 +106,23 @@ Gira da solo una volta a settimana: `mem-sync-audit.timer` (systemd utente, lune
 
 `test_mem_sync.py` non tocca i dati veri: crea sandbox in directory temporanee con una copia di `tools/mem-sync` e lo schema copiato dal DB reale in sola lettura. Copre roundtrip, precedenze, commutatività (ordine di import irrilevante), cancellazioni, link, righe rotte, lettura di tutti gli specchi, l'audit (problemi e avvisi, `--strict`, `--storia`) e l'intero comportamento di `merge=union` (compreso un controllo negativo senza l'attributo).
 
+## Guardia credenziali opencode
+
+`tools/opencode-cred-guard` esiste per un guasto di OpenCode 2.4.5: la tabella `credential` di `~/.local/share/opencode/opencode.db` deve contenere `value` come JSON **su una riga**. Un valore indentato manda in 500 `/api/model`, `/api/provider` e `/api/integration`, nessun plugin provider si carica e `opencode models` risponde `UnexpectedStatus: 500` (visto il 2026-12-07 su macOS con una credenziale OAuth MCP scritta multilinea).
+
+Il guard compatta i valori con `json()`, che conserva il contenuto (token compresi), tiene un solo backup `opencode.db.bak-guard` e riavvia il servizio **solo** se dopo la riparazione `opencode models` continua a fallire. Se non c'è niente da riparare non stampa nulla.
+
+| Macchina | Scheduler | Cadenza | Log |
+| --- | --- | --- | --- |
+| Linux | `opencode-cred-guard.timer` (systemd utente) | 5 min | journal utente |
+| macOS | `com.user.opencode-cred-guard` (launchd) | 300 s | `~/Library/Logs/opencode-cred-guard.out` |
+
+Verifica senza toccare i dati veri: copia il DB, rompi una credenziale, punta `OPENCODE_DB` alla copia ed esegui il guard con `--dry-run` e poi senza. `--dry-run` elenca soltanto le credenziali da compattare.
+
+```bash
+OPENCODE_DB=/tmp/copia/opencode.db ~/.agents/tools/opencode-cred-guard --dry-run
+```
+
 ## Cosa non c'è (di proposito)
 
 Sub-agent, comandi, istruzioni con `applyTo`, hook, plugin e temi non hanno uno standard condiviso: restano nelle cartelle native di ogni agente (`~/.config/opencode/`, `~/.claude/`, `~/.codex/`, `.cursor/`, `.github/`). Le istruzioni portabili, se serviranno, si scrivono in `AGENTS.md`.
