@@ -91,10 +91,15 @@ def main() -> int:
         log(f"errore: database non apribile ({path}): {exc}")
         return 1
 
-    with con:
-        rows = con.execute(
-            "select id, value from credential where instr(value, char(10)) > 0"
-        ).fetchall()
+    try:
+        with con:
+            rows = con.execute(
+                "select id, value from credential where instr(value, char(10)) > 0"
+            ).fetchall()
+    except sqlite3.Error as exc:
+        log(f"errore: lettura della tabella credential fallita: {exc}")
+        con.close()
+        return 1
 
     if not rows:
         con.close()
