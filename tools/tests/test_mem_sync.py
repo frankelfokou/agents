@@ -45,6 +45,7 @@ import sqlite3
 import subprocess
 import tempfile
 import unittest
+from importlib.machinery import SourceFileLoader
 from pathlib import Path
 
 AGENTS = Path(__file__).resolve().parents[2]
