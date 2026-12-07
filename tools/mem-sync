@@ -30,7 +30,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent          # ~/.agents
 DB = ROOT / "memory" / "global.db"
 MIRROR = ROOT / "memory" / "global.ndjson"
-LOCK = ROOT / "memory" / ".mem-sync.lock"
+# Il lock sta fuori dal repo: dentro ~/.agents ogni create/delete innesca
+# git-sync-rs, che lo committava. Un lock e' un fatto locale alla macchina.
+LOCK = Path(tempfile.gettempdir()) / "mem-sync.lock"
 
 FACT_FIELDS = ("uid", "kind", "title", "body", "tags", "source", "project",
                "hash", "created_at", "updated_at", "deleted_at", "superseded_by")

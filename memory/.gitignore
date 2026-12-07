@@ -1,4 +1,10 @@
 # memoria L2: locale alla macchina, mai committata
 *.db
+
+# Lock transitorio di mem-sync: dentro il repo ogni create/delete faceva una
+# commit a testa con git-sync-rs (456 commit in 24h, e una corsa di push fra le
+# macchine a ogni giro). Ora il lock sta in /tmp; questa riga copre le macchine
+# che hanno ancora la versione vecchia.
+.mem-sync.lock
 *.db-wal
 *.db-shm
