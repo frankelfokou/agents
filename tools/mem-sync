@@ -37,6 +37,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent          # ~/.agents
 DB = ROOT / "memory" / "global.db"
+L1 = ROOT / "memory" / "MEMORY.md"                      # digest condiviso (L1)
 # Un file per macchina: nessun percorso condiviso, nessun conflitto possibile.
 MOUNT = re.sub(r"[^a-z0-9-]+", "-", socket.gethostname().split(".")[0].lower()) or "host"
 MIRROR = ROOT / "memory" / f"global.{MOUNT}.ndjson"
