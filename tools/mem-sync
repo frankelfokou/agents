@@ -114,29 +114,50 @@ def cmd_export(con: sqlite3.Connection) -> int:
 
 # ---------------------------------------------------------------- import
 
+def _chiave_ordine(updated_at, hash_, body) -> tuple[str, str, str]:
+    """Ordine totale per la fusione: (updated_at, hash, body).
+
+    Serve a rendere l'import indipendente dall'ordine. Due macchine che hanno
+    lo stesso fatto con lo stesso `updated_at` ma contenuto diverso devono
+    scegliere lo STESSO vincitore: altrimenti importare A poi B dà un DB
+    diverso da B poi A, e la convergenza non è garantita.
+    """
+    return (updated_at or "", hash_ or "", body or "")
+
+
 def cmd_import(con: sqlite3.Connection, records: list[dict] | None = None,
                source: str = "") -> tuple[int, int]:
     records = read_mirror(MIRROR) if records is None else records
-    new = upd = 0
+    new = upd = conflitti = 0
     for rec in records:
         if rec.get("t") != "fact":
             continue
-        row = con.execute("SELECT uid, updated_at FROM facts WHERE uid=?",
-                          (rec["uid"],)).fetchone()
+        row = con.execute(
+            "SELECT updated_at, hash, body FROM facts WHERE uid=?",
+            (rec["uid"],)).fetchone()
         if row is None:
             con.execute(
                 f"INSERT INTO facts ({', '.join(FACT_FIELDS)}) "
                 f"VALUES ({', '.join('?' * len(FACT_FIELDS))})",
                 tuple(rec.get(f) for f in FACT_FIELDS))
             new += 1
-        elif rec.get("updated_at", "") > (row["updated_at"] or ""):
-            con.execute(
-                f"UPDATE facts SET {', '.join(f'{f}=?' for f in FACT_FIELDS[1:])} "
-                f"WHERE uid=?", tuple(rec.get(f) for f in FACT_FIELDS[1:]) + (rec["uid"],))
-            upd += 1
+        else:
+            nuovo = _chiave_ordine(rec.get("updated_at"), rec.get("hash"),
+                                   rec.get("body"))
+            vecchio = _chiave_ordine(row["updated_at"], row["hash"], row["body"])
+            # Pari data e contenuto diverso: è un conflitto vero, e lo si
+            # risolve con un ordine totale (mai "vince chi importa per primo").
+            if nuovo[0] == vecchio[0] and nuovo != vecchio:
+                conflitti += 1
+            if nuovo > vecchio:
+                con.execute(
+                    f"UPDATE facts SET {', '.join(f'{f}=?' for f in FACT_FIELDS[1:])} "
+                    f"WHERE uid=?", tuple(rec.get(f) for f in FACT_FIELDS[1:]) + (rec["uid"],))
+                upd += 1
     for rec in records:
         if rec.get("t") != "link":
             continue
+        # I link sono un insieme: l'unione è l'ordine-indipendente per definizione.
         con.execute(
             "INSERT OR IGNORE INTO links (from_uid, to_uid, relation, created_at) "
             "VALUES (?,?,?,?)",
@@ -145,7 +166,8 @@ def cmd_import(con: sqlite3.Connection, records: list[dict] | None = None,
     con.commit()
     con.execute("INSERT INTO facts_fts(facts_fts) VALUES('rebuild')")
     con.commit()
-    print(f"import ({source or MIRROR.name}): +{new} nuovi · {upd} aggiornati")
+    extra = f" · {conflitti} pari data risolti" if conflitti else ""
+    print(f"import ({source or MIRROR.name}): +{new} nuovi · {upd} aggiornati{extra}")
     return new, upd
 
 
