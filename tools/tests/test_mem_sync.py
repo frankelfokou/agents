@@ -466,11 +466,7 @@ class SenzaAttributo(GitCase):
     CON_ATTRIBUTO = False
 
     def test_senza_attributo_si_ferma(self):
-        self.ramo("ramo", "- base\n- dal ramo\n")
-        self.g("checkout", "-q", "main")
-        self.scrivi("- base\n- da main\n")
-        self.commit("main")
-        res = self.rebase("main")
+        res = self.ramo_contro_main("- base\n- dal ramo\n", "- base\n- da main\n")
         self.assertNotEqual(res.returncode, 0, "senza attributo il rebase deve fallire")
         self.assertIn("<<<<<<<", self.leggi(), "e lasciare i marker di conflitto")
 
