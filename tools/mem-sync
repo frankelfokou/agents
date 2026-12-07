@@ -1,18 +1,25 @@
 #!/usr/bin/env python3
 """mem-sync - tiene allineata la memoria globale L2 (SQLite) fra le macchine.
 
-La verita' e' il DB locale; il file `memory/global.ndjson` e' il suo specchio
-testuale versionato su git. Git fa da trasporto, mai da merge: la fusione
-avviene nel DB, riga per riga, con la regola "vince updated_at piu' recente".
+La verita' e' il DB locale; ogni macchina scrive il PROPRIO specchio testuale
+`memory/global.<host>.ndjson`, versionato su git. Un solo scrittore per file:
+due macchine non toccano mai lo stesso percorso, quindi il rebase di git non
+puo' entrare in conflitto su questo file.
 
-    mem-sync export     DB -> ndjson
+`mem-sync` non e' un client git: legge `origin/main` in sola lettura (lo fetch
+lo fa git-sync-rs, che e' l'unico a committare e a pushare `~/.agents`) e
+scrive solo il proprio file. Prima faceva fetch/commit/pull/push per conto suo,
+in concorrenza con git-sync-rs sullo stesso indice: era la causa delle push
+rifiutate a ripetizione fra le due macchine.
+
+    mem-sync export     DB -> ndjson della macchina
     mem-sync import     ndjson -> DB (fusione)
-    mem-sync sync       export + pull + import + export + commit/push
+    mem-sync sync       export + assorbi origin/main + export
     mem-sync status     differenze fra DB e ndjson
 
-Tutto in stdlib. Lock esclusivo con fcntl (Linux e macOS). Nessun conflitto
-irrisolvibile: in caso di rebase in conflitto si tiene la versione locale, che
-dopo l'import e' gia' un sovrainsieme di quella remota.
+La fusione avviene nel DB, riga per riga, con la regola "vince updated_at piu'
+recente". Tutto in stdlib. Lock esclusivo con fcntl (Linux e macOS), fuori dal
+repo.
 """
 
 from __future__ import annotations
@@ -20,16 +27,19 @@ from __future__ import annotations
 import fcntl
 import json
 import os
+import re
+import socket
 import sqlite3
 import subprocess
 import sys
 import tempfile
-import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent          # ~/.agents
 DB = ROOT / "memory" / "global.db"
-MIRROR = ROOT / "memory" / "global.ndjson"
+# Un file per macchina: nessun percorso condiviso, nessun conflitto possibile.
+MOUNT = re.sub(r"[^a-z0-9-]+", "-", socket.gethostname().split(".")[0].lower()) or "host"
+MIRROR = ROOT / "memory" / f"global.{MOUNT}.ndjson"
 # Il lock sta fuori dal repo: dentro ~/.agents ogni create/delete innesca
 # git-sync-rs, che lo committava. Un lock e' un fatto locale alla macchina.
 LOCK = Path(tempfile.gettempdir()) / "mem-sync.lock"
