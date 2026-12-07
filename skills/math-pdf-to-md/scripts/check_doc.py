@@ -8,6 +8,9 @@ import pathlib
 import re
 import sys
 
+# la larghezza fissa negli embed è una scelta dell'utente: si segnala, non blocca
+WARNINGS = [(r"!\[\[[^\]]*\|", "embed con larghezza fissa")]
+
 FORBIDDEN = [
     (r"\*\*p\.\s*\d+", "marcatore di pagina"),
     (r"pagina\s+vuota", "nota su pagina vuota"),
@@ -15,7 +18,6 @@ FORBIDDEN = [
     (r"\bsic\b", "nota «sic»"),
     (r"\bblacksquare\b", "segno di fine dimostrazione"),
     (r"∎", "segno di fine dimostrazione"),
-    (r"!\[\[[^\]]*\|", "embed con larghezza fissa"),
     (r"Fonte:|fonte:", "riferimento alla fonte nel testo"),
 ]
 
@@ -39,6 +41,11 @@ def main() -> int:
         hits = re.findall(pattern, t)
         if hits:
             problems.append(f"{label}: {len(hits)} occorrenze ({hits[:3]})")
+
+    for pattern, label in WARNINGS:
+        hits = re.findall(pattern, t)
+        if hits:
+            print(f"avviso: {label}: {len(hits)} occorrenze")
 
     if unresolved:
         problems.append(f"link non risolti: {unresolved}")
