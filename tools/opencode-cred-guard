@@ -126,6 +126,8 @@ def main() -> int:
         return 1
 
     try:
+        if ensure_triggers(con):
+            log("trigger di compattazione (ri)creati sulla tabella credential")
         with con:
             rows = con.execute(
                 "select id, value from credential where instr(value, char(10)) > 0"
