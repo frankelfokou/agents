@@ -17,7 +17,9 @@ import numpy as np
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("png")
-    ap.add_argument("--tol", type=int, default=4, help="scarto massimo fra margini (px)")
+    ap.add_argument("--tol", type=int, default=4, help="scarto massimo fra margini orizzontali (px)")
+    ap.add_argument("--tol-y", type=int, default=8,
+                    help="scarto massimo fra margini verticali (px): il titolo in basso pesa")
     ap.add_argument("--pad", type=int, default=6, help="distanza minima del contenuto dal bordo (px)")
     ap.add_argument("--ink", type=int, default=200, help="soglia di inchiostro (0-255)")
     args = ap.parse_args()
@@ -58,8 +60,8 @@ def main() -> int:
     if abs(left - right) > args.tol:
         print(f"  errore: non centrata in orizzontale (Δ {abs(left-right)} > {args.tol} px)")
         ok = False
-    if abs(top - bottom) > args.tol:
-        print(f"  errore: non centrata in verticale (Δ {abs(top-bottom)} > {args.tol} px)")
+    if abs(top - bottom) > args.tol_y:
+        print(f"  errore: non centrata in verticale (Δ {abs(top-bottom)} > {args.tol_y} px)")
         ok = False
     if min(left, right, top, bottom) < args.pad:
         print(f"  errore: contenuto troppo vicino al bordo (min {min(left, right, top, bottom)} < {args.pad} px)")
