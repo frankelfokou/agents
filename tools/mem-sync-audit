@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+#
+# mem-sync-audit - esegue `mem-sync audit --strict` per un controllo periodico.
+#
+# Pensato per un timer settimanale: se le due memorie coincidono non stampa
+# nulla e non notifica; se l'audit esce diverso da 0 registra l'output nel log,
+# manda una notifica con i primi problemi e propaga l'exit code.
+#
+# Variabili per i test (nessuna serve in produzione):
+#   MEM_SYNC_BIN          binario/script da eseguire (default: mem-sync accanto a questo file)
+#   MEM_SYNC_AUDIT_LOG    file di log (default: $XDG_STATE_HOME/mem-sync-audit.log)
+#   MEM_SYNC_NOTIFY_BIN   comando di notifica al posto di notify-send/osascript
+#
+# Niente `stat -c` (BSD usa -f) e niente bash 4: gira anche sul Mac.
+
+set -u
+
+SELF_DIR=$(cd "$(dirname "$0")" && pwd)
+MEM_SYNC=${MEM_SYNC_BIN:-$SELF_DIR/mem-sync}
+LOG=${MEM_SYNC_AUDIT_LOG:-${XDG_STATE_HOME:-$HOME/.local/state}/mem-sync-audit.log}
+MAX_LOG=$((256 * 1024))
+
+mkdir -p "$(dirname "$LOG")" 2>/dev/null || LOG=/tmp/mem-sync-audit.log
+
+log() {
+    printf '%s %s\n' "$(date '+%Y-%m-%dT%H:%M:%S')" "$*" >>"$LOG" 2>/dev/null || true
+}
+
+notifica() {
+    local msg
+    msg=$(printf '%s' "$1" | tr '\n' ' ' | tr -d '"' | cut -c1-220)
+    if [ -n "${MEM_SYNC_NOTIFY_BIN:-}" ]; then
+        "$MEM_SYNC_NOTIFY_BIN" "$msg" >/dev/null 2>&1 || true
+    elif [ "$(uname -s)" = "Darwin" ]; then
+        osascript -e "display notification \"$msg\" with title \"mem-sync audit\"" \
+            >/dev/null 2>&1 || true
+    elif command -v notify-send >/dev/null 2>&1; then
+        notify-send "mem-sync audit" "$msg" >/dev/null 2>&1 || true
+    fi
+}
+
+# Rotazione: copia e tronca, il file viene riaperto a ogni scrittura.
+if [ -f "$LOG" ]; then
+    size=$(wc -c <"$LOG" 2>/dev/null | tr -d ' ')
+    if [ -n "$size" ] && [ "$size" -gt "$MAX_LOG" ]; then
+        cp -f "$LOG" "$LOG.1" 2>/dev/null || true
+        : >"$LOG" 2>/dev/null || true
+    fi
+fi
+
+output=$("$MEM_SYNC" audit --strict "$@" 2>&1)
+rc=$?
+
+log "audit rc=$rc"
+[ -n "$output" ] && printf '%s\n' "$output" >>"$LOG"
+
+if [ "$rc" -ne 0 ]; then
+    riassunto=$(printf '%s\n' "$output" | grep -E '^🔴' | head -3)
+    notifica "${riassunto:-mem-sync audit ha fallito (rc=$rc), vedi $LOG}"
+    printf '%s\n' "$output"
+    exit "$rc"
+fi
+exit 0
