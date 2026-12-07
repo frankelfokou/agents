@@ -48,7 +48,7 @@ COMPARE_RE = re.compile(
 
 def snapshot(db_path: str) -> tuple[sqlite3.Connection, str]:
     """Copia db+wal+shm in una dir temporanea e apre la copia."""
-    tmp = tempfile.mkdtemp(prefix="opencode-audit-", dir="/tmp/opencode")
+    tmp = tempfile.mkdtemp(prefix="opencode-audit-", dir=TMP_DIR)
     for suffix in ("", "-wal", "-shm"):
         src = db_path + suffix
         if os.path.exists(src):
