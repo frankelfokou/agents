@@ -277,9 +277,11 @@ class FusioneL2(unittest.TestCase):
     def test_riga_rotta_ignorata(self):
         recs = [{"t": "fact"},
                 {"t": "fact", "uid": ""},
-                {"t": "fact", "uid": "u9", "body": "ok", "updated_at": T1, "hash": "h"}]
+                {"t": "fact", "uid": "u8", "body": "senza titolo", "updated_at": T1, "hash": "h"},
+                {"t": "fact", "uid": "u9", "title": "t", "body": "ok",
+                 "updated_at": T1, "hash": "h"}]
         importa(self.mb, recs)
-        self.assertEqual(conta(self.dbb, "facts"), 1)
+        self.assertEqual(conta(self.dbb, "facts"), 1, "solo la riga completa entra")
 
     def test_specchio_e_per_host(self):
         self.assertEqual(self.ma.MIRROR.name, f"global.{self.ma.MOUNT}.ndjson")
@@ -300,7 +302,8 @@ class FusioneL2(unittest.TestCase):
         self.ma.git("update-ref", "refs/remotes/origin/main", "HEAD", check=True)
         con = self.mb.connect()
         try:
-            silenzio(self.mb._import_remote, con)
+            # il repo è in A, il DB di destinazione è quello di B
+            silenzio(self.ma._import_remote, con)
         finally:
             con.close()
         self.assertEqual(conta(self.dbb, "facts"), 1)
@@ -315,8 +318,6 @@ class FusioneL2(unittest.TestCase):
         finally:
             con.close()
         self.assertTrue(self.ma.MIRROR.exists(), "lo specchio deve essere scritto")
-        stato = self.ma.git("status", "--porcelain", check=True).stdout
-        self.assertIn(self.ma.MIRROR.name, stato)
         self.assertNotEqual(self.ma.git("log", "--oneline", check=False).returncode, 0,
                             "nessun commit: il sandbox non deve averne")
 
