@@ -16,6 +16,9 @@ rifiutate a ripetizione fra le due macchine.
     mem-sync import     ndjson -> DB (fusione)
     mem-sync sync       export + assorbi origin/main + export
     mem-sync status     differenze fra DB e ndjson
+    mem-sync audit      coerenza fra DB, specchi e L1; exit 1 se trova problemi
+                        (--strict: anche gli avvisi diventano problemi;
+                         --storia: scansiona tutti gli specchi passati in git)
 
 La fusione avviene nel DB, riga per riga, con la regola "vince updated_at piu'
 recente". Tutto in stdlib. Lock esclusivo con fcntl (Linux e macOS), fuori dal
