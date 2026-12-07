@@ -93,12 +93,15 @@ inizializzare la memoria di progetto su un `.agents` symlinkato.
 
 ```bash
 python3 validate-skill.py
-python3 tools/tests/test_mem_sync.py -v   # 28 test: fusione L2 e merge union della L1
+python3 tools/tests/test_mem_sync.py -v   # 37 test: fusione L2, audit, merge union della L1
+~/.agents/tools/mem-sync audit            # coerenza DB <-> specchi <-> L1, exit 1 se rotta
 ```
 
 `validate-skill.py` controlla `SKILL.md`, frontmatter, coerenza `name`/cartella, link relativi e path di altre macchine.
 
-`test_mem_sync.py` non tocca i dati veri: crea sandbox in directory temporanee con una copia di `tools/mem-sync` e lo schema copiato dal DB reale in sola lettura. Copre roundtrip, precedenze, commutatività (ordine di import irrilevante), cancellazioni, link, righe rotte, lettura di tutti gli specchi, e l'intero comportamento di `merge=union` (compreso un controllo negativo senza l'attributo).
+`mem-sync audit` è il controllo di integrità delle due memorie. Esce `1` se trova **problemi**: fatto presente in uno specchio ma assente dal DB, marker `mem:<uid>` della L1 senza fatto o duplicato, divergenza di contenuto con lo stesso `updated_at` fra DB e `origin/main`. Gli **avvisi** (fatto da esportare o da importare, link che punta a un fatto assente) non fanno fallire il comando; `--strict` li promuove a problemi. `--storia` aggiunge la scansione di tutti gli specchi passati in git per trovare fatti spariti: lenta, da usare a mano quando si sospetta una perdita. Se `mem-sync` è in esecuzione l'audit gira lo stesso, in sola lettura.
+
+`test_mem_sync.py` non tocca i dati veri: crea sandbox in directory temporanee con una copia di `tools/mem-sync` e lo schema copiato dal DB reale in sola lettura. Copre roundtrip, precedenze, commutatività (ordine di import irrilevante), cancellazioni, link, righe rotte, lettura di tutti gli specchi, l'audit (problemi e avvisi, `--strict`, `--storia`) e l'intero comportamento di `merge=union` (compreso un controllo negativo senza l'attributo).
 
 ## Cosa non c'è (di proposito)
 
