@@ -48,7 +48,15 @@ if [ -f "$LOG" ]; then
     fi
 fi
 
-output=$("$MEM_SYNC" audit --strict "$@" 2>&1)
+# Sul Mac l'interprete lo sceglie run-with-python: il python3 di PATH è quello
+# di Xcode (che non vogliamo) e una versione di Homebrew scritta a mano sparisce
+# al primo upgrade. Su Linux l'interprete di sistema è già quello giusto.
+helper="$HOME/.local/bin/run-with-python"
+if [ "$(uname -s)" = "Darwin" ] && [ -x "$helper" ]; then
+    output=$("$helper" "$MEM_SYNC" audit --strict "$@" 2>&1)
+else
+    output=$("$MEM_SYNC" audit --strict "$@" 2>&1)
+fi
 rc=$?
 log "audit rc=$rc"
 [ -n "$output" ] && printf '%s\n' "$output" >>"$LOG"
