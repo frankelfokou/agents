@@ -1,6 +1,6 @@
 # ~/.agents
 
-Fonte unica, versionata su GitHub, degli elementi **cross-agent** delle mie macchine. Oggi contiene solo le skill.
+Fonte unica, versionata su GitHub, degli elementi **cross-agent** delle mie macchine: skill, memoria globale e gli strumenti che la sincronizzano.
 
 ## Struttura
 
@@ -9,9 +9,14 @@ Fonte unica, versionata su GitHub, degli elementi **cross-agent** delle mie macc
 ├── README.md            # questo file
 ├── SKILLS.md            # convenzioni, fonti, adattamenti, dipendenze
 ├── validate-skill.py    # verifica il formato delle skill
+├── .gitattributes       # merge=union su memory/MEMORY.md
 ├── memory/              # memoria globale dell'agente (L1 in git, L2 locale)
 │   ├── MEMORY.md        # L1: fatti stabili, iniettata nel prompt
-│   └── global.db        # L2: SQLite/FTS5, locale, ignorata da git
+│   ├── global.db        # L2: SQLite/FTS5, locale, ignorata da git
+│   └── global.<host>.ndjson   # specchio L2 della macchina, in git
+├── tools/
+│   ├── mem-sync         # esporta/importa lo specchio L2 e fonde
+│   └── tests/test_mem_sync.py   # test esaustivi della fusione
 └── skills/
     └── <id>/
         └── SKILL.md
