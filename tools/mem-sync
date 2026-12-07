@@ -407,34 +407,46 @@ def cmd_audit(con: sqlite3.Connection, strict: bool = False, storia: bool = Fals
 # ---------------------------------------------------------------- main
 
 def main() -> int:
-    cmd = sys.argv[1] if len(sys.argv) > 1 else "sync"
-    if cmd not in ("export", "import", "sync", "status"):
+    argomenti = sys.argv[1:]
+    flag = {a for a in argomenti if a.startswith("-")}
+    posizionali = [a for a in argomenti if not a.startswith("-")]
+    cmd = posizionali[0] if posizionali else "sync"
+    if cmd not in ("export", "import", "sync", "status", "audit"):
         print(__doc__)
         return 2
 
     LOCK.parent.mkdir(parents=True, exist_ok=True)
-    with open(LOCK, "w") as lk:
-        try:
-            fcntl.flock(lk, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except OSError:
+    lk = open(LOCK, "w")
+    preso = True
+    try:
+        fcntl.flock(lk, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        preso = False
+        # L'audit legge soltanto: gira lo stesso, senza toccare il lock altrui.
+        if cmd != "audit":
             print("già in esecuzione, salto")
+            lk.close()
             return 0
-        con = connect()
-        try:
-            if cmd == "export":
-                return cmd_export(con)
-            if cmd == "import":
-                cmd_import(con)
-                return 0
-            if cmd == "status":
-                return cmd_status(con)
-            return cmd_sync(con)
-        finally:
-            con.close()
+    con = connect()
+    try:
+        if cmd == "export":
+            return cmd_export(con)
+        if cmd == "import":
+            cmd_import(con)
+            return 0
+        if cmd == "status":
+            return cmd_status(con)
+        if cmd == "audit":
+            return cmd_audit(con, strict="--strict" in flag, storia="--storia" in flag)
+        return cmd_sync(con)
+    finally:
+        con.close()
+        if preso:
             try:
                 LOCK.unlink()
             except OSError:
                 pass
+        lk.close()
 
 
 if __name__ == "__main__":
