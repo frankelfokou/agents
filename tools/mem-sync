@@ -66,8 +66,12 @@ def git(*args: str, check: bool = False) -> subprocess.CompletedProcess:
 def read_mirror(path: Path) -> list[dict]:
     if not path.exists():
         return []
+    return parse_mirror(path.read_text())
+
+
+def parse_mirror(text: str) -> list[dict]:
     out = []
-    for line in path.read_text().splitlines():
+    for line in text.splitlines():
         line = line.strip()
         if line:
             try:
@@ -257,6 +261,147 @@ def cmd_status(con: sqlite3.Connection) -> int:
         return 1
     print("🟢 coerenti")
     return 0
+
+
+# ---------------------------------------------------------------- audit
+
+def _fatti(records) -> dict[str, dict]:
+    return {r["uid"]: r for r in records if r.get("t") == "fact" and r.get("uid")}
+
+
+def _link(records) -> set[tuple]:
+    return {(r.get("from_uid"), r.get("to_uid"), r.get("relation", "related"))
+            for r in records
+            if r.get("t") == "link" and r.get("from_uid") and r.get("to_uid")}
+
+
+def _specchi_remote() -> tuple[dict[str, dict], set[tuple], list[str]]:
+    """Tutti i memory/global*.ndjson di origin/main: fatti, link, file letti."""
+    fatti: dict[str, dict] = {}
+    collegamenti: set[tuple] = set()
+    letti: list[str] = []
+    listing = git("ls-tree", "-r", "--name-only", "origin/main", "--", "memory/")
+    if listing.returncode != 0:
+        return fatti, collegamenti, letti
+    for path in listing.stdout.splitlines():
+        nome = Path(path).name
+        if not (nome.startswith("global") and nome.endswith(".ndjson")):
+            continue
+        blob = git("show", f"origin/main:{path}")
+        if blob.returncode != 0:
+            continue
+        letti.append(nome)
+        records = parse_mirror(blob.stdout)
+        fatti.update(_fatti(records))
+        collegamenti |= _link(records)
+    return fatti, collegamenti, letti
+
+
+def _marker_l1() -> list[tuple[int, str]]:
+    """(numero di riga, uid) per ogni marker <!-- mem:<uid> --> di MEMORY.md."""
+    if not L1.exists():
+        return []
+    fuori = []
+    for numero, riga in enumerate(L1.read_text().splitlines(), 1):
+        for uid in re.findall(r"mem:([0-9a-f]{8,})", riga):
+            fuori.append((numero, uid))
+    return fuori
+
+
+def _audit_storia(db: dict, remoto: dict) -> list[str]:
+    """Fatti comparsi in uno specchio passato e spariti da ogni DB e specchio."""
+    presenti = set(db) | set(remoto)
+    visti: dict[str, str] = {}
+    commit = [c for c in git("rev-list", "--all", "--", "memory/").stdout.split() if c]
+    for c in commit:
+        listing = git("ls-tree", "-r", "--name-only", c, "--", "memory/")
+        if listing.returncode != 0:
+            continue
+        for path in listing.stdout.splitlines():
+            nome = Path(path).name
+            if not (nome.startswith("global") and nome.endswith(".ndjson")):
+                continue
+            blob = git("show", f"{c}:{path}")
+            if blob.returncode != 0:
+                continue
+            for uid in _fatti(parse_mirror(blob.stdout)):
+                visti.setdefault(uid, c[:7])
+    return [f"storia: {uid} (visto in {c}) non è in nessun DB né specchio attuale"
+            for uid, c in sorted(visti.items()) if uid not in presenti]
+
+
+def cmd_audit(con: sqlite3.Connection, strict: bool = False, storia: bool = False) -> int:
+    errori: list[str] = []
+    avvisi: list[str] = []
+    db = {r["uid"]: dict(r) for r in con.execute(
+        f"SELECT {', '.join(FACT_FIELDS)} FROM facts")}
+    link_db = {tuple(r) for r in con.execute(
+        "SELECT from_uid,to_uid,relation FROM links")}
+
+    # 1. specchio di questa macchina <-> DB
+    locale = _fatti(read_mirror(MIRROR))
+    link_locale = _link(read_mirror(MIRROR))
+    for uid in sorted(set(locale) - set(db)):
+        errori.append(f"specchio: {uid} è in {MIRROR.name} ma non nel DB")
+    for uid in sorted(set(db) - set(locale)):
+        avvisi.append(f"specchio: {uid} è nel DB ma non in {MIRROR.name} (da esportare)")
+    for uid in sorted(set(db) & set(locale)):
+        if (db[uid].get("hash") or "") != (locale[uid].get("hash") or ""):
+            errori.append(f"specchio: {uid} ha hash diverso fra DB e {MIRROR.name}")
+    for l in sorted(link_locale - link_db):
+        errori.append(f"specchio: link {l} è nel file ma non nel DB")
+    for l in sorted(link_db - link_locale):
+        avvisi.append(f"specchio: link {l} è nel DB ma non nel file (da esportare)")
+
+    # 2. specchi delle altre macchine (origin/main)
+    remoto, link_remoto, letti = _specchi_remote()
+    if not letti:
+        avvisi.append("origin/main: nessun memory/global*.ndjson leggibile (fetch non ancora fatto?)")
+    for uid, rec in sorted(remoto.items()):
+        if uid not in db:
+            avvisi.append(f"origin/main: {uid} non è nel DB (da importare)")
+            continue
+        k_db = _chiave_ordine(db[uid].get("updated_at"), db[uid].get("hash"), db[uid].get("body"))
+        k_rm = _chiave_ordine(rec.get("updated_at"), rec.get("hash"), rec.get("body"))
+        if k_rm > k_db and (rec.get("updated_at") or "") == (db[uid].get("updated_at") or ""):
+            errori.append(f"divergenza: {uid} ha lo stesso updated_at ma contenuto "
+                          f"diverso fra DB e origin/main")
+        elif k_rm > k_db:
+            avvisi.append(f"origin/main: {uid} è più recente nel remote (da importare)")
+        elif k_db > k_rm:
+            avvisi.append(f"origin/main: {uid} è più recente in locale (da esportare)")
+    for l in sorted(link_remoto - link_db):
+        avvisi.append(f"origin/main: link {l} non è nel DB (da importare)")
+
+    # 3. L1 <-> L2
+    visti: dict[str, int] = {}
+    for numero, uid in _marker_l1():
+        if uid in visti:
+            errori.append(f"L1: marker mem:{uid} duplicato (righe {visti[uid]} e {numero})")
+        else:
+            visti[uid] = numero
+        if uid not in db and uid not in remoto:
+            errori.append(f"L1: riga {numero} punta a mem:{uid}, assente da L2")
+
+    # 4. link che puntano a fatti inesistenti
+    for da, a, rel in sorted(link_db):
+        for uid in (da, a):
+            if uid not in db:
+                avvisi.append(f"link: {uid} non esiste in L2 ({da} -{rel}-> {a})")
+
+    # 5. storia, solo su richiesta (lenta: legge tutti gli specchi passati)
+    if storia:
+        errori.extend(_audit_storia(db, remoto))
+
+    for riga in errori:
+        print(f"🔴 {riga}")
+    for riga in avvisi:
+        print(f"🟡 {riga}")
+    problemi = len(errori) + (len(avvisi) if strict else 0)
+    stato = "🔴 " + str(problemi) + " problemi" if problemi else "🟢 coerente"
+    print(f"audit: {len(db)} fatti · {len(link_db)} link · {len(letti)} specchi remoti · "
+          f"{len(visti)} marker L1 · {stato}")
+    return 0 if problemi == 0 else 1
 
 
 # ---------------------------------------------------------------- main
