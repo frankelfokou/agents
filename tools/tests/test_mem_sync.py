@@ -292,6 +292,44 @@ class FusioneL2(unittest.TestCase):
         importa(self.mb, recs)
         self.assertEqual(conta(self.dbb, "facts"), 1, "solo la riga completa entra")
 
+    def test_specchio_vuoto_non_rompe(self):
+        self.assertEqual(importa(self.mb, []), (0, 0))
+        self.assertEqual(conta(self.dbb, "facts"), 0)
+
+    def test_export_idempotente(self):
+        fatto(self.dba, "u1", "corpo")
+        specchio(self.ma)
+        con = self.ma.connect()
+        try:
+            self.assertFalse(silenzio(self.ma.write_mirror, self.ma.build_mirror(con)),
+                             "nessuna scrittura se il contenuto non cambia")
+        finally:
+            con.close()
+
+    def test_cancellazione_hard_risorge(self):
+        """Limite noto: il delete HARD non viaggia. Si usa il soft delete.
+
+        Il test lo fissa perché la resurrection è una sorpresa costosa: se
+        l'altra macchina ha ancora il fatto, il primo import lo riporta dentro.
+        """
+        fatto(self.dba, "u1", "corpo")
+        importa(self.mb, specchio(self.ma))          # B ha il fatto
+        scrittura(self.dba, "DELETE FROM facts WHERE uid=?", ("u1",))
+        importa(self.mb, specchio(self.ma))          # A non ha nulla da dire
+        self.assertEqual(conta(self.dbb, "facts"), 1)
+        importa(self.ma, specchio(self.mb))          # B lo riporta indietro
+        self.assertEqual(conta(self.dba, "facts"), 1, "il fatto rinasce su A")
+
+    def test_link_non_si_rimuovono(self):
+        """Limite noto: i link sono un insieme che cresce, non hanno tombstone."""
+        fatto(self.dba, "u1", "a")
+        fatto(self.dba, "u2", "b")
+        link(self.dba, "u1", "u2")
+        importa(self.mb, specchio(self.ma))
+        scrittura(self.dbb, "DELETE FROM links WHERE from_uid=?", ("u1",))
+        importa(self.mb, specchio(self.ma))          # il link torna su B
+        self.assertIn(("u1", "u2", "related"), leggi_link(self.dbb))
+
     def test_specchio_e_per_host(self):
         self.assertEqual(self.ma.MIRROR.name, f"global.{self.ma.MOUNT}.ndjson")
         self.assertTrue(self.ma.MOUNT and "/" not in self.ma.MOUNT)
