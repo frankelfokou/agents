@@ -16,6 +16,7 @@ Fonte unica, versionata su GitHub, degli elementi **cross-agent** delle mie macc
 │   └── global.<host>.ndjson   # specchio L2 della macchina, in git
 ├── tools/
 │   ├── mem-sync         # esporta/importa lo specchio L2 e fonde
+│   ├── opencode-cred-guard  # compatta le credenziali opencode multi-linea
 │   └── tests/test_mem_sync.py   # test esaustivi della fusione
 └── skills/
     └── <id>/
