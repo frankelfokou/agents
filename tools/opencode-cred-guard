@@ -1,0 +1,145 @@
+#!/usr/bin/env python3
+"""Guardia per le credenziali di opencode (OpenCode v2).
+
+Perche' esiste: OpenCode 2.4.5 decodifica `credential.value` aspettandosi JSON
+su una sola riga. Una riga con a capo (JSON indentato) manda in 500
+`/api/model`, `/api/provider` e `/api/integration`, e nessun plugin provider si
+carica: `opencode models` risponde `UnexpectedStatus: 500`. Visto su macOS il
+2026-12-07 su una credenziale OAuth MCP scritta indentata.
+
+Cosa fa: compatta con `json()` i valori multi-linea (il contenuto resta
+identico, token compresi) e, solo se dopo la riparazione il servizio risponde
+ancora 500, lo riavvia. Se non c'e' niente da fare, non stampa nulla.
+
+Variabili: OPENCODE_DB per puntare a un altro database (test), XDG_DATA_HOME
+per spostare la radice dei dati.
+
+Uso: opencode-cred-guard [--dry-run]
+Exit: 0 niente da fare o riparato, 1 errore.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import sqlite3
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+BACKUP_SUFFIX = ".bak-guard"
+EXTRA_PATH = ["/opt/homebrew/bin", "/usr/local/bin", str(Path.home() / ".local/bin"), "/usr/bin", "/bin"]
+
+
+def log(msg: str) -> None:
+    print(f"{time.strftime('%Y-%m-%d %H:%M:%S')} {msg}", flush=True)
+
+
+def db_path() -> Path:
+    override = os.environ.get("OPENCODE_DB")
+    if override:
+        return Path(override).expanduser()
+    root = os.environ.get("XDG_DATA_HOME") or str(Path.home() / ".local" / "share")
+    return Path(root) / "opencode" / "opencode.db"
+
+
+def opencode_bin() -> str | None:
+    path = os.environ.get("PATH", "")
+    os.environ["PATH"] = path + ":" + ":".join(p for p in EXTRA_PATH if p not in path.split(":"))
+    return shutil.which("opencode")
+
+
+def compact(raw: str) -> str | None:
+    """Ritorna il JSON su una riga, o None se il valore non e' riparabile."""
+    try:
+        # allow_nan=False: NaN/Infinity non sono JSON per il parser dell'app
+        return json.dumps(json.loads(raw), separators=(",", ":"), ensure_ascii=False, allow_nan=False)
+    except (ValueError, TypeError):
+        return None
+
+
+def backup(con: sqlite3.Connection, path: Path) -> Path:
+    dest = path.with_name(path.name + BACKUP_SUFFIX)
+    dest.unlink(missing_ok=True)
+    with sqlite3.connect(dest) as out:
+        con.backup(out)
+    return dest
+
+
+def healthy(binary: str | None) -> bool | None:
+    """None se non e' possibile testare (nessun binario o nessun servizio)."""
+    if not binary:
+        return None
+    try:
+        res = subprocess.run([binary, "models"], capture_output=True, timeout=90, text=True)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return res.returncode == 0
+
+
+def main() -> int:
+    dry_run = "--dry-run" in sys.argv[1:]
+    path = db_path()
+    if not path.exists():
+        return 0
+
+    try:
+        con = sqlite3.connect(path, timeout=20)
+    except sqlite3.Error as exc:
+        log(f"errore: database non apribile ({path}): {exc}")
+        return 1
+
+    with con:
+        rows = con.execute(
+            "select id, value from credential where instr(value, char(10)) > 0"
+        ).fetchall()
+
+    if not rows:
+        con.close()
+        return 0
+
+    fixes: list[tuple[str, str]] = []
+    for cred_id, raw in rows:
+        value = compact(raw)
+        if value is None:
+            log(f"avviso: credenziale {cred_id} non e' JSON valido, lasciata intatta (serve intervento umano)")
+            continue
+        fixes.append((cred_id, value))
+
+    if not fixes:
+        con.close()
+        return 1
+
+    if dry_run:
+        for cred_id, _ in fixes:
+            log(f"dry-run: compatterei credenziale {cred_id}")
+        con.close()
+        return 0
+
+    bak = backup(con, path)
+    with con:
+        for cred_id, value in fixes:
+            con.execute("update credential set value = ? where id = ?", (value, cred_id))
+    con.close()
+    log(f"riparate {len(fixes)} credenziali multi-linea (backup: {bak.name})")
+
+    binary = opencode_bin()
+    state = healthy(binary)
+    if state is False:
+        log("il servizio risponde ancora 500: riavvio")
+        try:
+            subprocess.run([binary, "service", "restart"], capture_output=True, timeout=180, text=True)
+        except (OSError, subprocess.SubprocessError) as exc:
+            log(f"errore: riavvio del servizio fallito: {exc}")
+            return 1
+        if healthy(binary) is False:
+            log("errore: il servizio risponde ancora 500 dopo il riavvio")
+            return 1
+        log("servizio riavviato, modelli di nuovo disponibili")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
