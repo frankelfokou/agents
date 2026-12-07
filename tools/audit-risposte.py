@@ -32,6 +32,9 @@ import sys
 import tempfile
 
 DEFAULT_DB = os.path.expanduser("~/.local/share/opencode/opencode.db")
+TMP_DIR = os.environ.get("OPENCODE_AUDIT_TMP") or (
+    "/tmp/opencode" if os.path.isdir("/tmp/opencode") else None
+)
 AUTOMATION_AGENTS = {"classifier"}
 
 LIST_RE = re.compile(r"^([-*+]\s|\d+[.)]\s|#|\||>|<!--)")
