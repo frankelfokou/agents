@@ -1,0 +1,12 @@
+# Attributi del repo ~/.agents.
+#
+# `memory/MEMORY.md` (L1) è condivisa fra le macchine ed è una lista di righe
+# indipendenti, ognuna con il marker `<!-- mem:<uid> -->`. Due macchine che
+# promuovono fatti nello stesso momento scrivono hunk diversi in un punto
+# vicino: con il merge normale il rebase di git-sync-rs si fermerebbe in
+# conflitto (branch `git-sync/*` + notifica). "union" tiene entrambe le righe,
+# che è il comportamento giusto per una lista di fatti indipendenti.
+#
+# Non si applica alle cancellazioni: se una riga viene tolta su un solo lato e
+# l'altro non la tocca, la cancellazione passa normalmente (non è un conflitto).
+memory/MEMORY.md merge=union
