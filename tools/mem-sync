@@ -155,7 +155,7 @@ def cmd_import(con: sqlite3.Connection, records: list[dict] | None = None,
             if nuovo > vecchio:
                 con.execute(
                     f"UPDATE facts SET {', '.join(f'{f}=?' for f in FACT_FIELDS[1:])} "
-                    f"WHERE uid=?", tuple(rec.get(f) for f in FACT_FIELDS[1:]) + (rec["uid"],))
+                    f"WHERE uid=?", tuple(rec.get(f) for f in FACT_FIELDS[1:]) + (uid,))
                 upd += 1
     for rec in records:
         if rec.get("t") != "link":
