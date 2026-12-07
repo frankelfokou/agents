@@ -278,8 +278,19 @@ def _link(records) -> set[tuple]:
             if r.get("t") == "link" and r.get("from_uid") and r.get("to_uid")}
 
 
+def _vince(rec, altro) -> bool:
+    """True se `rec` batte `altro` secondo l'ordine di fusione."""
+    return _chiave_ordine(rec.get("updated_at"), rec.get("hash"), rec.get("body")) > \
+        _chiave_ordine(altro.get("updated_at"), altro.get("hash"), altro.get("body"))
+
+
 def _specchi_remote() -> tuple[dict[str, dict], set[tuple], list[str]]:
-    """Tutti i memory/global*.ndjson di origin/main: fatti, link, file letti."""
+    """Tutti i memory/global*.ndjson di origin/main: fatti, link, file letti.
+
+    Più file possono contenere lo stesso uid: vince il record con la chiave di
+    fusione maggiore, esattamente come farebbe `cmd_import`, non l'ultimo file
+    letto (l'ordine di `ls-tree` non significa nulla).
+    """
     fatti: dict[str, dict] = {}
     collegamenti: set[tuple] = set()
     letti: list[str] = []
@@ -295,8 +306,11 @@ def _specchi_remote() -> tuple[dict[str, dict], set[tuple], list[str]]:
             continue
         letti.append(nome)
         records = parse_mirror(blob.stdout)
-        fatti.update(_fatti(records))
         collegamenti |= _link(records)
+        for uid, rec in _fatti(records).items():
+            attuale = fatti.get(uid)
+            if attuale is None or _vince(rec, attuale):
+                fatti[uid] = rec
     return fatti, collegamenti, letti
 
 
