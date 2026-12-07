@@ -180,50 +180,21 @@ def _import_remote(con: sqlite3.Connection) -> int:
     return total
 
 
-def cmd_sync(con: sqlite3.Connection, tries: int = 3) -> int:
-    # 1. il DB locale diventa il file specchio
+def cmd_sync(con: sqlite3.Connection) -> int:
+    # 1. il DB locale -> lo specchio di questa macchina, scritto PRIMA di
+    #    assorbire gli altri: il file porta il nostro punto di vista.
     cmd_export(con)
 
-    pushed = False
-    for attempt in range(tries):
-        # 2. assorbo origin PRIMA di committare: il file rigenerato è così un
-        #    sovrainsieme remoto+locale e ogni conflitto si risolve tenendo
-        #    la versione locale.
-        git("fetch", "-q", "origin")
-        if _import_remote(con):
-            cmd_export(con)
-
-        # 3. commit locale (git-sync-rs farà comunque la sua parte)
-        _commit_mirror("memory: specchio L2 (mem-sync)")
-
-        # 4. allineamento: rebase "tieni il locale", fallback merge
-        pull = git("pull", "-q", "--rebase", "-X", "ours", "origin", "main")
-        if pull.returncode != 0:
-            git("rebase", "--abort")
-            merge = git("merge", "-q", "-X", "ours", "origin/main")
-            if merge.returncode != 0:
-                print(f"⚠ allineamento non riuscito: {(pull.stderr or merge.stderr).strip()[:120]}")
-
-        # 5. dopo il pull possono essere arrivati fatti nuovi
-        if MIRROR.exists():
-            cmd_import(con, source="post-pull")
-            if write_mirror(build_mirror(con)):
-                _commit_mirror("memory: specchio L2 (post-pull)")
-
-        # 6. push, con ritentativo: git-sync-rs può aver spinto nel frattempo
-        push = git("push", "-q", "origin", "HEAD:main")
-        if push.returncode == 0:
-            pushed = True
-            break
-        if attempt + 1 < tries:
-            print(f"↻ push rifiutato, ritento ({attempt + 2}/{tries})")
-            time.sleep(1 + attempt)
-
-    if not pushed:
-        print("⚠ push non riuscito dopo i tentativi: il prossimo giro del timer rimedierà")
+    # 2. assorbo gli specchi delle altre macchine: la fusione avviene nel DB.
+    #    Nessun fetch/commit/pull/push: di git si occupa git-sync-rs, unico
+    #    client del repo. Senza un secondo client non c'e' nessuno con cui
+    #    contendere l'indice, e senza percorsi condivisi non c'e' conflitto.
+    if _import_remote(con):
+        cmd_export(con)
 
     n = con.execute("SELECT count(*) FROM facts").fetchone()[0]
-    print(f"sync ok · {n} fatti · ndjson {MIRROR.stat().st_size if MIRROR.exists() else 0} byte")
+    size = MIRROR.stat().st_size if MIRROR.exists() else 0
+    print(f"sync ok · {n} fatti · {MIRROR.name} {size} byte")
     return 0
 
 
