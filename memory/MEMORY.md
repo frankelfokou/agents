@@ -19,7 +19,6 @@
 - **Grafica scelta dal contesto** — tabella colorata per i confronti, state/sequence per i processi, quadrant per i trade-off, sankey/pie per le quantità, xychart/sparkline per il tempo, mindmap/block per le gerarchie, timeline per le cronologie. Palette 🟢🟡🔴🔵, in mermaid solo via `classDef stroke`. <!-- mem:30c3f02be2ed3769 -->
 - **Dopo un cambio: solo resoconto** — operazioni, file, verifica, intoppi; niente quattro blocchi quando il lavoro e' chiuso. As-is/to-be/processo/conseguenze solo dopo il resoconto e solo per cio' che resta da fare. Dettagli in L2. <!-- mem:813ef6a83f653fdd -->
 - **mem-sync non è più un client git: uno specchio per macchina** — solo `git-sync-rs` committa `~/.agents`; `mem-sync` scrive `memory/global.<host>.ndjson` (un file per macchina, nessun conflitto) e legge `origin/main` in sola lettura. Lock in `$TMPDIR`, mai nel repo; `mem-sync audit` verifica la coerenza DB↔specchi↔L1 ed esce 1 se è rotta. <!-- mem:8e4485765473103d -->
-- **Mac: Python 3.14 linkato a mano, 3.15 unlinked, pip.conf in Application Support** — **Mac: un solo Python, il 3.14** — `python3`/`pip3` → 3.14.10 con symlink manuali in `/opt/homebrew/bin`; keg 3.15 presente ma unlinked (niente wheel cp315 per crawl4ai); pip legge `~/Library/Application Support/pip/pip.conf`, non `~/.config`. Dettagli in L2. <!-- mem:7bcd7658373d3f52 -->
 
 
 ## Trappole note
