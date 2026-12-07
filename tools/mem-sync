@@ -132,9 +132,12 @@ def cmd_import(con: sqlite3.Connection, records: list[dict] | None = None,
     for rec in records:
         if rec.get("t") != "fact":
             continue
+        uid = rec.get("uid")
+        if not uid:
+            continue          # riga rotta: si ignora invece di fermare la sync
         row = con.execute(
             "SELECT updated_at, hash, body FROM facts WHERE uid=?",
-            (rec["uid"],)).fetchone()
+            (uid,)).fetchone()
         if row is None:
             con.execute(
                 f"INSERT INTO facts ({', '.join(FACT_FIELDS)}) "
