@@ -13,8 +13,9 @@ Copertura:
     - roundtrip export/import senza perdite (fatti e link)
     - updated_at più recente vince, in entrambe le direzioni
     - l'ordine di import non cambia il risultato (commutatività)
-    - pari updated_at con contenuti diversi: vince sempre lo stesso lato
+    - pari updated_at con contenuti diversi: entrambi gli host scelgono lo stesso
     - cancellazione soft che propaga, e aggiornamento più recente che la batte
+    - superseded_by che propaga
     - link come insieme (unione, nessun duplicato)
     - import idempotente
     - riga rotta ignorata senza fermare la sync
@@ -27,6 +28,7 @@ Copertura:
     - cancellazione su un lato e altro lato intatto: la cancellazione passa
     - cancellazione contro modifica: vince la versione modificata
     - sezioni diverse: nessuna riga persa, nessun duplicato
+    - merge --no-ff, non solo rebase
     - l'attributo viaggia con il clone (arriva dal tree, non dal config locale)
     - rebase idempotente
     - CONTROLLO NEGATIVO: senza l'attributo lo stesso caso va in conflitto
@@ -34,8 +36,10 @@ Copertura:
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import importlib.util
+import io
 import shutil
 import sqlite3
 import subprocess
@@ -93,6 +97,12 @@ def carica(root: Path):
     return mod
 
 
+def silenzio(func, *args, **kwargs):
+    """Chiama func senza stamparne l'output di servizio."""
+    with contextlib.redirect_stdout(io.StringIO()):
+        return func(*args, **kwargs)
+
+
 def scrittura(db: Path, sql: str, params: tuple = ()) -> None:
     con = sqlite3.connect(db)
     con.execute(sql, params)
@@ -138,11 +148,11 @@ def leggi_link(db: Path) -> set[tuple]:
     return out
 
 
-def specchio(mod, records: list[dict] | None = None) -> list[dict]:
+def specchio(mod) -> list[dict]:
     """Scrive lo specchio della macchina e ne restituisce i record."""
     con = mod.connect()
     try:
-        mod.cmd_export(con)
+        silenzio(mod.cmd_export, con)
     finally:
         con.close()
     return mod.read_mirror(mod.MIRROR)
@@ -151,7 +161,7 @@ def specchio(mod, records: list[dict] | None = None) -> list[dict]:
 def importa(mod, records: list[dict], sorgente: str = "altra") -> tuple[int, int]:
     con = mod.connect()
     try:
-        return mod.cmd_import(con, records, sorgente)
+        return silenzio(mod.cmd_import, con, records, sorgente)
     finally:
         con.close()
 
@@ -169,12 +179,15 @@ class FusioneL2(unittest.TestCase):
         self.dba = self.a / "memory" / "global.db"
         self.dbb = self.b / "memory" / "global.db"
 
+    def tearDown(self):
+        shutil.rmtree(self.a, ignore_errors=True)
+        shutil.rmtree(self.b, ignore_errors=True)
+
     def test_roundtrip_senza_perdite(self):
         fatto(self.dba, "u1", "corpo uno")
         fatto(self.dba, "u2", "corpo due")
         link(self.dba, "u1", "u2", "depends_on")
-        recs = specchio(self.ma)
-        importa(self.mb, recs)
+        importa(self.mb, specchio(self.ma))
         self.assertEqual(conta(self.dbb, "facts"), 2)
         self.assertEqual(leggi(self.dbb, "u1")["body"], "corpo uno")
         self.assertEqual(leggi_link(self.dbb), {("u1", "u2", "depends_on")})
@@ -197,19 +210,22 @@ class FusioneL2(unittest.TestCase):
         fatto(self.dba, "u1", "nuovo", updated_at=T2)
         recs = specchio(self.ma)
         c = sandbox("c")
-        mc = carica(c)
-        importa(mc, recs)
-        importa(mc, list(reversed(recs)))
-        self.assertEqual(leggi(c / "memory" / "global.db", "u1")["body"], "nuovo")
+        try:
+            mc = carica(c)
+            importa(mc, recs)
+            importa(mc, list(reversed(recs)))
+            self.assertEqual(leggi(c / "memory" / "global.db", "u1")["body"], "nuovo")
+        finally:
+            shutil.rmtree(c, ignore_errors=True)
 
     def test_pari_data_converge_sullo_stesso_vincente(self):
         """Stesso uid, stesso updated_at, contenuti diversi: A→B == B→A."""
         fatto(self.dba, "u1", "corpo di A", updated_at=T1)
         fatto(self.dbb, "u1", "corpo di B", updated_at=T1)
-        importa(self.mb, specchio(self.ma))   # A dentro B
-        importa(self.ma, specchio(self.mb))   # B dentro A
-        corpo_b = leggi(self.dbb, "u1")["body"]
+        importa(self.mb, specchio(self.ma))
+        importa(self.ma, specchio(self.mb))
         corpo_a = leggi(self.dba, "u1")["body"]
+        corpo_b = leggi(self.dbb, "u1")["body"]
         self.assertEqual(corpo_a, corpo_b,
                          "con updated_at uguali i due host devono scegliere lo stesso")
 
@@ -251,8 +267,9 @@ class FusioneL2(unittest.TestCase):
         self.assertEqual((nuovo, aggiornato), (0, 0))
 
     def test_riga_rotta_ignorata(self):
-        recs = [{"t": "fact"}, {"t": "fact", "uid": ""}, {"t": "fact", "uid": "u9", "body": "ok",
-                                                          "updated_at": T1, "hash": "h"}]
+        recs = [{"t": "fact"},
+                {"t": "fact", "uid": ""},
+                {"t": "fact", "uid": "u9", "body": "ok", "updated_at": T1, "hash": "h"}]
         importa(self.mb, recs)
         self.assertEqual(conta(self.dbb, "facts"), 1)
 
@@ -264,17 +281,18 @@ class FusioneL2(unittest.TestCase):
         """`_import_remote` prende ogni global*.ndjson da origin/main."""
         self.ma.git("init", "-q", "-b", "main", check=True)
         self.ma.git("add", "-A", check=True)
-        self.ma.git("-c", "user.name=T", "-c", "user.email=t@t", "commit", "-q", "-m", "base", check=True)
+        self.ma.git("-c", "user.name=T", "-c", "user.email=t@t",
+                    "commit", "-q", "-m", "base", check=True)
         fatto(self.dba, "u1", "da A")
         specchio(self.ma)                       # memory/global.<host>.ndjson
-        importa(self.mb, [])                    # B vuoto
         shutil.copy2(self.ma.MIRROR, self.a / "memory" / "global.altro.ndjson")
         self.ma.git("add", "-A", check=True)
-        self.ma.git("-c", "user.name=T", "-c", "user.email=t@t", "commit", "-q", "-m", "specchi", check=True)
+        self.ma.git("-c", "user.name=T", "-c", "user.email=t@t",
+                    "commit", "-q", "-m", "specchi", check=True)
         self.ma.git("update-ref", "refs/remotes/origin/main", "HEAD", check=True)
         con = self.mb.connect()
         try:
-            self.mb._import_remote(con)
+            silenzio(self.mb._import_remote, con)
         finally:
             con.close()
         self.assertEqual(conta(self.dbb, "facts"), 1)
@@ -285,21 +303,20 @@ class FusioneL2(unittest.TestCase):
         fatto(self.dba, "u1", "corpo")
         con = self.ma.connect()
         try:
-            self.ma.cmd_sync(con)
+            silenzio(self.ma.cmd_sync, con)
         finally:
             con.close()
         self.assertTrue(self.ma.MIRROR.exists(), "lo specchio deve essere scritto")
         stato = self.ma.git("status", "--porcelain", check=True).stdout
         self.assertIn(self.ma.MIRROR.name, stato)
-        log = self.ma.git("log", "--oneline", check=False)
-        self.assertNotEqual(log.returncode, 0,
-                            "nessun commit: il repo sandbox non deve averne")
+        self.assertNotEqual(self.ma.git("log", "--oneline", check=False).returncode, 0,
+                            "nessun commit: il sandbox non deve averne")
 
 
 # ---------------------------------------------------------------- L1: union
 
-class UnionL1(unittest.TestCase):
-    """Il driver merge=union applicato a memory/MEMORY.md."""
+class GitCase(unittest.TestCase):
+    """Base con un repo git usa-e-getta e un MEMORY.md a una riga."""
 
     CON_ATTRIBUTO = True
 
@@ -317,7 +334,6 @@ class UnionL1(unittest.TestCase):
     def tearDown(self):
         shutil.rmtree(self.tmp, ignore_errors=True)
 
-    # helper
     def g(self, *args, check=True):
         return subprocess.run(
             ["git", "-C", str(self.r), "-c", "user.name=T", "-c", "user.email=t@t",
@@ -329,6 +345,9 @@ class UnionL1(unittest.TestCase):
 
     def leggi(self) -> str:
         return (self.r / "memory" / "MEMORY.md").read_text()
+
+    def righe(self) -> list[str]:
+        return [r for r in self.leggi().splitlines() if r.strip()]
 
     def commit(self, msg: str) -> None:
         self.g("add", "-A")
@@ -342,13 +361,16 @@ class UnionL1(unittest.TestCase):
     def rebase(self, onto: str):
         return self.g("rebase", onto, check=False)
 
+
+class UnionL1(GitCase):
+    """Il driver merge=union su memory/MEMORY.md."""
+
     def assert_pulito(self):
         self.assertNotIn("<<<<<<<", self.leggi())
         self.assertNotIn(">>>>>>>", self.leggi())
         self.assertEqual(self.g("status", "--porcelain").stdout.strip(), "",
-                         "rebase completato senza file in conflitto")
+                         "nessun file in conflitto dopo il rebase")
 
-    # casi
     def test_aggiunte_nello_stesso_punto(self):
         self.ramo("ramo", "- base\n- dal ramo\n")
         self.g("checkout", "-q", "main")
@@ -357,9 +379,8 @@ class UnionL1(unittest.TestCase):
         res = self.rebase("main")
         self.assertEqual(res.returncode, 0, res.stderr)
         self.assert_pulito()
-        contenuto = self.leggi()
-        self.assertIn("- dal ramo", contenuto)
-        self.assertIn("- da main", contenuto)
+        self.assertIn("- dal ramo", self.righe())
+        self.assertIn("- da main", self.righe())
 
     def test_stessa_riga_modificata_da_entrambi(self):
         self.ramo("ramo", "- X-ramo\n")
@@ -369,9 +390,8 @@ class UnionL1(unittest.TestCase):
         res = self.rebase("main")
         self.assertEqual(res.returncode, 0, res.stderr)
         self.assert_pulito()
-        contenuto = self.leggi()
-        self.assertIn("- X-main", contenuto)
-        self.assertIn("- X-ramo", contenuto)
+        self.assertIn("- X-main", self.righe())
+        self.assertIn("- X-ramo", self.righe())
 
     def test_cancellazione_contro_lato_intatto(self):
         self.scrivi("- base\n- A\n- B\n")
@@ -383,9 +403,9 @@ class UnionL1(unittest.TestCase):
         res = self.rebase("main")
         self.assertEqual(res.returncode, 0, res.stderr)
         self.assert_pulito()
-        contenuto = self.leggi()
-        self.assertNotIn("- B", contenuto, "la cancellazione da un solo lato deve passare")
-        self.assertIn("- C", contenuto)
+        righe = self.righe()
+        self.assertNotIn("- B", righe, "la cancellazione da un solo lato deve passare")
+        self.assertIn("- C", righe)
 
     def test_cancellazione_contro_modifica(self):
         self.scrivi("- base\n- B\n")
@@ -396,7 +416,7 @@ class UnionL1(unittest.TestCase):
         self.commit("main")
         self.rebase("main")
         self.assert_pulito()
-        self.assertIn("- B2", self.leggi(), "vince la versione modificata")
+        self.assertIn("- B2", self.righe(), "vince la versione modificata")
 
     def test_sezioni_diverse_senza_duplicati(self):
         self.ramo("ramo", "- testa\n- base\n")
@@ -406,9 +426,9 @@ class UnionL1(unittest.TestCase):
         res = self.rebase("main")
         self.assertEqual(res.returncode, 0, res.stderr)
         self.assert_pulito()
-        contenuto = self.leggi()
-        for riga in ("- testa", "- base", "- coda"):
-            self.assertEqual(contenuto.count(riga), 1, f"{riga} una sola volta")
+        righe = self.righe()
+        for attesa in ("- testa", "- base", "- coda"):
+            self.assertEqual(righe.count(attesa), 1, f"{attesa} una sola volta")
 
     def test_merge_oltre_al_rebase(self):
         self.ramo("ramo", "- base\n- dal ramo\n")
@@ -418,8 +438,8 @@ class UnionL1(unittest.TestCase):
         res = self.g("merge", "--no-ff", "-m", "unione", "ramo", check=False)
         self.assertEqual(res.returncode, 0, res.stderr)
         self.assert_pulito()
-        self.assertIn("- dal ramo", self.leggi())
-        self.assertIn("- da main", self.leggi())
+        self.assertIn("- dal ramo", self.righe())
+        self.assertIn("- da main", self.righe())
 
     def test_attributo_viaggia_con_il_clone(self):
         """L'attributo sta nel tree: un clone lo eredita senza config locale."""
@@ -445,22 +465,16 @@ class UnionL1(unittest.TestCase):
         self.assertEqual(self.g("status", "--porcelain").stdout.strip(), "")
 
 
-class UnionL1SenzaAttributo(UnionL1):
+class SenzaAttributo(GitCase):
     """Controllo negativo: senza `merge=union` lo stesso caso va in conflitto.
 
-    Serve a dimostrare che l'attributo è la causa della non-conflittualità:
-    se qualcuno lo rimuove, questo test continua a passare ma quello sopra no.
+    Dimostra che la non-conflittualità dipende dall'attributo: se qualcuno lo
+    toglie da `.gitattributes`, i test di `UnionL1` falliscono con i marker.
     """
 
     CON_ATTRIBUTO = False
 
-    def assert_pulito(self):
-        # qui ci aspettiamo il conflitto, quindi non riusiamo l'asserzione
-        raise AssertionError("non usato")
-
     def test_senza_attributo_si_ferma(self):
-        for nome in [n for n in dir(self) if n.startswith("test_") and n != "test_senza_attributo_si_ferma"]:
-            setattr(self, nome, None)        # solo questo test conta
         self.ramo("ramo", "- base\n- dal ramo\n")
         self.g("checkout", "-q", "main")
         self.scrivi("- base\n- da main\n")
