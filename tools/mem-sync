@@ -204,7 +204,7 @@ def cmd_status(con: sqlite3.Connection) -> int:
     recs = read_mirror(MIRROR)
     m_n = sum(1 for r in recs if r.get("t") == "fact")
     m_l = sum(1 for r in recs if r.get("t") == "link")
-    dirty = git("status", "--porcelain", "memory/global.ndjson").stdout.strip()
+    dirty = git("status", "--porcelain", str(MIRROR.relative_to(ROOT))).stdout.strip()
     print(f"DB: {db_n} fatti · {db_l} link")
     print(f"ndjson: {m_n} fatti · {m_l} link · {'da committare' if dirty else 'allineato a git'}")
     if (db_n, db_l) != (m_n, m_l):
