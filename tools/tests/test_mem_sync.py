@@ -457,8 +457,6 @@ class UnionL1(GitCase):
 
     def test_attributo_viaggia_con_il_clone(self):
         """L'attributo sta nel tree: un clone lo eredita senza config locale."""
-        self.g("add", "-A")
-        self.g("commit", "-q", "-m", "base")
         bare = self.tmp / "origin.git"
         subprocess.run(["git", "clone", "--bare", "-q", str(self.r), str(bare)], check=True)
         clone = self.tmp / "clone"
