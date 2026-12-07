@@ -325,24 +325,60 @@ def _marker_l1() -> list[tuple[int, str]]:
     return fuori
 
 
+def _blob_batch(specs: list[str]) -> dict[str, str]:
+    """Legge più blob con UN solo processo (`git cat-file --batch`).
+
+    Evita una `git show` per commit: su un repo con ~1500 commit è la
+    differenza fra minuti e un secondo.
+    """
+    if not specs:
+        return {}
+    proc = subprocess.run(["git", "-C", str(ROOT), "cat-file", "--batch"],
+                          input=("\n".join(specs) + "\n").encode(),
+                          capture_output=True)
+    fuori: dict[str, str] = {}
+    dati = proc.stdout
+    pos = 0
+    for spec in specs:
+        nl = dati.find(b"\n", pos)
+        if nl < 0:
+            break
+        intestazione = dati[pos:nl].decode("utf-8", "replace")
+        pos = nl + 1
+        parti = intestazione.split()
+        if len(parti) < 3 or parti[-1] == "missing":
+            continue
+        try:
+            size = int(parti[2])
+        except ValueError:
+            continue
+        fuori[spec] = dati[pos:pos + size].decode("utf-8", "replace")
+        pos += size + 1          # il blob è seguito da un newline
+    return fuori
+
+
+def _specchi_storici() -> list[str]:
+    """'commit:path' di ogni specchio toccato nella storia, in un solo processo."""
+    uscita = git("log", "--all", "--name-only", "--format=%x00%H", "--", "memory/").stdout
+    specs: list[str] = []
+    commit = ""
+    for riga in uscita.splitlines():
+        if riga.startswith("\x00"):
+            commit = riga[1:].strip()
+            continue
+        nome = Path(riga).name if riga else ""
+        if commit and nome.startswith("global") and nome.endswith(".ndjson"):
+            specs.append(f"{commit}:{riga}")
+    return specs
+
+
 def _audit_storia(db: dict, remoto: dict) -> list[str]:
     """Fatti comparsi in uno specchio passato e spariti da ogni DB e specchio."""
     presenti = set(db) | set(remoto)
     visti: dict[str, str] = {}
-    commit = [c for c in git("rev-list", "--all", "--", "memory/").stdout.split() if c]
-    for c in commit:
-        listing = git("ls-tree", "-r", "--name-only", c, "--", "memory/")
-        if listing.returncode != 0:
-            continue
-        for path in listing.stdout.splitlines():
-            nome = Path(path).name
-            if not (nome.startswith("global") and nome.endswith(".ndjson")):
-                continue
-            blob = git("show", f"{c}:{path}")
-            if blob.returncode != 0:
-                continue
-            for uid in _fatti(parse_mirror(blob.stdout)):
-                visti.setdefault(uid, c[:7])
+    for spec, testo in _blob_batch(_specchi_storici()).items():
+        for uid in _fatti(parse_mirror(testo)):
+            visti.setdefault(uid, spec.split(":")[0][:7])
     return [f"storia: {uid} (visto in {c}) non è in nessun DB né specchio attuale"
             for uid, c in sorted(visti.items()) if uid not in presenti]
 
