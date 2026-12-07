@@ -11,10 +11,10 @@ Legge una copia coerente del database (db + wal + shm) in /tmp/opencode,
 perche' il client tiene il file aperto. Solo stdlib.
 
 Uso:
-  tools/audit-risposte.py                       # ultimi 14 giorni, tutti i progetti
-  tools/audit-risposte.py --since 2026-11-29
-  tools/audit-risposte.py --include-automation  # include l'agent classifier (JSON)
-  tools/audit-risposte.py --json                # output macchina
+  ~/.agents/tools/audit-risposte.py                       # ultimi 14 giorni, tutti i progetti
+  ~/.agents/tools/audit-risposte.py --since 2026-11-29
+  ~/.agents/tools/audit-risposte.py --include-automation  # include l'agent classifier (JSON)
+  ~/.agents/tools/audit-risposte.py --json                # output macchina
 
 Exit: 0 se nessuna violazione, 1 se almeno una.
 """
