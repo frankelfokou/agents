@@ -13,26 +13,36 @@ license: MIT (diagrams, mingrammer)
 
 `diagrams` disegna architetture cloud in Python: si descrivono nodi, cluster e archi, Graphviz calcola il layout e il risultato è un PNG/SVG/PDF riproducibile e versionabile. Non gestisce risorse cloud: produce solo il disegno.
 
-## 0. Routing: quale strumento, prima di scrivere
+## 0. Routing: dove va, poi cosa è
 
-La `description` fa il routing a monte. Questa tabella serve quando sei già qui e il caso non è ovvio.
+La `description` fa il routing a monte. Questa tabella serve quando sei già qui e il caso non è ovvio. **La prima domanda è dove finisce il diagramma, non che tipo è.**
+
+| Dove va | Prima scelta | Se il tipo non esiste lì |
+|---|---|---|
+| **Documento `.md`** (README, nota, AGENTS.md, issue) | **`mermaid`**: testo nel file, zero file esterni, lo rendono GitHub/Obsidian/VS Code | file **esterno** referenziato (`![](x.svg)`); SVG inline solo se il renderer lo accetta (Obsidian e VS Code sì, GitHub e il client OpenCode no) |
+| Repo che deve rigenerarsi (CI, PR, più macchine) | **questa**: il `.py` è il sorgente e sta nel diff, PNG deterministico | `diagram-design` + export SVG |
+| Pubblicazione: blog, slide, executive, palette del brand | **`diagram-design`** | — |
+| Forme libere da rifinire a mano, mockup | **`drawio`** | — |
+
+Poi, per tipo:
 
 | Cosa devi disegnare | Strumento | Come |
 |---|---|---|
-| Architettura AWS/Azure/GCP/K8s/onprem con le icone ufficiali dei servizi | **questa** | script Python, PNG/SVG deterministici |
-| Diagramma che deve rigenerarsi in CI o in una PR | **questa** | il `.py` è il sorgente, entra nel diff |
-| Diagramma editoriale da pubblicare: blog, slide, executive, palette del brand | **`diagram-design`** | `skill(id="diagram-design")`, HTML+SVG con i suoi check |
-| Tipi che `diagrams` non ha: quadrant, Wardley, sankey, gantt, journey, service blueprint, UML class, ER, event modeling, heatmap | **`diagram-design`** | come sopra, `references/type-<nome>.md` |
-| Ridisegnare in stile un Mermaid/draw.io/PlantUML/Excalidraw esistente | **`diagram-design`** | comandi `import-*` della skill |
-| Flusso logico, sequenza, stati, ER dentro markdown o GitHub | **`mermaid`** | testo, lo rende GitHub |
-| Forme libere da rifinire a mano, mockup | **`drawio`** | `.drawio` editabile |
+| Architettura AWS/Azure/GCP/K8s/onprem con le icone ufficiali dei servizi | **questa** | script Python, PNG/SVG |
+| Diagramma editoriale da pubblicare, con i check geometrici | **`diagram-design`** | `skill(id="diagram-design")`, HTML+SVG |
+| Tipi che `diagrams` non ha: quadrant, Wardley, sankey, gantt, journey, service blueprint, UML class, ER, event modeling, heatmap | **`diagram-design`** | `references/type-<nome>.md` |
+| Ridisegnare in stile un Mermaid/draw.io/PlantUML/Excalidraw esistente | **`diagram-design`** | comandi `import-*` |
+| Flusso, sequenza, stati, ER, quadrant, sankey, timeline, journey, gantt, mindmap, kanban, xychart dentro un `.md` | **`mermaid`** | 15 tipi verificati con `mmdc` 11.x |
+| Forme libere a mano | **`drawio`** | `.drawio` editabile |
 
 Regole:
 
-- **Un diagramma, un solo strumento.** Non ritoccare a mano un export di questa skill: rigenera dallo script.
-- **Criterio in due righe**: se il diagramma sta in un repo e deve rinascere, questa skill; se deve essere *guardato* (slide, post, executive), `diagram-design`; se deve stare dentro un `.md`, `mermaid`.
-- Se il contesto non è dichiarato, chiedi prima: *«va in un repo da rigenerare, o va pubblicato?»*
+- **Un diagramma, un solo strumento.** Non ritoccare a mano un export: rigenera dalla sorgente.
+- **`README.md` e note non portano binari.** In un `.md` il default è `mermaid`; un PNG esterno si aggiunge solo quando mermaid non ha il tipo, e si dice il perché.
+- Se il contesto non è dichiarato, chiedi: *«va in un `.md`, in un repo da rigenerare, o va pubblicato?»*
 - `diagram-design` è installata da npx: **non modificarne i file**, `npx skills update diagram-design -g -y` li sovrascrive.
+
+Pesi misurati (stesso diagramma, 6 nodi, 8 dic 2026): sorgente mermaid **1,1 KB** di testo → SVG 18,5 KB senza riferimenti esterni; `diagrams` → PNG 98 KB (portabile) e SVG 10,2 KB *non* portabile; `diagram-design` → SVG 9,3 KB con `--system-fonts`.
 
 ## Esempio minimo
 
