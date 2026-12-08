@@ -199,7 +199,7 @@ flowchart LR
 
 In un `.md` il diagramma deve restare **testo**: niente file esterni, niente immagini. Il tema default (lavanda `#ECECFF`) è leggibile ma generico; il look sobrio dipende da dove finisce il diagramma. Testato con `mmdc` 11.x l'8/12/2026.
 
-**1. Risposta in chat opencode → tema scuro** (`theme.json` della skill `visuals`), perché il client è scuro e un blocco chiaro dentro la chat stona. Nel blocco mermaid:
+**1. Risposta in chat opencode → tema scuro** (`theme.json` della skill `visuals`), perché il client è scuro e un blocco chiaro dentro la chat stona. Vale **quando mermaid è lo strumento giusto** per il concetto: se il diagramma merita l'editoriale di `diagram-design`, si mostra l'immagine nel pannello laterale invece di degradarlo a flowchart. Nel blocco mermaid:
 
 ```
 classDef foc stroke:#e03131,stroke-width:2px

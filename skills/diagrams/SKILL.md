@@ -13,7 +13,7 @@ license: MIT (diagrams, mingrammer)
 
 `diagrams` disegna architetture cloud in Python: si descrivono nodi, cluster e archi, Graphviz calcola il layout e il risultato è un PNG/SVG/PDF riproducibile e versionabile. Non gestisce risorse cloud: produce solo il disegno.
 
-## 0. Routing: dove va, poi cosa è
+## 0. Prima il diagramma, poi il mezzo
 
 L'ordine di decisione è: cosa deve capire chi guarda → quale strumento lo racconta **meglio e più bello** → come lo si consegna. Il medium non sceglie lo strumento: se un formato non lo regge, si cambia il modo di consegnarlo (immagine nel pannello laterale, file accanto al documento), non la qualità del disegno.
 
