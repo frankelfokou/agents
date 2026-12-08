@@ -20,6 +20,8 @@
 - **Dopo un cambio: solo resoconto** — operazioni, file, verifica, intoppi; niente quattro blocchi quando il lavoro e' chiuso. As-is/to-be/processo/conseguenze solo dopo il resoconto e solo per cio' che resta da fare. Dettagli in L2. <!-- mem:813ef6a83f653fdd -->
 - **mem-sync non è più un client git: uno specchio per macchina** — solo `git-sync-rs` committa `~/.agents`; `mem-sync` scrive `memory/global.<host>.ndjson` (un file per macchina, nessun conflitto) e legge `origin/main` in sola lettura. Lock in `$TMPDIR`, mai nel repo; `mem-sync audit` verifica la coerenza DB↔specchi↔L1 ed esce 1 se è rotta. <!-- mem:8e4485765473103d -->
 - **Nelle risposte: prima il diagramma, poi il mezzo** — scegli lo strumento che rende meglio il concetto (`mermaid`, `diagram-design`, `diagrams`, `drawio`) e solo dopo adattane la consegna: mermaid inline in chat, immagine nel pannello laterale del browser quando il concetto chiede l'editoriale, `![](x.svg)` nei documenti. In chat tema scuro di `visuals/theme.json` e `classDef` **solo `stroke`**: un `color:` rende l'etichetta illeggibile sul fondo scuro. ≤10 nodi, una figura per concetto, `mmdcheck` prima di consegnare. <!-- mem:eb839c84d3387454 -->
+- **diagram-design: payload npx, dichiarazione chezmoi** — i file in `~/.agents/skills/diagram-design` li scrive solo npx (lock `~/.agents/.skill-lock.json`, committato e sincronizzato via git); chezmoi porta solo l'installer `run_onchange_after_install-diagram-design.sh.tmpl`, mai i 6,5 MB di file, perché `~/.agents` non è chezmoi-managed e un apply riscriverebbe gli aggiornamenti. Il brand va in `~/.diagram-design/profiles/<slug>.md`. <!-- mem:9210875ed9687187 -->
+
 
 
 ## Trappole note
