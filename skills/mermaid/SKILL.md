@@ -195,9 +195,22 @@ flowchart LR
 - `look: classic` - Traditional Mermaid style
 - `look: handDrawn` - Sketch-like appearance
 
-### Look editoriale per documenti `.md`
+### Look editoriale: due contesti, due palette
 
-In un `.md` il diagramma deve restare **testo**: niente file esterni, niente immagini. Il tema default (lavanda `#ECECFF`) è leggibile ma generico; questa intestazione dà il look sobrio bianco/ink con un solo accento, e se un renderer la ignora si degrada al suo default senza rompere nulla. Testata con `mmdc` 11.x il 8/12/2026.
+In un `.md` il diagramma deve restare **testo**: niente file esterni, niente immagini. Il tema default (lavanda `#ECECFF`) è leggibile ma generico; il look sobrio dipende da dove finisce il diagramma. Testato con `mmdc` 11.x l'8/12/2026.
+
+**1. Risposta in chat opencode → tema scuro** (`theme.json` della skill `visuals`), perché il client è scuro e un blocco chiaro dentro la chat stona. Nel blocco mermaid:
+
+```
+classDef foc stroke:#e03131,stroke-width:2px
+class <nodo-focale> foc
+```
+
+Solo `stroke`, **mai `color`** dentro `classDef`: forzare `color:#1e1e1e` come nel tema chiaro rende l'etichetta del nodo focale quasi invisibile sul fondo scuro (verificato a schermo: leggibilità crollata, poi corretta togliendo `color`).
+
+Per il render di controllo: `mmdc -i x.mmd -o x.png -c ~/.agents/skills/visuals/theme.json -b "#1e1e1e" -s 2`.
+
+**2. Documento chiaro (GitHub light, PDF) → frontmatter di palette**
 
 ````markdown
 ```mermaid
@@ -215,12 +228,12 @@ config:
 ---
 flowchart LR
     A["uno"] -->|evento| B["due"]
-    classDef foc stroke:#bf4520,stroke-width:2px,color:#1e1e1e
+    classDef foc stroke:#bf4520,stroke-width:2px
     class B foc
 ```
 ````
 
-Regole: un solo nodo con `class`, e solo `stroke` (mai `fill` senza `color`, altrimenti in tema scuro il testo sparisce). Etichette su due righe con `<br/>` invece di una riga lunga; validare sempre con `~/.agents/skills/visuals/mmdcheck file.mmd`.
+Regole comuni: un solo nodo con `class`; etichette su due righe con `<br/>` invece di una riga lunga; validare sempre con `~/.agents/skills/visuals/mmdcheck file.mmd` prima di consegnare.
 
 ## Exporting and Rendering
 
