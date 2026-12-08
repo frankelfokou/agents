@@ -58,6 +58,7 @@ Derivano da correzioni reali; ognuna ha un controllo in §3.
 | figure | `matplotlib` + `shapely` (insiemi/intersezioni) | `scripts/figures.py` |
 | diagrammi di flusso | Mermaid | validare con `mmdcheck` della skill `visuals` |
 | QA figure | Chrome headless | `scripts/render_svg.sh`, `scripts/check_figure.py` |
+| verifica incrociata | sotto-agente | `scripts/review_pack.py` + `references/review-prompt.md` |
 | scrittura nella nota | Obsidian | vedi la skill `obsidian` per la CLI |
 
 OCR (`tesseract`, `docling`, `marker`) **non** serve su manoscritto: legge
@@ -121,19 +122,44 @@ node scripts/check_katex.mjs nota.md
 
 **Gate:** 0 errori.
 
-### F7 — Revisione
+### F7 — Revisione automatica
 
 Rileggi il markdown come un lettore: il flusso logico regge senza il PDF?
 I rinvii portano da qualche parte? Le figure hanno titolo e legenda?
 
 **Gate:** `python3 scripts/check_doc.py` senza «link non risolti» né pattern
 vietati; la nota non contiene `p. \d`, `pagina vuota`, `⟦`, `sic`, `∎`,
-`blacksquare`, `![[…|`.
+`blacksquare`.
 
-### F8 — Consegna
+### F8 — Verifica incrociata (sotto-agente)
 
-Riepilogo in chat: pagine, risultati, formule, figure, gate superati, residui.
-Commit con messaggio esplicito.
+Una verifica fatta da chi non ha scritto la nota. Prepara il pacchetto e lancia
+il sotto-agente con il prompt di `references/review-prompt.md`.
+
+```bash
+python3 scripts/review_pack.py --pdf appunti-4.pdf --md nota.md --out /tmp/review4
+```
+
+Il pacchetto contiene le pagine del PDF, ogni figura rasterizzata a 344 e 700 px
+e un `MANIFEST.md` con la struttura dichiarata e l'elenco di controllo.
+Il sotto-agente (ruolo `reviewer`; `builder-worker` in sola lettura se il client
+non espone `reviewer`) confronta PDF e nota su cinque punti: copertura,
+formule, figure, autosufficienza, forma. Restituisce `PASS`/`FAIL` e una tabella
+di rilievi con gravità `bloccante` o `minore`, ciascuno con pagina del PDF e
+punto della nota.
+
+**Gate:** verdetto `PASS`, oppure nessun rilievo `bloccante` residuo.
+
+- Un `bloccante` si corregge e la verifica si rilancia sul pacchetto rigenerato.
+- I `minore` si correggono se non toccano il contenuto, altrimenti si riportano
+  in chat.
+- Non accettare un `PASS` senza la tabella: un verdetto senza rilievi citati non
+  dice cosa è stato guardato.
+
+### F9 — Consegna
+
+Riepilogo in chat: pagine, risultati, formule, figure, gate superati, verdetto
+della verifica e residui. Commit con messaggio esplicito.
 
 ## 3. Gate, in forma misurabile
 
@@ -148,6 +174,7 @@ Commit con messaggio esplicito.
 | Figure senza taglio | `python3 scripts/check_figure.py` | padding ≥ 8 px |
 | Figure leggibili in tema scuro | `scripts/render_svg.sh --dark` | fondo bianco, contenuto ≠ bordo |
 | Mermaid | `mmdcheck` | render ok |
+| Verifica incrociata | sotto-agente su `review_pack` | verdetto `PASS`, 0 bloccanti |
 
 ## 4. Ricette per le figure
 
@@ -196,4 +223,5 @@ Validare con `mmdcheck`.
 - [ ] figure: assi etichettati, griglia, titolo, legenda, scala uguale, centrate
 - [ ] figure: fondo bianco, nessun taglio a 344 px e 700 px
 - [ ] mermaid validato
+- [ ] verifica incrociata: `PASS` o bloccanti chiusi
 - [ ] riepilogo in chat + commit
