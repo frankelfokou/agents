@@ -117,6 +117,8 @@ python3 ~/.agents/skills/diagrams/scripts/nodes.py --providers
 - **Etichette lunghe**: `\n` va bene nelle label; evita caratteri che Graphviz interpreta come markup (`<`, `>`), o passa `graph_attr={"nojustify": "true"}` e nomi semplici.
 - **Nodi non elencati**: alcuni servizi nuovi mancano nella versione installata (0.25.1). In quel caso usa il nodo generico più vicino (`diagrams.generic.*`) o `Custom` con l'icona ufficiale, invece di inventare un import che non esiste.
 - **Label lunghe sotto il nodo**: il testo si allarga oltre l'icona e in un cluster vicino collide con l'etichetta successiva. Accorcia (`global.ndjson` invece di `memory/global.<host>.ndjson`) o metti il dettaglio in `Edge(label=...)`.
+- **L'SVG prodotta non è portabile**: Graphviz scrive le icone come `xlink:href="/home/<utente>/.local/lib/python3.x/site-packages/diagrams/.../resources/..."`, percorsi assoluti. Su un'altra macchina e dentro un documento l'SVG mostra i riquadri vuoti: per condividere o incorporare usa il **PNG**.
+- **Il titolo del diagramma va in `Diagram(name=...)`**, altrimenti Graphviz usa il nome del file e in basso compare `memsync-cloud`.
 
 ## Dipendenze
 

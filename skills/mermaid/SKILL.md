@@ -195,6 +195,33 @@ flowchart LR
 - `look: classic` - Traditional Mermaid style
 - `look: handDrawn` - Sketch-like appearance
 
+### Look editoriale per documenti `.md`
+
+In un `.md` il diagramma deve restare **testo**: niente file esterni, niente immagini. Il tema default (lavanda `#ECECFF`) è leggibile ma generico; questa intestazione dà il look sobrio bianco/ink con un solo accento, e se un renderer la ignora si degrada al suo default senza rompere nulla. Testata con `mmdc` 11.x il 8/12/2026.
+
+````markdown
+```mermaid
+---
+config:
+  theme: base
+  themeVariables:
+    background: "#f5f5f5"
+    primaryColor: "#ffffff"
+    primaryBorderColor: "#4f5d75"
+    primaryTextColor: "#2d3142"
+    lineColor: "#4f5d75"
+    fontFamily: "Inter, system-ui, sans-serif"
+    fontSize: "14px"
+---
+flowchart LR
+    A["uno"] -->|evento| B["due"]
+    classDef foc stroke:#bf4520,stroke-width:2px,color:#1e1e1e
+    class B foc
+```
+````
+
+Regole: un solo nodo con `class`, e solo `stroke` (mai `fill` senza `color`, altrimenti in tema scuro il testo sparisce). Etichette su due righe con `<br/>` invece di una riga lunga; validare sempre con `~/.agents/skills/visuals/mmdcheck file.mmd`.
+
 ## Exporting and Rendering
 
 **Rendering here** (Mermaid CLI installed, offline):
