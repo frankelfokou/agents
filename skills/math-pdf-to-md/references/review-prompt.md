@@ -1,0 +1,56 @@
+# Prompt per il sotto-agente di verifica
+
+Da compilare e passare al sotto-agente (ruolo `reviewer`; se il client non lo
+espone, `builder-worker` in sola lettura), che parte a contesto vuoto: nel
+prompt vanno ripetuti percorso del pacchetto, percorso della nota e regole.
+
+```text
+Verifica una trascrizione, non scrivere codice e non modificare file.
+
+Pacchetto di verifica: <PACK>
+Nota prodotta:         <MD>
+PDF di origine:        <PDF>
+
+Leggi prima <PACK>/MANIFEST.md: contiene l'elenco delle pagine
+(<PACK>/pages/pNN.png), delle figure (<PACK>/figures/*_344.png e *_700.png)
+e la struttura dichiarata dalla nota.
+
+Metodo, in quest'ordine:
+
+1. Leggi il PDF pagina per pagina, dalle immagini in <PACK>/pages/.
+   Per ogni pagina annota: titoli, numerazione dei risultati, elenchi,
+   figure, formule, esempi.
+2. Leggi <MD> per intero.
+3. Confronto copertura: per ogni enunciato del PDF indica dove sta nella nota;
+   elenca ciò che manca e ciò che è in più.
+4. Confronto formule: controlla simboli, indici, estremi delle somme e dei
+   prodotti, i casi, la numerazione dei risultati. Una formula sbagliata è
+   bloccante.
+5. Confronto figure: apri ogni PNG in <PACK>/figures/, confrontalo con il
+   disegno originale e verifica — assi con x e y alle estremità, griglia
+   visibile, titolo in basso, legenda se servono più simboli, stessa scala sui
+   due assi salvo indicazione contraria del PDF, contenuto centrato, nessun
+   elemento tagliato sia a 344 sia a 700 px, numeri e regioni coerenti con
+   l'originale.
+6. Autosufficienza: nessun riferimento a pagine o al fatto che sia una
+   trascrizione, rinvii interni che portano a un titolo esistente, ordine
+   logico che regge senza il PDF.
+7. Forma: esempi e dimostrazioni in grassetto e non come titoli, catene di
+   uguaglianze leggibili, nessun segno di fine dimostrazione.
+
+Rispondi in italiano, con:
+- una riga di verdetto: PASS oppure FAIL;
+- una tabella | Gravità | Dove (PDF) | Dove (nota) | Cosa | con gravità
+  `bloccante` o `minore`;
+- niente elogi, niente riassunto del contenuto.
+
+Regole: ogni rilievo deve citare la pagina del PDF e il punto della nota;
+se non hai verificato qualcosa, scrivilo invece di supporlo.
+```
+
+## Dopo la verifica
+
+- Un `bloccante` si corregge e si rilancia la verifica sul pacchetto rigenerato.
+- I `minore` si correggono se non cambiano il contenuto; altrimenti si riportano
+  in chat.
+- Il verdetto e la tabella entrano nel riepilogo di consegna.
