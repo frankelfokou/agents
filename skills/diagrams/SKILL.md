@@ -39,6 +39,7 @@ Poi, per tipo:
 Regole:
 
 - **Un diagramma, un solo strumento.** Non ritoccare a mano un export: rigenera dalla sorgente.
+- **In chat la figura spiega, non decora**: una per concetto, ≤10 nodi e ≤12 archi, titolo dentro il diagramma quando serve contesto. Se il concetto si dice in una frase, niente figura.
 - **`README.md` e note non portano binari.** In un `.md` il default è `mermaid`; un PNG esterno si aggiunge solo quando mermaid non ha il tipo, e si dice il perché.
 - Se il contesto non è dichiarato, chiedi: *«va in un `.md`, in un repo da rigenerare, o va pubblicato?»*
 - `diagram-design` è installata da npx: **non modificarne i file**, `npx skills update diagram-design -g -y` li sovrascrive.
