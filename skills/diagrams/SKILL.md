@@ -15,36 +15,35 @@ license: MIT (diagrams, mingrammer)
 
 ## 0. Routing: dove va, poi cosa è
 
-La `description` fa il routing a monte. Questa tabella serve quando sei già qui e il caso non è ovvio. **La prima domanda è dove finisce il diagramma, non che tipo è.**
+L'ordine di decisione è: cosa deve capire chi guarda → quale strumento lo racconta **meglio e più bello** → come lo si consegna. Il medium non sceglie lo strumento: se un formato non lo regge, si cambia il modo di consegnarlo (immagine nel pannello laterale, file accanto al documento), non la qualità del disegno.
 
-| Dove va | Prima scelta | Se il tipo non esiste lì |
+| Se il concetto è… | Strumento che rende meglio | Perché |
 |---|---|---|
-| **Risposta in chat** (openCode) | **`mermaid`** in un blocco di codice, tema scuro di `visuals/theme.json` | niente SVG inline: il client sanitizza l'HTML a `kbd`/`mark`/`details`. Per un tipo che mermaid non ha, si genera un PNG e lo si mostra come file |
-| **Documento `.md`** (README, nota, AGENTS.md, issue) | **`mermaid`**: testo nel file, zero file esterni, lo rendono GitHub/Obsidian/VS Code | file **esterno** referenziato (`![](x.svg)`); SVG inline solo se il renderer lo accetta (Obsidian e VS Code sì, GitHub e il client OpenCode no) |
-| Repo che deve rigenerarsi (CI, PR, più macchine) | **questa**: il `.py` è il sorgente e sta nel diff, PNG deterministico | `diagram-design` + export SVG |
-| Pubblicazione: blog, slide, executive, palette del brand | **`diagram-design`** | — |
-| Forme libere da rifinire a mano, mockup | **`drawio`** | — |
+| architettura con servizi riconoscibili (AWS, Azure, K8s, onprem) | **questa** | icone ufficiali, il `.py` sta nel diff, PNG deterministico |
+| un diagramma da guardare: gerarchia, un solo accento, brand | **`diagram-design`** | SVG editoriale, check geometrici, profili di brand |
+| flusso, sequenza, stati, ER, quadrant, sankey, gantt, journey, timeline, mindmap | **`mermaid`** | testo modificabile dal lettore, 15 tipi verificati con `mmdc` 11.x |
+| tipo che `diagrams` non ha (Wardley, treemap, Venn, heatmap, service blueprint, event modeling) | **`diagram-design`** | `references/type-<nome>.md` |
+| ridisegnare in stile un Mermaid/draw.io/PlantUML/Excalidraw esistente | **`diagram-design`** | comandi `import-*` |
+| forme libere da rifinire a mano, mockup | **`drawio`** | `.drawio` editabile |
 
-Poi, per tipo:
+Solo dopo, l'integrazione:
 
-| Cosa devi disegnare | Strumento | Come |
+| Medium | Integrazione | Se lo strumento scelto non entra |
 |---|---|---|
-| Architettura AWS/Azure/GCP/K8s/onprem con le icone ufficiali dei servizi | **questa** | script Python, PNG/SVG |
-| Diagramma editoriale da pubblicare, con i check geometrici | **`diagram-design`** | `skill(id="diagram-design")`, HTML+SVG |
-| Tipi che `diagrams` non ha: quadrant, Wardley, sankey, gantt, journey, service blueprint, UML class, ER, event modeling, heatmap | **`diagram-design`** | `references/type-<nome>.md` |
-| Ridisegnare in stile un Mermaid/draw.io/PlantUML/Excalidraw esistente | **`diagram-design`** | comandi `import-*` |
-| Flusso, sequenza, stati, ER, quadrant, sankey, timeline, journey, gantt, mindmap, kanban, xychart dentro un `.md` | **`mermaid`** | 15 tipi verificati con `mmdc` 11.x |
-| Forme libere a mano | **`drawio`** | `.drawio` editabile |
+| chat openCode | mermaid inline: si legge nella risposta | PNG/SVG aperto nel **pannello laterale del browser**: l'utente lo vede a fianco, e non è un problema |
+| documento `.md` | mermaid nel blocco, sorgente nel file | immagine referenziata accanto: `![didascalia](x.svg)` |
+| repo / CI | `.py` + PNG nel repo | — |
+| presentazione / post | SVG o PNG esportato | — |
 
 Regole:
 
+- **Il diagramma più bello che il concetto consente**, non il più comodo da incollare. La resa inline non è un motivo per scegliere mermaid se il concetto chiede altro.
 - **Un diagramma, un solo strumento.** Non ritoccare a mano un export: rigenera dalla sorgente.
-- **In chat la figura spiega, non decora**: una per concetto, ≤10 nodi e ≤12 archi, titolo dentro il diagramma quando serve contesto. Se il concetto si dice in una frase, niente figura.
-- **`README.md` e note non portano binari.** In un `.md` il default è `mermaid`; un PNG esterno si aggiunge solo quando mermaid non ha il tipo, e si dice il perché.
-- Se il contesto non è dichiarato, chiedi: *«va in un `.md`, in un repo da rigenerare, o va pubblicato?»*
-- `diagram-design` è installata da npx: **non modificarne i file**, `npx skills update diagram-design -g -y` li sovrascrive.
+- Una figura per concetto, ≤10 nodi e ≤12 archi. Se il concetto si dice in una frase, la figura è rumore.
+- **`diagram-design` è installata da npx**: non modificarne i file; il brand va in `~/.diagram-design/profiles/<slug>.md`. La dichiarazione di installazione sta in chezmoi (`run_onchange_after_install-diagram-design.sh.tmpl`), il contenuto lo scrive solo npx.
+- Se il contesto non è dichiarato non serve chiedere: scegli lo strumento dal concetto e dichiara l'integrazione scelta.
 
-Pesi misurati (stesso diagramma, 6 nodi, 8 dic 2026): sorgente mermaid **1,1 KB** di testo → SVG 18,5 KB senza riferimenti esterni; `diagrams` → PNG 98 KB (portabile) e SVG 10,2 KB *non* portabile; `diagram-design` → SVG 9,3 KB con `--system-fonts`.
+Pesi misurati (stesso diagramma, 6 nodi, 8 dic 2026): sorgente mermaid **822 B** di testo → SVG 18,5 KB senza riferimenti esterni; `diagrams` → PNG 98 KB (portabile) e SVG 10,2 KB legato a percorsi locali; `diagram-design` → SVG 9,3 KB con `--system-fonts`.
 
 ## Esempio minimo
 
