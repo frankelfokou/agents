@@ -20,7 +20,6 @@
 - **Dopo un cambio: solo resoconto** — operazioni, file, verifica, intoppi; niente quattro blocchi quando il lavoro e' chiuso. As-is/to-be/processo/conseguenze solo dopo il resoconto e solo per cio' che resta da fare. Dettagli in L2. <!-- mem:813ef6a83f653fdd -->
 - **mem-sync non è più un client git: uno specchio per macchina** — solo `git-sync-rs` committa `~/.agents`; `mem-sync` scrive `memory/global.<host>.ndjson` (un file per macchina, nessun conflitto) e legge `origin/main` in sola lettura. Lock in `$TMPDIR`, mai nel repo; `mem-sync audit` verifica la coerenza DB↔specchi↔L1 ed esce 1 se è rotta. <!-- mem:8e4485765473103d -->
 
-
 ## Trappole note
 
 - **Pausa Syncthing prima di toccare i file condivisi** — su ENTRAMBE le macchine (`syncthing`, sul Mac `/opt/homebrew/bin/syncthing`), altrimenti vince la versione dell'altra e la tua finisce in `.sync-conflict-*`. <!-- mem:636298ead938bab1 -->
@@ -30,7 +29,6 @@
 - **MEMORY.md è condivisa: merge=union la rende a prova di promozione simultanea** — due macchine che promuovono insieme non si bloccano: `memory/MEMORY.md merge=union` in `~/.agents/.gitattributes`, tiene entrambe le righe. La L1 resta **un file unico condiviso**; la divisione per host riguarda solo lo specchio L2. <!-- mem:9d398ebb9e221ace -->
 - **opencode: credential.value multi-linea in opencode.db = 500 su models/provider** — la tabella si tiene su una riga con i trigger `credential_compact_ins/upd` (`json(NEW.value)` nella stessa scrittura); rete di sicurezza `tools/opencode-cred-guard` ogni minuto, che ripara e ricrea i trigger. Fix manuale: `update credential set value=json(value) where instr(value,char(10))>0;` + `opencode service restart`. Dettagli in L2 (`f5626a1b384b0849`). <!-- mem:461b573987a5a6a4 -->
 - **context7: stato MCP per-directory congelato dopo un blackout DNS, si sblocca solo col restart** — context7 lo inietta il plugin, non `mcp.servers`; lo stato è **per directory** e un `ENOTFOUND` di un blackout DNS resta congelato (nessuna API di reconnect, `touch` inutile): si sblocca solo con `opencode service restart`. Diagnosi: `opencode api GET /api/mcp -H "x-opencode-directory: <path>"`, più affidabile di `opencode mcp list`. <!-- mem:ab2b1344f21e8bf6 -->
-
 
 ## Riferimenti
 
