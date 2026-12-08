@@ -142,13 +142,22 @@ python3 scripts/review_pack.py --pdf appunti-4.pdf --md nota.md --out /tmp/revie
 
 Il pacchetto contiene le pagine del PDF, ogni figura rasterizzata a 344 e 700 px
 e un `MANIFEST.md` con la struttura dichiarata e l'elenco di controllo.
-Il sotto-agente (ruolo `reviewer`; `builder-worker` in sola lettura se il client
-non espone `reviewer`) confronta PDF e nota su cinque punti: copertura,
-formule, figure, autosufficienza, forma. Restituisce `PASS`/`FAIL` e una tabella
-di rilievi con gravità `bloccante` o `minore`, ciascuno con pagina del PDF e
-punto della nota.
+La fase ha due metà che servono entrambe:
 
-**Gate:** verdetto `PASS`, oppure nessun rilievo `bloccante` residuo.
+| Metà | Chi | Cosa |
+| --- | --- | --- |
+| confronto visivo | chi ha scritto la nota, che ha già letto le pagine | enunciati, numerazione, formule e figure, pagina per pagina |
+| verifica indipendente | sotto-agente a contesto vuoto | coerenza interna, rinvii, numerazione, forma, ridondanze |
+
+Il sotto-agente (ruolo `reviewer`; `builder-worker` in sola lettura se il client
+non espone `reviewer`) restituisce `PASS`/`FAIL` e una tabella di rilievi con
+gravità `bloccante` o `minore`. **Se il suo modello non legge immagini** — capita:
+i sotto-agenti ereditano un modello che rifiuta PNG e PDF — il verdetto copre
+solo la parte testuale e va dichiarato come tale, mai come `PASS` della
+trascrizione.
+
+**Gate:** confronto visivo compilato per ogni pagina **e** verdetto testuale
+`PASS`, oppure nessun rilievo `bloccante` residuo.
 
 - Un `bloccante` si corregge e la verifica si rilancia sul pacchetto rigenerato.
 - I `minore` si correggono se non toccano il contenuto, altrimenti si riportano

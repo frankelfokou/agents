@@ -11,6 +11,11 @@ Pacchetto di verifica: <PACK>
 Nota prodotta:         <MD>
 PDF di origine:        <PDF>
 
+Prima riga della risposta: dichiara se il tuo modello legge immagini e PDF
+(`read` su una pagina PNG). Se non li legge, salta il confronto visivo, esegui
+solo i controlli testuali (punti 4, 6 e 7) e scrivi esplicitamente cosa non hai
+potuto verificare: il confronto con le pagine lo farà chi ha scritto la nota.
+
 Leggi prima <PACK>/MANIFEST.md: contiene l'elenco delle pagine
 (<PACK>/pages/pNN.png), delle figure (<PACK>/figures/*_344.png e *_700.png)
 e la struttura dichiarata dalla nota.
@@ -39,6 +44,7 @@ Metodo, in quest'ordine:
    uguaglianze leggibili, nessun segno di fine dimostrazione.
 
 Rispondi in italiano, con:
+- la dichiarazione sulla capacità di leggere immagini;
 - una riga di verdetto: PASS oppure FAIL;
 - una tabella | Gravità | Dove (PDF) | Dove (nota) | Cosa | con gravità
   `bloccante` o `minore`;
@@ -49,6 +55,16 @@ se non hai verificato qualcosa, scrivilo invece di supporlo.
 ```
 
 ## Dopo la verifica
+
+La fase ha due metà, e servono entrambe:
+
+| Metà | Chi | Cosa | Gate |
+| --- | --- | --- | --- |
+| confronto visivo | chi ha scritto la nota (legge le pagine) | pagina per pagina: enunciati, numerazione, formule, figure | ogni pagina ha una voce compilata |
+| verifica indipendente | sotto-agente a contesto vuoto | coerenza interna, rinvii, forma, numerazione, ridondanze | `PASS` sui punti testuali |
+
+Se il sotto-agente non legge immagini, il suo verdetto vale solo per la parte
+testuale: non è un `PASS` della trascrizione e va scritto così nel riepilogo.
 
 - Un `bloccante` si corregge e si rilancia la verifica sul pacchetto rigenerato.
 - I `minore` si correggono se non cambiano il contenuto; altrimenti si riportano
