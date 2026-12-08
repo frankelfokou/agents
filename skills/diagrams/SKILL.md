@@ -19,6 +19,7 @@ La `description` fa il routing a monte. Questa tabella serve quando sei già qui
 
 | Dove va | Prima scelta | Se il tipo non esiste lì |
 |---|---|---|
+| **Risposta in chat** (openCode) | **`mermaid`** in un blocco di codice, tema scuro di `visuals/theme.json` | niente SVG inline: il client sanitizza l'HTML a `kbd`/`mark`/`details`. Per un tipo che mermaid non ha, si genera un PNG e lo si mostra come file |
 | **Documento `.md`** (README, nota, AGENTS.md, issue) | **`mermaid`**: testo nel file, zero file esterni, lo rendono GitHub/Obsidian/VS Code | file **esterno** referenziato (`![](x.svg)`); SVG inline solo se il renderer lo accetta (Obsidian e VS Code sì, GitHub e il client OpenCode no) |
 | Repo che deve rigenerarsi (CI, PR, più macchine) | **questa**: il `.py` è il sorgente e sta nel diff, PNG deterministico | `diagram-design` + export SVG |
 | Pubblicazione: blog, slide, executive, palette del brand | **`diagram-design`** | — |
