@@ -45,8 +45,14 @@ def main() -> int:
     refs = re.findall(r"!\[\[([^\]|]+\.svg)", text)
     base = md.parent
     for ref in refs:
-        src = (base / ref).resolve()
-        if not src.exists():
+        # Obsidian risolve per nome: prova accanto alla nota, in images/, poi nel vault
+        name = pathlib.Path(ref).name
+        cand = [base / ref, base / "images" / name]
+        src = next((c.resolve() for c in cand if c.exists()), None)
+        if src is None:
+            hits = list(base.parent.glob(f"**/{name}"))
+            src = hits[0].resolve() if hits else None
+        if src is None:
             print(f"figura mancante: {ref}", file=sys.stderr)
             continue
         stem = src.stem
