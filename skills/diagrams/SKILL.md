@@ -1,9 +1,11 @@
 ---
 name: diagrams
 description: >-
-  Diagrammi di architettura cloud/infra come codice Python (`diagrams`,
-  Graphviz): AWS, Azure, GCP, Kubernetes, on-prem, SaaS, C4. Non per flussi
-  logici (mermaid) o disegni a mano (drawio).
+  Punto d'ingresso per diagrammi. Architettura cloud/infra come codice Python
+  (`diagrams`, Graphviz): AWS, Azure, GCP, Kubernetes, on-prem, SaaS, C4, con
+  icone ufficiali e PNG/SVG deterministici. Per diagrammi editoriali/brand,
+  slide, o tipi come quadrant, Wardley, sankey, gantt, journey, UML, ER,
+  sequence usa la skill `diagram-design`; per flussi in markdown `mermaid`.
 license: MIT (diagrams, mingrammer)
 ---
 
@@ -11,14 +13,26 @@ license: MIT (diagrams, mingrammer)
 
 `diagrams` disegna architetture cloud in Python: si descrivono nodi, cluster e archi, Graphviz calcola il layout e il risultato è un PNG/SVG/PDF riproducibile e versionabile. Non gestisce risorse cloud: produce solo il disegno.
 
-## Quando usarla
+## 0. Routing: quale strumento, prima di scrivere
 
-| Situazione | Skill giusta |
-|---|---|
-| Architettura AWS/Azure/GCP/K8s con le icone ufficiali dei servizi | questa |
-| Il diagramma deve rigenerarsi da uno script, dentro il repository | questa |
-| Flusso logico, sequenza, stati, ER | `mermaid` |
-| Disegno da rifinire a mano, forme libere, mockup | `drawio` |
+La `description` fa il routing a monte. Questa tabella serve quando sei già qui e il caso non è ovvio.
+
+| Cosa devi disegnare | Strumento | Come |
+|---|---|---|
+| Architettura AWS/Azure/GCP/K8s/onprem con le icone ufficiali dei servizi | **questa** | script Python, PNG/SVG deterministici |
+| Diagramma che deve rigenerarsi in CI o in una PR | **questa** | il `.py` è il sorgente, entra nel diff |
+| Diagramma editoriale da pubblicare: blog, slide, executive, palette del brand | **`diagram-design`** | `skill(id="diagram-design")`, HTML+SVG con i suoi check |
+| Tipi che `diagrams` non ha: quadrant, Wardley, sankey, gantt, journey, service blueprint, UML class, ER, event modeling, heatmap | **`diagram-design`** | come sopra, `references/type-<nome>.md` |
+| Ridisegnare in stile un Mermaid/draw.io/PlantUML/Excalidraw esistente | **`diagram-design`** | comandi `import-*` della skill |
+| Flusso logico, sequenza, stati, ER dentro markdown o GitHub | **`mermaid`** | testo, lo rende GitHub |
+| Forme libere da rifinire a mano, mockup | **`drawio`** | `.drawio` editabile |
+
+Regole:
+
+- **Un diagramma, un solo strumento.** Non ritoccare a mano un export di questa skill: rigenera dallo script.
+- **Criterio in due righe**: se il diagramma sta in un repo e deve rinascere, questa skill; se deve essere *guardato* (slide, post, executive), `diagram-design`; se deve stare dentro un `.md`, `mermaid`.
+- Se il contesto non è dichiarato, chiedi prima: *«va in un repo da rigenerare, o va pubblicato?»*
+- `diagram-design` è installata da npx: **non modificarne i file**, `npx skills update diagram-design -g -y` li sovrascrive.
 
 ## Esempio minimo
 
@@ -88,9 +102,11 @@ python3 ~/.agents/skills/diagrams/scripts/nodes.py --providers
 - **`dot` di Graphviz deve essere nel PATH**: è installato (`/opt/homebrew/bin/dot`). Se manca, l'errore arriva alla fine del blocco `with`, non all'import.
 - **Il render avviene all'uscita dal `with`**: un'eccezione dentro il blocco lascia il file a metà o non lo scrive affatto. Verifica che il file esista e non sia vuoto.
 - **Layout non deterministico**: Graphviz decide le posizioni. Per orientare il disegno agisci su `direction`, `ranksep`, `nodesep`, `graph_attr` e sull'ordine di creazione, non sulle coordinate.
+- **Determinismo misurato**: due render identici danno lo stesso PNG (sha256 uguale) ma l'SVG differisce di pochi byte, perché Graphviz genera un id casuale nel `<title>`. Per un confronto byte-a-byte usa il PNG.
 - **Cluster annidati**: il `direction` del cluster vince su quello del diagramma; con `TB` dentro un `LR` i nodi si dispongono in verticale.
 - **Etichette lunghe**: `\n` va bene nelle label; evita caratteri che Graphviz interpreta come markup (`<`, `>`), o passa `graph_attr={"nojustify": "true"}` e nomi semplici.
 - **Nodi non elencati**: alcuni servizi nuovi mancano nella versione installata (0.25.1). In quel caso usa il nodo generico più vicino (`diagrams.generic.*`) o `Custom` con l'icona ufficiale, invece di inventare un import che non esiste.
+- **Label lunghe sotto il nodo**: il testo si allarga oltre l'icona e in un cluster vicino collide con l'etichetta successiva. Accorcia (`global.ndjson` invece di `memory/global.<host>.ndjson`) o metti il dettaglio in `Edge(label=...)`.
 
 ## Dipendenze
 
@@ -105,4 +121,4 @@ Verifica: `python3 -c "from importlib.metadata import version; print(version('di
 
 ## Fonte
 
-Skill scritta in questa cartella sulla documentazione ufficiale di [mingrammer/diagrams](https://diagrams.mingrammer.com) (MIT), verificata contro la versione installata 0.25.1.
+Skill scritta in questa cartella sulla documentazione ufficiale di [mingrammer/diagrams](https://diagrams.mingrammer.com) (MIT), verificata contro la versione installata 0.25.1. La sezione §0 è stata aggiunta qui: `diagram-design` resta un pacchetto esterno gestito da npx.
