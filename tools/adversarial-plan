@@ -1,0 +1,119 @@
+#!/usr/bin/env bash
+# adversarial-plan — contatore delle sessioni per problema ricorrente.
+#
+# Perche' esiste: dal 2026-12-09 l'utente ha chiesto che, quando lo stesso
+# problema torna in sessioni diverse, dalla terza in poi il builder non proceda
+# da solo ma usi il planner come agente avversario (piano A, piano B, critica
+# incrociata, confronto, consenso, e solo dopo l'implementazione).
+#
+# Questo strumento conta le sessioni per topic e dice quando il protocollo
+# scatta. Il topic lo dichiara l'agente (slug scelto a mano, non inferito dal
+# testo): l'euristica sta nel giudizio dell'agente, non in una regex.
+#
+# Uso:
+#   adversarial-plan note <topic>          registra la sessione corrente e
+#                                          stampa il JSON con count/triggered
+#   adversarial-plan status <topic>        stato senza incrementare
+#   adversarial-plan consensus <topic> --plan FILE
+#                                          chiude il protocollo per il topic
+#   adversarial-plan reset <topic>         azzera il contatore (problema nuovo)
+#   adversarial-plan list                  topic noti con count e stato
+#
+# Stato: ${XDG_STATE_HOME:-~/.local/state}/adversarial-plan/
+#   <topic>.ndjson   una riga JSON per evento
+#   active/<topic>   marker del protocollo in corso (letto dal plugin opencode)
+set -uo pipefail
+
+STATE="${XDG_STATE_HOME:-$HOME/.local/state}/adversarial-plan"
+mkdir -p "$STATE/active"
+umask 077
+
+THRESHOLD="${ADVERSARIAL_PLAN_THRESHOLD:-3}"
+SESSION="${OPENCODE_SESSION_ID:-unknown}"
+
+usage() { sed -n '2,30p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
+
+now() { date -Is; }
+
+# json_escape: basta per slug e session id (niente virgolette o backslash attesi)
+slug_ok() { [[ "$1" =~ ^[a-z0-9][a-z0-9._-]*$ ]]; }
+
+count_notes() { grep -c '"event":"note"' "$1" 2>/dev/null || true; }
+
+last_consensus_ts() {
+    grep '"event":"consensus"' "$1" 2>/dev/null | tail -1 | sed -n 's/.*"ts":"\([^"]*\)".*/\1/p'
+}
+last_note_ts() {
+    grep '"event":"note"' "$1" 2>/dev/null | tail -1 | sed -n 's/.*"ts":"\([^"]*\)".*/\1/p'
+}
+
+# triggered: almeno THRESHOLD note e nessun consensus dopo la terza.
+is_triggered() {
+    local f="$1" notes cons note_ts
+    notes=$(count_notes "$f")
+    (( notes >= THRESHOLD )) || return 1
+    cons=$(last_consensus_ts "$f")
+    note_ts=$(last_note_ts "$f")
+    if [[ -n "$cons" && -n "$note_ts" && ! "$cons" < "$note_ts" ]]; then
+        return 1
+    fi
+    return 0
+}
+
+emit_status() {
+    local topic="$1" f="$2" notes triggered
+    notes=$(count_notes "$f")
+    if is_triggered "$f"; then triggered=true; else triggered=false; fi
+    printf '{"topic":"%s","count":%d,"threshold":%d,"triggered":%s,"session":"%s"}\n' \
+        "$topic" "$notes" "$THRESHOLD" "$triggered" "$SESSION"
+}
+
+cmd="${1:-}"
+case "$cmd" in
+note)
+    topic="${2:?topic mancante}"; slug_ok "$topic" || { echo "topic non valido: usare [a-z0-9._-]" >&2; exit 2; }
+    f="$STATE/$topic.ndjson"
+    printf '{"event":"note","topic":"%s","session":"%s","ts":"%s"}\n' "$topic" "$SESSION" "$(now)" >>"$f"
+    if is_triggered "$f"; then
+        printf '%s\n' "$SESSION" >"$STATE/active/$topic"
+    fi
+    emit_status "$topic" "$f"
+    ;;
+status)
+    topic="${2:?topic mancante}"
+    f="$STATE/$topic.ndjson"
+    [[ -f "$f" ]] || { printf '{"topic":"%s","count":0,"threshold":%d,"triggered":false,"session":"%s"}\n' "$topic" "$THRESHOLD" "$SESSION"; exit 0; }
+    emit_status "$topic" "$f"
+    ;;
+consensus)
+    topic="${2:?topic mancante}"
+    shift 2
+    plan=""
+    while (($#)); do
+        case "$1" in
+        --plan) plan="${2:-}"; shift 2 ;;
+        *) usage ;;
+        esac
+    done
+    f="$STATE/$topic.ndjson"
+    printf '{"event":"consensus","topic":"%s","session":"%s","plan":"%s","ts":"%s"}\n' \
+        "$topic" "$SESSION" "${plan//\"/}" "$(now)" >>"$f"
+    rm -f "$STATE/active/$topic"
+    printf '{"topic":"%s","consensus":true,"plan":"%s"}\n' "$topic" "$plan"
+    ;;
+reset)
+    topic="${2:?topic mancante}"
+    rm -f "$STATE/$topic.ndjson" "$STATE/active/$topic"
+    printf '{"topic":"%s","reset":true}\n' "$topic"
+    ;;
+list)
+    shopt -s nullglob
+    for f in "$STATE"/*.ndjson; do
+        t=$(basename "$f" .ndjson)
+        emit_status "$t" "$f"
+    done
+    ;;
+*)
+    usage
+    ;;
+esac
