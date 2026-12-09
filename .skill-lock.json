@@ -2,14 +2,14 @@
   "dismissed": {},
   "skills": {
     "diagram-design": {
-      "commit": "1bb5245b95b6c61cc66e616e13005cb8ded7ad36",
+      "commit": "28471cd234817497e551aac4bbbdd4120ea800ef",
       "installedAt": "2026-12-08T04:51:23.560Z",
-      "skillFolderHash": "36ee45b878d33e2bc3b780ebfc1607aedef8ae6b",
+      "skillFolderHash": "dfcd6aac57ef69d565ff5dd725b22256b7d0cef7",
       "skillPath": "skills/diagram-design/SKILL.md",
       "source": "cathrynlavery/diagram-design",
       "sourceType": "github",
       "sourceUrl": "https://github.com/cathrynlavery/diagram-design.git",
-      "updatedAt": "2026-12-08T06:02:56.400Z"
+      "updatedAt": "2026-12-09T02:49:30.060Z"
     },
     "openspec": {
       "installedAt": "2026-11-28T21:48:25.868Z",
