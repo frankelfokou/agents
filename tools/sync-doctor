@@ -93,17 +93,41 @@ else
   printf 'NOTE %s\n' "git-sync log: muto da più di ${STALE_MIN} min (normale se tutto verde: il log è error-only)" | tee -a "$STATE_DIR/report.txt"
 fi
 
-if tail -12 "$SYNC_LOG" 2>/dev/null | grep -q 'Git command failed'; then
-  # tail -12 = l'ultimo ciclo: un log sano mostra righe INF recenti, uno
-  # stallato riempie la coda di retry falliti. Finestre larghe (tail -60)
-  # su log poco ciarlieri riportano fallimenti già riparati come correnti.
-  if tail -12 "$SYNC_LOG" | grep -q 'failed: git commit'; then
-    red "git-sync: commit fallita di recente — probabile gitleaks (chiavi di esempio nei payload: rigenera .gitleaksignore, vedi trappola L1)"
-  else
-    red "git-sync: 'Git command failed' nel log recente (fetch/push/rebase)"
-  fi
+# Finestra TEMPORALE sui timestamp ISO del log, non a righe: git-sync-rs
+# logga solo errori, quindi i fallimenti pre-riparazione restano in coda per
+# ore e una finestra a righe li riporta come correnti (trappola
+# mem:a969245affcb8551, opzione b della ESCALATION.md 2026-12-11).
+# RED solo se lo stallo è ATTIVO: commit fallita o stato unsafe/Merging
+# entro ACTIVE_MIN (non si autoriparano, basta uno); fetch/push solo se
+# ≥STALE_FAILS in STALE_MIN e l'ultimo è fresco (i blip isolati, ~3-9/h
+# anche da sano, vengono recuperati dal retry e restano NOTE).
+FAILS=$(tail -400 "$SYNC_LOG" 2>/dev/null | awk \
+  -v cut45="$CUTOFF_STALE" -v cut10="$CUTOFF_ACTIVE" '
+  function iso() { if (match($0, /[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9]/)) return substr($0, RSTART, RLENGTH); return "" }
+  {
+    t = iso(); if (t == "") next
+    if (/Git command failed|repository in unsafe state/) {
+      if (t >= cut45) n45++
+      if (t >= cut10) {
+        a10 = 1
+        if (/failed: git commit/) cf10 = 1
+        if (/repository in unsafe state/) us10 = 1
+      }
+    }
+  }
+  END { print cf10 + 0, us10 + 0, n45 + 0, a10 + 0 }')
+set -- ${FAILS:-0 0 0 0}
+FAIL_CF10=$1; FAIL_US10=$2; FAIL_N45=$3; FAIL_A10=$4
+if [ "$FAIL_CF10" = 1 ]; then
+  red "git-sync: commit bloccata negli ultimi ${ACTIVE_MIN} min — probabile gitleaks (rigenera ~/.agents/.gitleaksignore, trappola L1; l'hook sta in core.hooksPath ~/.config/git/hooks, non nel repo)"
+elif [ "$FAIL_US10" = 1 ]; then
+  red "git-sync: repo in stato unsafe/Merging negli ultimi ${ACTIVE_MIN} min — merge o rebase non concluso: git -C ~/.agents status e chiudilo"
+elif [ "$FAIL_N45" -ge "$STALE_FAILS" ] && [ "$FAIL_A10" = 1 ]; then
+  red "git-sync: $FAIL_N45 fallimenti fetch/push negli ultimi ${STALE_MIN} min, ultimo fresco — stallo attivo, vedi $SYNC_LOG"
+elif [ "$FAIL_N45" -gt 0 ]; then
+  printf 'NOTE %s\n' "git-sync: $FAIL_N45 fallimenti negli ultimi ${STALE_MIN} min ma nessuno negli ultimi ${ACTIVE_MIN}: blip recuperati o coda post-fix che invecchia, nessuno stallo attivo" | tee -a "$STATE_DIR/report.txt"
 else
-  green "git-sync: nessun comando fallito nel log recente"
+  green "git-sync: nessun comando fallito negli ultimi ${STALE_MIN} min"
 fi
 
 git -C "$AGENTS" fetch origin -q 2>/dev/null
