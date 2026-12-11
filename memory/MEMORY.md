@@ -44,6 +44,8 @@
 - **opencode: credential.value multi-linea in opencode.db = 500 su models/provider** — la tabella si tiene su una riga con i trigger `credential_compact_ins/upd` (`json(NEW.value)` nella stessa scrittura); rete di sicurezza `tools/opencode-cred-guard` ogni minuto, che ripara e ricrea i trigger. Fix manuale: `update credential set value=json(value) where instr(value,char(10))>0;` + `opencode service restart`. Dettagli in L2 (`f5626a1b384b0849`). <!-- mem:461b573987a5a6a4 -->
 - **context7: stato MCP per-directory congelato dopo un blackout DNS, si sblocca solo col restart** — context7 lo inietta il plugin, non `mcp.servers`; lo stato è **per directory** e un `ENOTFOUND` di un blackout DNS resta congelato (nessuna API di reconnect, `touch` inutile): si sblocca solo con `opencode service restart`. Diagnosi: `opencode api GET /api/mcp -H "x-opencode-directory: <path>"`, più affidabile di `opencode mcp list`. <!-- mem:ab2b1344f21e8bf6 -->
 - **OpenCode non scopre SKILL.md annidati: le sotto-skill non esistono** — una cartella con `SKILL.md` è _una_ skill e dentro non si cerca altro (verificato: probe in `references/` non annunciato). "Sotto-skill" impossibili: il progressive disclosure si fa con file di reference letti con `read` (sample di max 10 path, mai caricati da soli) o con dispatch `skill(id=...)`. <!-- mem:f0f00d669dc74648 -->
+- **gitleaks blocca git-sync sui payload delle skill npx** — I payload skill npx contengono chiavi di esempio → gitleaks blocca la commit e git-sync si ferma in silenzio. Fix: `.gitleaksignore` coi fingerprint (rigenera dopo ogni skills update); mai skip_hooks. Sintomo: auto-commit che non appaiono. <!-- mem:272d5d6be4e288e9 -->
+
 
 ## Riferimenti
 
