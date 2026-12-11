@@ -12,7 +12,7 @@ date: 2026-12-11
 session_context: "Prima installazione e adattamento OpenCode di task-observer v3.14.0 (install session); backfill pass su 28 skill installate"
 parked_until:
 resolved: 2026-12-11
-resolution: "task-observer: applied — mappa dei tier documentata in memoria (L2 5699383f42d5cb5e + riga L1 in Convenzioni, review 2026-12-11); upstream gia declinato dall'utente; implementazione plugin+block attiva e verificata (context key iniettato a ogni prompt)"
+resolution: "task-observer: excluded — upstream declinato dall'utente (decisione 2026-12-11 registrata nell'entry); trasporto locale completato e verificato in questa run: L2 mem:5699383f42d5cb5e + riga L1 in MEMORY.md + plugin task-observer-activation.ts attivo (context key iniettata in questa sessione); nessun edit al payload npx (weekly review)"
 reference: "/home/frankel/.config/opencode/plugins/task-observer-activation.ts e /home/frankel/.config/opencode/AGENTS.md (sezione task-observer activation)"
 commands_verified: "run: grep per adversarial, loopguard, rtk, openspec-context in ~/.config/opencode/opencode.json → nessuna corrispondenza (exit 1), i 4 plugin .ts locali girano senza registrazione (verifica empirica su questa installazione, non sui docs); NOT RUN: l'iniezione del plugin nuovo — richiede opencode service restart, che chiuderebbe la sessione che scrive questa entry"
 next_actor: "review"

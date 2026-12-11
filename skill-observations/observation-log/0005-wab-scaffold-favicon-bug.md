@@ -12,7 +12,7 @@ date: 2026-12-11
 session_context: "Batteria di test end-to-end su richiesta utente: scaffold e bundle di un progetto React+shadcn di prova"
 parked_until:
 resolved: 2026-12-11
-resolution: "web-artifacts-builder: applied — workaround operativo registrato in memoria L2 (88ad9c5b670ec9f9), prima del primo bundle rimuovere il riferimento favicon o copiare public/favicon.svg alla root; upstream differita per guard #3 (ricorrenza 1 sessione, si ripropone alla prossima review)"
+resolution: "web-artifacts-builder: excluded — payload npx riscritto da npx skills update, l'edit locale non sopravvive; workaround operativo trasportato in memoria globale L2 mem:0b1ee5c4d20b2e02 (favicon/Parcel, da eseguire prima del primo bundle-artifact.sh); fix a monte differito upstream alla soglia di ricorrenza, guard #3, 1 sessione finora (weekly review)"
 reference: "/tmp/opencode/wa-test (progetto di prova) e /tmp/opencode/wa-test/bundle.html (268 KB, prodotto dopo il workaround)"
 commands_verified: "run: init-artifact.sh wa-test → progetto completo (components.json, node_modules, pnpm-lock); run: bundle-artifact.sh → exit 2, @parcel/resolver-default Cannot load file './favicon.svg' in './' con public/favicon.svg presente su disco; run: sed per rimuovere il riferimento + bundle-artifact.sh → bundle.html 268 KB"
 next_actor: "review"
