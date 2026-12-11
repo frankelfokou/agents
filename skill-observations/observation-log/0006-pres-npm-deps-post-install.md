@@ -12,7 +12,7 @@ date: 2026-12-11
 session_context: "Batteria di test end-to-end su richiesta utente: finalize di un deck di prova subito dopo l'installazione npx"
 parked_until:
 resolved: 2026-12-11
-resolution: "presentation-skill: excluded — payload npx; regola operativa già presente in L1+L2 (mem:31854de940e901dc, npm install dopo install/update); dipendenze Node verificate presenti su ENTRAMBE le macchine in questa run (Linux e Mac via ssh — node_modules/pptxgenjs e jszip presenti; smentisce il claim assente-sul-Mac del record interattivo odierno); upstream sotto soglia di ricorrenza, 1 sessione osservata (guard #3) (weekly review)"
+resolution: "presentation-skill: excluded — payload npx; regola operativa già presente in L1+L2 (mem:31854de940e901dc, npm install dopo install/update); dipendenze Node verificate presenti su ENTRAMBE le macchine in questa run (Linux; Mac via ssh — node_modules/pptxgenjs e jszip presenti, installati dalla stessa sessione interattiva odierna prima della chiusura, checkpoint 23:04 npm-install-Mac-29-packages-verificato; probe indipendente di questa run conferma); upstream sotto soglia di ricorrenza, 1 sessione osservata (guard #3) (weekly review)"
 reference: "/tmp/opencode/deck-qa (ricevuta con build rc 2) e /tmp/opencode/deck-qa2 (post-fix, 3/3 stadi accettati)"
 commands_verified: "run: present.py finalize → stadio build rc 2, Error: missing dependency pptxgenjs or jszip. Run the repository setup before building; run: npm install --no-audit --no-fund → 34 packages in 3s; run: finalize → build rc 0 e deck 36 KB; run: git status in ~/.agents → node_modules non tracciato (gitignore della skill)"
 next_actor: "review"

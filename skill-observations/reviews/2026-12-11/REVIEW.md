@@ -2,9 +2,13 @@
 
 Run schedulata (`weekly-skill-review.timer`, fired 23:02:19 CET, modalità
 scheduled-autonomous). Sessione `Defaul_Opencode_Project`, modello glm-5.3.
-Il record interattivo di stasera (`decision-list.md`, mai giunto ad apply:
-nessun timestamp, nessun REVIEW.md) è stato letto come lead e riverificato
-punto per punto su fonti fresche; le divergenze trovate sono in Log integrity.
+Il record interattivo di stasera (`decision-list.md`) ha completato l'apply
+approvato in forma selettiva (2 righe L1 + 2 fatti L2 + npm install Mac +
+registrazione timer su entrambe le macchine + #11 loggata, checkpoint 23:04)
+ma si è chiuso prima del bookkeeping: status mai scritti (#1/#5/#6 ancora
+open al mio scan delle 23:03), nessun REVIEW.md, timestamp mai. Questa run
+ha riverificato ogni punto su fonti fresche e completato il bookkeeping; la
+riconciliazione sul Mac è in Log integrity.
 
 Updated skills (3 osservazioni actioned, 0 principi applicati — tutti e 13
 già attivi, nessuno nuovo o modificato):
@@ -37,7 +41,8 @@ Workspace files scritti direttamente (owner: la review): `activation-tiers.txt`
   ricorrenza (guard #3: 1 sessione finora).
 - #6 — presentation-skill npm deps — regola già in L1+L2
   (`mem:31854de940e901dc`); dipendenze Node verificate presenti su Linux E
-  Mac (probe ssh: `node_modules/pptxgenjs` e `jszip`); upstream sotto soglia
+  Mac (probe ssh: `node_modules/pptxgenjs` e `jszip`; installate dalla
+  sessione interattiva stessa prima della chiusura); upstream sotto soglia
   (1 sessione osservata).
 
 corrected on apply: none.
@@ -102,10 +107,15 @@ none.
   validate 4) → 16 OK; dashboards FAIL (artefatto, #11), math-pdf-to-md FAIL
   (artefatto, #12 nuova), diagrams FAIL (citazione, staged e risolta).
   L'under-scoping del pass precedente nascondeva due difetti reali.
-- Correzione sul record interattivo: il claim "node_modules assente sul Mac"
-  (D1) era sbagliato — probe ssh di questa run trova `pptxgenjs` e `jszip`
-  presenti; la "ricorrenza confermata su 2 ambienti" per #6 decade a
-  1 sessione osservata (principio attivo #10: fetch the instance).
+- Riconciliazione col record interattivo (Mac, #6): il claim "node_modules
+  assente sul Mac" (D1, 22:56) era vero quando scritto; la stessa sessione
+  interattiva ha eseguito l'install prima di chiudere (checkpoint 23:04,
+  "npm install Mac 29 packages verificato"), morendo però prima delle
+  scritture di status. Il probe ssh indipendente di questa run conferma
+  `pptxgenjs` e `jszip` presenti; la "ricorrenza confermata su 2 ambienti"
+  decade a 1 sessione osservata con frizione (guard #3). Principi attivi
+  applicati: #9 (baseline misurata prima di attribuire) e #10 (fetch the
+  instance).
 - Inbox/run-output: nessuno configurato (blocco attivazione: output `none`).
   Canale feedback MEMORY.md: letto, 0 item non rappresentati nel log.
 - Wrapper servizio: parent bash TERM'inato a 23:03:15 (journal:

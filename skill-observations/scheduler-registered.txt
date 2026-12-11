@@ -1,3 +1,4 @@
 2026-12-11
 /home/frankel/.agents
 weekly-skill-review.timer (systemd user, Mon 09:00, Persistent, RandomizedDelaySec=10min) — verificato: systemctl --user list-timers lo lista (last fire 2026-12-11 23:02:19 = la run corrente); prompt = scheduled-task-draft.md, restates none
+Mac: com.user.weekly-skill-review LaunchAgent verificato via ssh launchctl list (caricato, last exit 0, plist in ~/Library/LaunchAgents) — probe di questa run
