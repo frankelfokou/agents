@@ -1,7 +1,7 @@
 ---
 id: 6
 title: "presentation-skill: the skills.sh install route copies files but not the Node renderer dependencies — build fails until npm install runs in the skill folder"
-status: open
+status: actioned
 type: open-source
 skill: [presentation-skill]
 proposes_skill: []
@@ -11,8 +11,8 @@ area: "scripts/build_deck_pptxgenjs.js — dipendenze del renderer Node post-ins
 date: 2026-12-11
 session_context: "Batteria di test end-to-end su richiesta utente: finalize di un deck di prova subito dopo l'installazione npx"
 parked_until:
-resolved:
-resolution:
+resolved: 2026-12-11
+resolution: "presentation-skill: applied — riga L1 promossa dal fatto L2 31854de940e901dc (npm install dopo ogni install/update) e node_modules installato e verificato sul Mac (29 packages, require.resolve OK, ricorrenza 2 macchine); bozza upstream non richiesta in review 2026-12-11 (utente: nessun contatto upstream)"
 reference: "/tmp/opencode/deck-qa (ricevuta con build rc 2) e /tmp/opencode/deck-qa2 (post-fix, 3/3 stadi accettati)"
 commands_verified: "run: present.py finalize → stadio build rc 2, Error: missing dependency pptxgenjs or jszip. Run the repository setup before building; run: npm install --no-audit --no-fund → 34 packages in 3s; run: finalize → build rc 0 e deck 36 KB; run: git status in ~/.agents → node_modules non tracciato (gitignore della skill)"
 next_actor: "review"

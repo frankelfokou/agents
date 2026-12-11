@@ -36,3 +36,4 @@
 2026-12-11 22:49 [Defaul_Opencode_Project] task: sync-doctor v4 — processo non bloccato (sessione Mac 22:21-22:36 rc=0, diagnosi corretta); falsi rossi da log error-only eliminati con doppio orizzonte temporale (parser awk testato GNU+BSD: 1 0 3 1); Decisione 2 ESCALATION eseguita (branch merged eliminato da origin+Linux+Mac); run Linux 9/9 verde rc=0
 2026-12-11 23:02 loaded task-observer — 1 open observations
 2026-12-11 23:02 [Defaul_Opencode_Project] session-start scan: files=11 parsed=11 principles=13
+2026-12-11 23:03 [Defaul_Opencode_Project] session-start scan: files=11 parsed=11 principles=13

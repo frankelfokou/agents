@@ -1,7 +1,7 @@
 ---
 id: 5
 title: "web-artifacts-builder scaffold fails its own bundler: index.html references /favicon.svg, which Parcel resolves at project root"
-status: open
+status: actioned
 type: open-source
 skill: [web-artifacts-builder]
 proposes_skill: []
@@ -11,8 +11,8 @@ area: "scripts/init-artifact.sh + scripts/bundle-artifact.sh — scaffold e bund
 date: 2026-12-11
 session_context: "Batteria di test end-to-end su richiesta utente: scaffold e bundle di un progetto React+shadcn di prova"
 parked_until:
-resolved:
-resolution:
+resolved: 2026-12-11
+resolution: "web-artifacts-builder: applied — workaround operativo registrato in memoria L2 (88ad9c5b670ec9f9), prima del primo bundle rimuovere il riferimento favicon o copiare public/favicon.svg alla root; upstream differita per guard #3 (ricorrenza 1 sessione, si ripropone alla prossima review)"
 reference: "/tmp/opencode/wa-test (progetto di prova) e /tmp/opencode/wa-test/bundle.html (268 KB, prodotto dopo il workaround)"
 commands_verified: "run: init-artifact.sh wa-test → progetto completo (components.json, node_modules, pnpm-lock); run: bundle-artifact.sh → exit 2, @parcel/resolver-default Cannot load file './favicon.svg' in './' con public/favicon.svg presente su disco; run: sed per rimuovere il riferimento + bundle-artifact.sh → bundle.html 268 KB"
 next_actor: "review"
