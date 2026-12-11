@@ -15,3 +15,4 @@
 2026-12-11 22:28 [Default_Opencode_Project] session start 4-5: activation=ok (blocco AGENTS.md presente) concurrency=ok (una osservazione per file)
 2026-12-11 22:37 [Defaul_Opencode_Project] session start: 1 storage=ok 2 scan=files 10 parsed 10 3 review=last never, marker absent 6 staged=none 7 log=10 entries; 4-5 appended by the session
 2026-12-11 22:49 [Defaul_Opencode_Project] session start 4-5: activation=ok(blocco-AGENTS.md) concurrency=ok(entry-per-file)
+2026-12-11 23:02 [Defaul_Opencode_Project] session start: 1 storage=ok 2 scan=files 11 parsed 11 3 review=last never, marker absent 6 staged=none 7 log=11 entries; 4-5 appended by the session
