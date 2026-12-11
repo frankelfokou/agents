@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+#
+# weekly-skill-review — run schedulata della review delle osservazioni skill.
+#
+# Parte dal prompt in ~/.agents/skill-observations/scheduled-task-draft.md,
+# che NON ristata la procedura (la procedura vive nella skill task-observer,
+# che la run carica da sola). Modello: pro del giorno da agents/planner.md
+# (lo tiene aggiornato l'autoswitch). Modalità scheduled-autonomous: le
+# modifiche van su copie staged, mai sui file live.
+# Guard portabile 45 min (niente timeout(1) su macOS); su Linux vince prima
+# il TimeoutStartSec dell'unità systemd.
+set -u
+
+PROG=weekly-skill-review
+AGENTS="$HOME/.agents"
+PROMPT_FILE="$AGENTS/skill-observations/scheduled-task-draft.md"
+[ -f "$PROMPT_FILE" ] || { printf '%s: prompt assente (%s)\n' "$PROG" "$PROMPT_FILE"; exit 1; }
+PROMPT=$(cat "$PROMPT_FILE")
+
+MODEL=$(sed -n 's/^model:[[:space:]]*//p' "$HOME/.config/opencode/agents/planner.md" 2>/dev/null | head -1 | tr -d '[:space:]')
+[ -n "$MODEL" ] || { printf '%s: modello pro del giorno non risolvibile (planner.md)\n' "$PROG"; exit 1; }
+
+PROJECT="$HOME/Documents/Defaul_Opencode_Project"
+[ -d "$PROJECT" ] || PROJECT="$HOME/Documents/Default_Opencode_Project"
+cd "$PROJECT" 2>/dev/null || cd "$HOME"
+
+LOG="${XDG_STATE_HOME:-$HOME/.local/state}/weekly-skill-review.log"
+printf '%s %s: run schedulata (modello %s)\n' "$(date '+%F %T')" "$PROG" "$MODEL" >> "$LOG"
+opencode service start >/dev/null 2>&1 || true
+
+opencode run "$PROMPT" --model "$MODEL" --format json --auto --archived >> "$LOG" 2>&1 &
+AGENT_PID=$!
+( sleep 2700; kill "$AGENT_PID" 2>/dev/null ) &
+GUARD_PID=$!
+wait "$AGENT_PID"
+RC=$?
+kill "$GUARD_PID" 2>/dev/null
+printf '%s %s: completata rc=%d\n' "$(date '+%F %T')" "$PROG" "$RC" >> "$LOG"
+exit $RC

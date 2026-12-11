@@ -27,6 +27,8 @@
 - **Tipo di presentazione** — Deck .pptx nuovo con QA → presentation-skill; modifica/estrazione .pptx esistente → pptx; presentazione web/HTML o pptx→web → frontend-slides; poster/arte statica → canvas-design. Confine fuori dai payload (npx-clean): le descrizioni collidono, decide questa riga. <!-- mem:14c2481578f189cd -->
 - **Risposta come artifact** — Analisi/confronti/processi/dati → pagina interattiva (artifact nativo `artifact_create`, fallback tab browser in-app); chat = solo sommario. Produttori: archify (proactive), ui-kit/dashboards, frontend-slides, canvas-design, web-artifacts-builder, diagram-design. Brand: `ui-kit/DESIGN.md`; archify senza update-check di rete. <!-- mem:8c46f4941ad8c1b8 -->
 - **Mappa del codice** — App tua → floorplan (mappa + health check + recent work); codebase da studiare fino alle funzioni → understand-anything (grafo .ua, onboarding, diff, domini); da comunicare → archify. Pipeline: capire con floorplan/understand → archify renderizza l'artefatto. Ask bar floorplan senza CLI claude/codex: le domande passano dall'agente in chat. <!-- mem:70dabbca8f6c9aeb -->
+- **Attivazione skill ambientali su OpenCode: i tre tier sempre-caricati (AGENTS.md + plugin + payload npx)** — Attivazione skill ambientali su OpenCode — tier always-on: blocco in AGENTS.md user-scope + plugin auto-caricato in ~/.config/opencode/plugins (hook prompt + instructions.entry.put, senza registrazione); ogni adattamento locale vive FUORI dal payload npx, che l'update riscrive. <!-- mem:5699383f42d5cb5e -->
+
 
 
 
@@ -47,6 +49,8 @@
 - **gitleaks blocca git-sync sui payload delle skill npx** — I payload skill npx contengono chiavi di esempio → gitleaks blocca la commit e git-sync si ferma in silenzio. Fix: `.gitleaksignore` coi fingerprint (rigenera dopo ogni skills update); mai skip_hooks. Sintomo: auto-commit che non appaiono. <!-- mem:272d5d6be4e288e9 -->
 - **git-sync-rs: branch di conflitto che non torna a main = stallo silenzioso** — Un branch `git-sync/*` attivo da giorni = stallo silenzioso: le scritture della macchina non raggiungono mai origin. Diagnosi via `~/.local/state/git-sync-rs.log`; ripristino con merge esplicito di origin/main (union per MEMORY.md, lock→sovrainsieme, payload→più recente), mai reset --hard. <!-- mem:8bf877a992aaf82a -->
 - **sync-doctor: RED sticky dopo un fix — tail -60 su log error-only, hook gitleaks in core.hooksPath** — sync-doctor "commit fallita" è tail -60 su un log error-only (git-sync-rs non logga i successi): dopo un fix vero il RED resta acceso 2-6 h e le run orarie invocano agenti a vuoto; anche "log attivo 45 min" dà falso rosso col log muto. Prima di riparare: prove fresche (commit auto recenti, `gitleaks dir` exit 0). L'hook gitleaks sta in `core.hooksPath` (~/.config/git/hooks), non nel repo. Dettagli ... <!-- mem:a969245affcb8551 -->
+- **Skill npx con runtime Node: npm install dopo ogni update** — Skill npx con runtime Node (presentation-skill): la via skills.sh copia i file ma non le dipendenze — dopo ogni install/update `npm install --no-audit --no-fund` nella cartella della skill (node_modules gitignored, git-sync pulito). <!-- mem:31854de940e901dc -->
+
 
 
 
