@@ -8,3 +8,4 @@
 0008-viz-default-structural.md
 0009-quality-integration-moves.md
 0010-sync-stall-incident.md
+0011-dashboards-validator-pycache.md
