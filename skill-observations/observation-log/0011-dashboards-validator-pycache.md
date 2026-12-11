@@ -17,7 +17,7 @@ reference: "skill-observations/reviews/2026-12-11/decision-list.md (sezione D4)"
 commands_verified: "run: python3 ~/.agents/skills/task-observer/scripts/validate-skill-bundle.py ~/.agents/skills/dashboards -> FAIL (build artefact tiers/t3-streamlit/__pycache__/wb.cpython-315.pyc); run: stesso comando su visuals, ui, skill-doctor -> OK (stessa run)"
 next_actor: "review"
 use_evidence:
-escalated: "- 2026-12-11 pulizia dell'artefatto (rm della sola __pycache__, rigenerabile, nessun contenuto toccato) chiesta in review e non selezionata nell'approvazione selettiva; riproporre come scelta binaria alla prossima review"
+escalated: "- 2026-12-11 pulizia dell'artefatto (rm della sola __pycache__, rigenerabile, nessun contenuto toccato) chiesta in review e non selezionata nell'approvazione selettiva; riproporre come scelta binaria alla prossima review; - 2026-12-11 (review schedulata) scelta binaria riproposta e allargata alla classe — ripulire i __pycache__ da dashboards e math-pdf-to-md (osservazione 0012)? raccomandato sì — cache rigenerabile, nessun contenuto toccato, il validatore ripasserebbe"
 ---
 
 **Issue:** validate-skill-bundle.py su `~/.agents/skills/dashboards` (skill di casa,
