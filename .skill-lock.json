@@ -1,6 +1,37 @@
 {
   "dismissed": {},
   "skills": {
+    "archify": {
+      "installedAt": "2026-12-11T19:56:46.219Z",
+      "skillFolderHash": "",
+      "source": "archify.si",
+      "sourceBaseUrl": "https://archify.si",
+      "sourceType": "well-known",
+      "sourceUrl": "https://archify.si/.well-known/agent-skills/archify.4a17373c724aec1ee821e07f3516941d7c378639f82d75253091805aee0e1877.zip",
+      "updatedAt": "2026-12-11T19:56:46.219Z",
+      "wellKnownDigest": "sha256:4a17373c724aec1ee821e07f3516941d7c378639f82d75253091805aee0e1877"
+    },
+    "archify-pr": {
+      "installedAt": "2026-12-11T19:56:46.223Z",
+      "skillFolderHash": "",
+      "source": "archify.si",
+      "sourceBaseUrl": "https://archify.si",
+      "sourceType": "well-known",
+      "sourceUrl": "https://archify.si/.well-known/agent-skills/archify-pr.d0e4ef9eabb6d74a5fca4bb50182e5acbc61019b2c5636cd930bf53b127f5422.zip",
+      "updatedAt": "2026-12-11T19:56:46.223Z",
+      "wellKnownDigest": "sha256:d0e4ef9eabb6d74a5fca4bb50182e5acbc61019b2c5636cd930bf53b127f5422"
+    },
+    "canvas-design": {
+      "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+      "installedAt": "2026-12-11T19:07:22.747Z",
+      "pluginName": "example-skills",
+      "skillFolderHash": "95095faaee2ea943e85a5d1d562fde06841e835e",
+      "skillPath": "skills/canvas-design/SKILL.md",
+      "source": "anthropics/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/anthropics/skills.git",
+      "updatedAt": "2026-12-11T19:07:22.747Z"
+    },
     "diagram-design": {
       "commit": "00d7c9184b119eb91205d659e19917bd97c5720e",
       "installedAt": "2026-12-08T04:51:23.560Z",
@@ -10,6 +41,26 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/cathrynlavery/diagram-design.git",
       "updatedAt": "2026-12-10T23:04:07.000Z"
+    },
+    "floorplan": {
+      "commit": "94f81b463b7617e06d873ac71323ce71644c8399",
+      "installedAt": "2026-12-11T20:21:03.140Z",
+      "skillFolderHash": "28637af0ac9175cd5e26224846e2464b62f86835",
+      "skillPath": "skills/floorplan/SKILL.md",
+      "source": "haydenschmitty/floorplan",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/haydenschmitty/floorplan.git",
+      "updatedAt": "2026-12-11T20:21:03.140Z"
+    },
+    "frontend-slides": {
+      "commit": "9906a34d640d2111f724544cbc50f7f130569ae1",
+      "installedAt": "2026-12-11T19:07:19.248Z",
+      "skillFolderHash": "9906a34d640d2111f724544cbc50f7f130569ae1",
+      "skillPath": "SKILL.md",
+      "source": "zarazhangrui/frontend-slides",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/zarazhangrui/frontend-slides.git",
+      "updatedAt": "2026-12-11T19:07:19.248Z"
     },
     "openspec": {
       "installedAt": "2026-11-28T21:48:25.868Z",
@@ -80,6 +131,137 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/Fission-AI/OpenSpec.git",
       "updatedAt": "2026-11-28T21:48:25.868Z"
+    },
+    "presentation-skill": {
+      "commit": "efd899c5ddf866af2ce0001c4c9340af775d4d55",
+      "installedAt": "2026-12-11T19:07:11.443Z",
+      "skillFolderHash": "efd899c5ddf866af2ce0001c4c9340af775d4d55",
+      "skillPath": "SKILL.md",
+      "source": "siril9/presentation-skill",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/siril9/presentation-skill.git",
+      "updatedAt": "2026-12-11T19:07:11.443Z"
+    },
+    "task-observer": {
+      "commit": "407f62489d7553c67e7579c4f16ecd20f05371c2",
+      "installedAt": "2026-12-11T18:27:41.773Z",
+      "skillFolderHash": "2fd582603d5fade836d0023073964e6348086217",
+      "skillPath": "skills/task-observer/SKILL.md",
+      "source": "rebelytics/one-skill-to-rule-them-all",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/rebelytics/one-skill-to-rule-them-all.git",
+      "updatedAt": "2026-12-11T18:27:41.773Z"
+    },
+    "test-driven-development": {
+      "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "installedAt": "2026-12-11T20:49:22.119Z",
+      "skillFolderHash": "847144cf0824095922c0d4875648b9fa74877e1a",
+      "skillPath": "skills/test-driven-development/SKILL.md",
+      "source": "obra/superpowers",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/obra/superpowers.git",
+      "updatedAt": "2026-12-11T20:49:22.119Z"
+    },
+    "understand": {
+      "commit": "772c02e7e29f686adeb863a6424ad34d119bc8bc",
+      "installedAt": "2026-12-11T20:21:12.676Z",
+      "skillFolderHash": "56f9c84eb6ad846a830ba17e87ce134574c9c386",
+      "skillPath": "understand-anything-plugin/skills/understand/SKILL.md",
+      "source": "Egonex-AI/Understand-Anything",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/Egonex-AI/Understand-Anything.git",
+      "updatedAt": "2026-12-11T20:21:12.676Z"
+    },
+    "understand-chat": {
+      "commit": "772c02e7e29f686adeb863a6424ad34d119bc8bc",
+      "installedAt": "2026-12-11T20:21:12.682Z",
+      "skillFolderHash": "bae3c467b630980e98641995c3b5221033f1af53",
+      "skillPath": "understand-anything-plugin/skills/understand-chat/SKILL.md",
+      "source": "Egonex-AI/Understand-Anything",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/Egonex-AI/Understand-Anything.git",
+      "updatedAt": "2026-12-11T20:21:12.682Z"
+    },
+    "understand-dashboard": {
+      "commit": "772c02e7e29f686adeb863a6424ad34d119bc8bc",
+      "installedAt": "2026-12-11T20:21:12.684Z",
+      "skillFolderHash": "821cae0a62c5e4f86018f72f034159770ce82129",
+      "skillPath": "understand-anything-plugin/skills/understand-dashboard/SKILL.md",
+      "source": "Egonex-AI/Understand-Anything",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/Egonex-AI/Understand-Anything.git",
+      "updatedAt": "2026-12-11T20:21:12.684Z"
+    },
+    "understand-diff": {
+      "commit": "772c02e7e29f686adeb863a6424ad34d119bc8bc",
+      "installedAt": "2026-12-11T20:21:12.686Z",
+      "skillFolderHash": "61b952946f0391a63552c1b3df80714cfc354e0d",
+      "skillPath": "understand-anything-plugin/skills/understand-diff/SKILL.md",
+      "source": "Egonex-AI/Understand-Anything",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/Egonex-AI/Understand-Anything.git",
+      "updatedAt": "2026-12-11T20:21:12.686Z"
+    },
+    "understand-domain": {
+      "commit": "772c02e7e29f686adeb863a6424ad34d119bc8bc",
+      "installedAt": "2026-12-11T20:21:12.687Z",
+      "skillFolderHash": "c3dd3ff8f75e46271a551fc7fcb20c071ce6a7d4",
+      "skillPath": "understand-anything-plugin/skills/understand-domain/SKILL.md",
+      "source": "Egonex-AI/Understand-Anything",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/Egonex-AI/Understand-Anything.git",
+      "updatedAt": "2026-12-11T20:21:12.687Z"
+    },
+    "understand-explain": {
+      "commit": "772c02e7e29f686adeb863a6424ad34d119bc8bc",
+      "installedAt": "2026-12-11T20:21:12.688Z",
+      "skillFolderHash": "39341fa100bad0bd4b3f3fa6e6805a59359325e3",
+      "skillPath": "understand-anything-plugin/skills/understand-explain/SKILL.md",
+      "source": "Egonex-AI/Understand-Anything",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/Egonex-AI/Understand-Anything.git",
+      "updatedAt": "2026-12-11T20:21:12.688Z"
+    },
+    "understand-knowledge": {
+      "commit": "772c02e7e29f686adeb863a6424ad34d119bc8bc",
+      "installedAt": "2026-12-11T20:21:12.689Z",
+      "skillFolderHash": "1b837bdc251b653f46d6e4f7e00dc0e347287295",
+      "skillPath": "understand-anything-plugin/skills/understand-knowledge/SKILL.md",
+      "source": "Egonex-AI/Understand-Anything",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/Egonex-AI/Understand-Anything.git",
+      "updatedAt": "2026-12-11T20:21:12.689Z"
+    },
+    "understand-onboard": {
+      "commit": "772c02e7e29f686adeb863a6424ad34d119bc8bc",
+      "installedAt": "2026-12-11T20:21:12.692Z",
+      "skillFolderHash": "fc03d9eef0516290d73e883b6048eaeeba9cc165",
+      "skillPath": "understand-anything-plugin/skills/understand-onboard/SKILL.md",
+      "source": "Egonex-AI/Understand-Anything",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/Egonex-AI/Understand-Anything.git",
+      "updatedAt": "2026-12-11T20:21:12.692Z"
+    },
+    "verification-before-completion": {
+      "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "installedAt": "2026-12-11T20:49:22.126Z",
+      "skillFolderHash": "a4cb0b69aaefeab540947a7f1642bdaad810e37a",
+      "skillPath": "skills/verification-before-completion/SKILL.md",
+      "source": "obra/superpowers",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/obra/superpowers.git",
+      "updatedAt": "2026-12-11T20:49:22.126Z"
+    },
+    "web-artifacts-builder": {
+      "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+      "installedAt": "2026-12-11T19:57:18.956Z",
+      "pluginName": "example-skills",
+      "skillFolderHash": "821b94f16c123d5f12e4e72eda9f7a162e2698f6",
+      "skillPath": "skills/web-artifacts-builder/SKILL.md",
+      "source": "anthropics/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/anthropics/skills.git",
+      "updatedAt": "2026-12-11T19:57:18.956Z"
     }
   },
   "version": 3

@@ -39,6 +39,7 @@ Path relativi a questa skill, così valgono su Linux e macOS.
 | Catalogo anti-pattern | [references/anti-patterns.md](references/anti-patterns.md) — se il risultato "sembra AI" |
 | Flusso di brandizzazione | [references/brand.md](references/brand.md) |
 | Misura della qualità | [references/review.md](references/review.md) |
+| DESIGN.md (brand di casa) | [../../ui-kit/DESIGN.md](../../ui-kit/DESIGN.md) — contratto in formato Stitch, 9 sezioni; sorgente dei valori: `tokens/tokens.css` |
 | Installer | [../../ui-kit/install.sh](../../ui-kit/install.sh) — `install.sh <base> <progetto> [--brand <brand.json>]` |
 | Token DTCG + build | [../../ui-kit/tokens/](../../ui-kit/tokens/build.py) — `build.py` genera `tokens.css` |
 | CSS di densità | [../../ui-kit/base.css](../../ui-kit/base.css) — si carica dopo il framework |
@@ -107,6 +108,25 @@ estratti dai file e non a occhio, `build.py --strict` che esce 1 sotto 4.5:1.
 
 Il flusso completo (9 passi), il caso "il marchio non esiste online" e l'uso del
 logo nell'interfaccia stanno in [references/brand.md](references/brand.md).
+
+**Il brand viaggia anche fuori dagli tool interni.** Deck `.pptx`
+(presentation-skill), presentazioni HTML (frontend-slides) e poster
+(canvas-design) non passano da `install.sh`: quando uno di questi artifact
+deve avere il look di casa, i token di `ui-kit/tokens/tokens.css` si mappano
+a mano, una volta:
+
+| Artifact | Mappatura dei token |
+|---|---|
+| deck `.pptx` | `--color-*` → palette del `deck_style`; font **per nome** (Inter / JetBrains Mono): nel file il font è un riferimento, chi non li ha installati vede il fallback — dichiarane uno leggibile |
+| presentazione HTML | `:root` = i `--color-*` copiati + font self-hosted da `ui-kit/fonts/`, niente CDN |
+| poster / arte | la palette parte dai token semantici; i font da `canvas-fonts/` o `ui-kit/fonts/` |
+
+Un solo brand per artifact: o i token di casa o il brand di un'azienda dal
+flusso qui sopra, mai entrambi miscelati. Se il brand cambia, si rigenera
+`tokens.css` con `build.py` e l'artifact si ricostruisce dalla sua sorgente
+(`outline.json`, HTML), non si ritocca il finito. I pavimenti di leggibilità
+della skill di destinazione (per i deck: titoli ≥28 pt, corpo ≥16 pt) vincono
+sulla palette.
 
 ## 3. Revisione misurata
 

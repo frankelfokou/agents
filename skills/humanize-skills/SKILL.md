@@ -267,6 +267,10 @@ paragraph").
 
 - `references/core-rules.md` — universal surface pass
 - `references/structural-pass.md` — the six discourse-level audits
+- `references/concision.md` — craft layer (it/en, derived from Strunk 1918,
+  public domain): five composition rules — active voice, positive form,
+  concrete language, related words together, emphatic end — applied after the
+  surface pass when the request is about tightness/strength, never at startup
 - `references/voice-calibration.md` — how to build (and how not to build) a voice
   profile
 - `references/prose-benchmarks.md` — positive targets for the final check
@@ -319,4 +323,6 @@ paragraph").
 
 <!-- adattamento-opencode (2026-11-25): modifiche locali per il consolidamento della skill `humanizer` —
      (1) punto 8 in "Precedence when layers conflict" e (2) voce `patterns-catalog.md` in "Reference index".
-     Il catalogo vive in references/patterns-catalog.md con la sua provenienza MIT. Riapplicare dopo un aggiornamento upstream. -->
+     Il catalogo vive in references/patterns-catalog.md con la sua provenienza MIT. Riapplicare dopo un aggiornamento upstream.
+     Aggiornamento 2026-12-11: (3) voce `concision.md` in "Reference index" + file references/concision.md
+     (Strunk 1918, pubblico dominio; il file è nuovo, il puntatore va riapplicato). -->

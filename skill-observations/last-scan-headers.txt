@@ -1,0 +1,189 @@
+# 0001-opencode-port-activation-tiers.md
+id: 1
+title: "DECIDED: OpenCode port: auto-loaded plugin + AGENTS.md block are the activation tiers; all adaptation lives outside the npx-managed payload"
+status: open
+type: open-source
+skill: [task-observer]
+proposes_skill: []
+target_file: []
+siblings_checked: "skill-management set (no registry yet): skill-doctor — excluded (skill-doctor/SKILL.md, sezioni Comando e Limiti: report CLI on-demand sul database delle sessioni, nessun layer di attivazione always-on da portare)"
+area: "references/environments.md — activation tiers and environment mappings for non-Claude hosts"
+date: 2026-12-11
+session_context: "Prima installazione e adattamento OpenCode di task-observer v3.14.0 (install session); backfill pass su 28 skill installate"
+parked_until:
+resolved:
+resolution:
+reference: "/home/frankel/.config/opencode/plugins/task-observer-activation.ts e /home/frankel/.config/opencode/AGENTS.md (sezione task-observer activation)"
+commands_verified: "run: grep per adversarial, loopguard, rtk, openspec-context in ~/.config/opencode/opencode.json → nessuna corrispondenza (exit 1), i 4 plugin .ts locali girano senza registrazione (verifica empirica su questa installazione, non sui docs); NOT RUN: l'iniezione del plugin nuovo — richiede opencode service restart, che chiuderebbe la sessione che scrive questa entry"
+next_actor: "review"
+use_evidence:
+escalated:
+---
+# 0002-routing-boundary-installer-skills.md
+id: 2
+title: "Routing boundary for installer-managed skills with colliding descriptions lives in the always-loaded instruction layer, never in the payloads"
+status: actioned
+type: internal
+skill: [presentation-skill, pptx, frontend-slides, canvas-design]
+proposes_skill: []
+target_file: []
+siblings_checked: "presentation family (skill-observations/skill-families.md, dichiarato 2026-12-11): pptx, frontend-slides — inclusi come target; visual-art family: canvas-design incluso, gli altri membri (diagram-design, diagrams, drawio, mermaid, visuals) esclusi (il routing dei diagrammi è già coperto dalla riga L1 Tipo di diagramma, verificata in MEMORY.md Convenzioni)"
+area: "routing fra skill di presentazione; descrizioni in collisione sul dominio deck/slides"
+date: 2026-12-11
+session_context: "Analisi di 7 skill candidate su richiesta utente; 3 installate via npx (presentation-skill, frontend-slides, canvas-design), 3 rifiutate come già coperte, theme-factory esclusa per sovrapposizione con i preset delle prime due"
+parked_until:
+resolved: 2026-12-11
+resolution: "presentation-skill: applied (confine nella riga L1 mem:14c2481578f189cd); pptx: applied; frontend-slides: applied; canvas-design: applied; confine dichiarato in skill-observations/skill-families.md, payload intonsi"
+reference:
+commands_verified: "run: skill-doctor → presentation-skill 314 B/step, frontend-slides 311, canvas-design 289, pptx 191 (n=4, 2026-12-11); run: python3 scripts/present.py doctor → tutte le dipendenze presenti in user-site, versioni più nuove dei pin della skill; NOT RUN: build completo di prova (nessun deck richiesto in questa sessione)"
+next_actor:
+use_evidence:
+escalated:
+---
+# 0003-pattern-absorption-house-skills.md
+id: 3
+title: "House skills absorb the generic patterns behind two rejected third-party skills: brand application and Strunk craft rules"
+status: actioned
+type: internal
+skill: [ui, humanize-skills]
+proposes_skill: []
+target_file: []
+siblings_checked: "visual-art family (skill-observations/skill-families.md): per il brand gli altri membri (diagram-design, diagrams, drawio, mermaid, visuals, canvas-design) esclusi (il brand di casa viaggia via token DTCG di ui-kit, non via profilo diagramma: verificato in ui-kit/README.md e tokens/tokens.css); humanize-skills: nessuna famiglia (unica skill di scrittura installata); brand-guidelines e write-concisely valutate e rifiutate come skill (contenuto Anthropic-specifico, Strunk EN-specifico)"
+area: "brandizzazione di artifact non-HTML (deck, HTML, poster); layer di mestiere della prosa in humanize"
+date: 2026-12-11
+session_context: "Confronto su richiesta utente dopo l'analisi delle 7 skill candidate: brand-guidelines vs ui-kit e write-concisely vs humanize-skills; entrambi i pattern generici assorbiti nelle skill di casa su ordine esplicito"
+parked_until:
+resolved: 2026-12-11
+resolution: "ui: applied (blocco il brand viaggia in SKILL.md sezione 2); humanize-skills: applied (references/concision.md nuovo, puntatore in Reference index, marcatore adattamento esteso)"
+reference: "/home/frankel/.agents/skills/ui/SKILL.md (sezione 2, blocco 'il brand viaggia') e /home/frankel/.agents/skills/humanize-skills/references/concision.md"
+commands_verified: "run: grep -in per active voice/needless/concise/concrete/parallel su humanize references/core-rules.md → 2 regole Strunk gia coperte (5.1 filler, 2.1 negative parallelism), 0 hit per active voice (2026-12-11); run: audit riferimenti post-edit su ui e humanize-skills (il comando seguente) → nessun file referenziato mancante"
+next_actor:
+use_evidence:
+escalated:
+---
+# 0004-artifact-default-response-medium.md
+id: 4
+title: "Default response medium becomes the interactive artifact: native OpenCode channel + archify proactive + house routing"
+status: actioned
+type: internal
+skill: [archify]
+proposes_skill: []
+target_file: ["~/.config/opencode/opencode.json", "~/.config/opencode/AGENTS.md", "~/.agents/ui-kit/DESIGN.md", "~/.agents/skills/ui/SKILL.md"]
+siblings_checked: "artifact-response family (skill-observations/skill-families.md, dichiarata 2026-12-11): tutti i membri (ui, dashboards, frontend-slides, canvas-design, diagram-design, web-artifacts-builder) coperti dalla riga L1 mem:8c46f4941ad8c1b8; archify-pr escluso (companion di archify, offer su PR materiali, non target di questo atto); pptx escluso (produce file .pptx, non risponde in sessione)"
+area: "canale di risposta di default: chat → artifact interattivo"
+date: 2026-12-11
+session_context: "Implementazione su ordine utente del piano di fattibilità in 5 punti: flag nativo, archify+archify-pr via npx, routing L1, DESIGN.md di casa, web-artifacts-builder"
+parked_until:
+resolved: 2026-12-11
+resolution: "archify: applied (npx + [archify explainer: proactive] in AGENTS.md + ARCHIFY_UPDATE_CHECK_DISABLED=1); flag experimental.artifacts via chezmo; routing L1 mem:8c46f4941ad8c1b8; DESIGN.md in ui-kit + puntatore in ui/SKILL.md; web-artifacts-builder installato"
+reference: "/home/frankel/.config/opencode/plugins/task-observer-activation.ts resta il modello: canale attivato via chezmoi, verifica in sessione nuova"
+commands_verified: "run: grep experimental su ~/.config/opencode/opencode.json → flag presente a riga 12 dopo chezmoi apply (2026-12-11); run: du -sh → archify 24M, archify-pr 40K, web-artifacts-builder 52K; NOT RUN: artifact_create — esposto solo dopo opencode service restart, verificabile in sessione nuova"
+next_actor:
+use_evidence:
+escalated:
+---
+# 0005-wab-scaffold-favicon-bug.md
+id: 5
+title: "web-artifacts-builder scaffold fails its own bundler: index.html references /favicon.svg, which Parcel resolves at project root"
+status: open
+type: open-source
+skill: [web-artifacts-builder]
+proposes_skill: []
+target_file: []
+siblings_checked: "artifact-response family (skill-observations/skill-families.md): gli altri membri esclusi (ui/dashboards/frontend-slides/canvas-design/archify/diagram-design producono artifact senza scaffold bundler; il difetto è specifico della pipeline init+bundle di questa skill)"
+area: "scripts/init-artifact.sh + scripts/bundle-artifact.sh — scaffold e bundling al primo avvio"
+date: 2026-12-11
+session_context: "Batteria di test end-to-end su richiesta utente: scaffold e bundle di un progetto React+shadcn di prova"
+parked_until:
+resolved:
+resolution:
+reference: "/tmp/opencode/wa-test (progetto di prova) e /tmp/opencode/wa-test/bundle.html (268 KB, prodotto dopo il workaround)"
+commands_verified: "run: init-artifact.sh wa-test → progetto completo (components.json, node_modules, pnpm-lock); run: bundle-artifact.sh → exit 2, @parcel/resolver-default Cannot load file './favicon.svg' in './' con public/favicon.svg presente su disco; run: sed per rimuovere il riferimento + bundle-artifact.sh → bundle.html 268 KB"
+next_actor: "review"
+use_evidence:
+escalated:
+---
+# 0006-pres-npm-deps-post-install.md
+id: 6
+title: "presentation-skill: the skills.sh install route copies files but not the Node renderer dependencies — build fails until npm install runs in the skill folder"
+status: open
+type: open-source
+skill: [presentation-skill]
+proposes_skill: []
+target_file: []
+siblings_checked: "artifact-response family (skill-observations/skill-families.md): gli altri membri esclusi (ui, dashboards, frontend-slides, canvas-design, diagram-design, archify, web-artifacts-bundle verificato a parte in 0005): nessuno ha dipendenze Node a runtime nel payload; il difetto e' specifico della pipeline di rendering di questa skill)"
+area: "scripts/build_deck_pptxgenjs.js — dipendenze del renderer Node post-installazione"
+date: 2026-12-11
+session_context: "Batteria di test end-to-end su richiesta utente: finalize di un deck di prova subito dopo l'installazione npx"
+parked_until:
+resolved:
+resolution:
+reference: "/tmp/opencode/deck-qa (ricevuta con build rc 2) e /tmp/opencode/deck-qa2 (post-fix, 3/3 stadi accettati)"
+commands_verified: "run: present.py finalize → stadio build rc 2, Error: missing dependency pptxgenjs or jszip. Run the repository setup before building; run: npm install --no-audit --no-fund → 34 packages in 3s; run: finalize → build rc 0 e deck 36 KB; run: git status in ~/.agents → node_modules non tracciato (gitignore della skill)"
+next_actor: "review"
+use_evidence:
+escalated:
+---
+# 0007-code-comprehension-routing.md
+id: 7
+title: "Coordination between archify, floorplan and understand-anything: comprehension vs communication, routed by question type"
+status: actioned
+type: internal
+skill: [archify, floorplan, understand]
+proposes_skill: []
+target_file: []
+siblings_checked: "code-comprehension family (skill-observations/skill-families.md, dichiarata 2026-12-11, confini dalla tabella di confronto ufficiale nel README di floorplan): i tre membri inclusi; satelliti understand-* esclusi (derivano da understand, stessi confini); understand-figma non installata (nessun Figma nel parco casa); diagram-design/diagrams esclusi (diagrammi autoriali, non mappe derivate dal codice)"
+area: "routing fra strumenti codice→visual: confini e pipeline di handoff"
+date: 2026-12-11
+session_context: "Installazione su richiesta utente di floorplan e Understand-Anything (8/9 skill, figma esclusa) e coordinazione con archify gia' installata"
+parked_until:
+resolved: 2026-12-11
+resolution: "archify: applied (routing + famiglia, payload intonso); floorplan: applied (installato 3,0 MB, confine in riga L1 e famiglia); understand: applied (8/9 skill installate, understand-figma esclusa, satelliti dichiarati nella famiglia)"
+reference: "README di floorplan (tabella Floorplan/Archify/Understand Anything) come fonte dei confini; riga L1 mem:70dabbca8f6c9aeb"
+commands_verified: "run: npx skills add haydenschmitty/floorplan → copied, 3,0 MB con scripts+workflow.json; run: npx skills add Egonex-AI/Understand-Anything con 8 --skill → tutte copied, understand 612 KB con pipeline completa (scan-project.mjs, extract-structure.mjs, 17 file .mjs/.py); run: du -sh → payload autosufficienti, nessuna dipendenza Node mancante (floorplan dichiara zero-deps)"
+next_actor:
+use_evidence:
+escalated:
+---
+# 0008-viz-default-structural.md
+id: 8
+title: "Codebase visualization becomes the structural default: AGENTS.md rule + codebase-map plugin, generation consented, use and incremental update automatic"
+status: actioned
+type: internal
+skill: [floorplan, understand, archify]
+proposes_skill: []
+target_file: ["~/.config/opencode/AGENTS.md", "~/.config/opencode/plugins/codebase-map.ts"]
+siblings_checked: "code-comprehension family (skill-observations/skill-families.md): tutti i membri inclusi (archify, floorplan, understand) — il default li copre insieme; satelliti understand-* esclusi (derivano da understand); artifact-response family esclusa (il default riguarda la comprensione della codebase, non il canale di risposta)"
+area: "default comportamentale: mappa della codebase come base delle risposte architetturali"
+date: 2026-12-11
+session_context: "Richiesta utente: rendere la visualizzazione della codebase con floorplan/understand/archify il default e quasi automatico"
+parked_until:
+resolved: 2026-12-11
+resolution: "floorplan: applied (default via sezione AGENTS.md + iniezione plugin); understand: applied (stesso default, offerta una volta per sessione); archify: applied (resta il renderizzatore al punto 3 della regola); plugin codebase-map.ts in chezmoi, attivo al prossimo service restart"
+reference: "~/.config/opencode/AGENTS.md (sezione Visualizzazione codebase come default) e ~/.config/opencode/plugins/codebase-map.ts (pattern del plugin task-observer-activation)"
+commands_verified: "run: chezmoi apply → sezione in AGENTS.md renderizzata (grep 1) e plugin 3626 B in ~/.config/opencode/plugins/; run: find sync-conflict su sorgente → nessuno, Syncthing pausato su entrambe le macchine durante le modifiche e ripreso dopo; NOT RUN: l'iniezione del plugin — carica al prossimo opencode service restart, verificabile in sessione nuova"
+next_actor:
+use_evidence:
+escalated:
+---
+# 0009-quality-integration-moves.md
+id: 9
+title: "Four integration moves for AI-coding/AI-systems principles: promptfoo MCP, superpowers cut of two, house rules (iron laws, ban-list, converge, eval-driven)"
+status: actioned
+type: internal
+skill: [test-driven-development, verification-before-completion]
+proposes_skill: []
+target_file: ["~/.config/opencode/opencode.json", "~/.config/opencode/AGENTS.md"]
+siblings_checked: "superpowers library (skills.sh obra/superpowers, 15 skill): test-driven-development e verification-before-completion incluse; le altre 13 escluse (writing-plans, requesting-code-review, subagent-driven-development e simili collidono con la metodologia builder/planner/reviewer/openspec di casa — due procedure sullo stesso trigger sono procedure in conflitto); systematic-debugging esclusa (la disciplina root-cause e' gia coperta dal protocollo avversario per i problemi ricorrenti, ~/.agents/tools/adversarial-plan)"
+area: "qualita' del codice prodotto: TDD, verifica, ban anti-pattern, converge, eval"
+date: 2026-12-11
+session_context: "Ricerca su richiesta utente (n=4 fonti verificate: promptfoo, SpecKit, instructor, superpowers) e implementazione delle 4 mosse concordate"
+parked_until:
+resolved: 2026-12-11
+resolution: "test-driven-development: applied (npx + iron law in AGENTS.md); verification-before-completion: applied (npx + iron law); il resto nelle regole AGENTS.md (ban-list, converge, eval-driven) e nel server MCP promptfoo in opencode.json, attivo al prossimo service restart"
+reference: "~/.config/opencode/AGENTS.md (sezione Qualita' del codice prodotto) e opencode.json (server MCP promptfoo)"
+commands_verified: "run: npx -y promptfoo@latest --version → 0.127.0 (Node 22.23.4 compatibile); run: npx skills add obra/superpowers con 2 --skill → entrambe copied; run: chezmoi apply → promptfoo a riga 50 di opencode.json, 3 marcatori regole in AGENTS.md, nessun conflitto sync; run: skill-doctor → verification-before-completion 225 B/step, test-driven-development 79 B/step; NOT RUN: il server MCP promptfoo in sessione — carica al prossimo opencode service restart (verifica: opencode api GET /api/mcp deve listarlo)"
+next_actor:
+use_evidence:
+escalated:
+---
