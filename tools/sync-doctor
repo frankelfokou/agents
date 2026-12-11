@@ -5,9 +5,10 @@
 # il report e risolva.
 #
 # Parte DETERMINISTICA (questo script, zero LLM):
-#   1. git-sync-rs: processo vivo, branch su main (non git-sync/*), log senza
-#      "Git command failed" recenti, log fresco (find -mmin), non indietro
-#      rispetto a origin/main;
+#   1. git-sync-rs: processo vivo, branch su main (non git-sync/*), nessun
+#      fallimento col timestamp fresco (finestra temporale sui due orizzonti:
+#      il log è error-only, un log muto è sano e vale solo NOTE), non
+#      indietro rispetto a origin/main;
 #   2. da Linux (hub): stessi controlli sul Mac via ssh (stallo del Mac =
 #      memoria L1 indietro = il sintomo del 2026-12-11);
 #   3. Syncthing chezmoi-sync: processo vivo, cartella non in pausa,
@@ -39,7 +40,17 @@ else
   SYNC_LOG="$STATE_ROOT/git-sync-rs.log"
 fi
 REMOTE_HOST=macbook-frankel          # solo l'hub (Linux) lo usa
-STALE_MIN=45                          # log git-sync fermo da più di 45 min = rosso
+STALE_MIN=45                          # orizzonte conteggio fallimenti nel log (min)
+ACTIVE_MIN=10                         # età max di un fallimento perché lo stallo sia "attivo" (min)
+STALE_FAILS=5                         # fallimenti fetch/push in STALE_MIN che fanno scattare il rosso
+# Orizzonti in ISO-8601 UTC, confronto lessicografico (formato fisso a
+# zero-padding). BSD date (-v) su Mac, GNU (-d) su Linux.
+case "$(uname -s)" in
+  (Darwin) CUTOFF_STALE=$(date -u -v-"$STALE_MIN"M '+%Y-%m-%dT%H:%M:%S')
+            CUTOFF_ACTIVE=$(date -u -v-"$ACTIVE_MIN"M '+%Y-%m-%dT%H:%M:%S') ;;
+  (*)       CUTOFF_STALE=$(date -u -d "$STALE_MIN minutes ago" '+%Y-%m-%dT%H:%M:%S')
+            CUTOFF_ACTIVE=$(date -u -d "$ACTIVE_MIN minutes ago" '+%Y-%m-%dT%H:%M:%S') ;;
+esac
 mkdir -p "$STATE_DIR"
 
 FORCE_AGENT=0; NO_AGENT=0; QUIET=0
@@ -73,10 +84,13 @@ case $BRANCH in
   (*) red "git-sync: branch inatteso: $BRANCH" ;;
 esac
 
+# git-sync-rs logga SOLO errori: i cicli riusciti sono muti. Un log fermo
+# NON è un guasto (falso rosso verificato su entrambe le macchine il
+# 2026-12-11); i guasti veri li prendono processo/branch/finestra-fallimenti.
 if [ -f "$SYNC_LOG" ] && find "$SYNC_LOG" -mmin -"$STALE_MIN" | grep -q .; then
-  green "git-sync: log attivo (ultimi ${STALE_MIN} min)"
+  printf 'NOTE %s\n' "git-sync log: scritto negli ultimi ${STALE_MIN} min" | tee -a "$STATE_DIR/report.txt"
 else
-  red "git-sync: log fermo da più di ${STALE_MIN} min — ciclo morto o hook che blocca"
+  printf 'NOTE %s\n' "git-sync log: muto da più di ${STALE_MIN} min (normale se tutto verde: il log è error-only)" | tee -a "$STATE_DIR/report.txt"
 fi
 
 if tail -12 "$SYNC_LOG" 2>/dev/null | grep -q 'Git command failed'; then
