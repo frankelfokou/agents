@@ -22,7 +22,7 @@ L'ordine di decisione è: cosa deve capire chi guarda → quale strumento lo rac
 | architettura con servizi riconoscibili (AWS, Azure, K8s, onprem) | **questa** | icone ufficiali, il `.py` sta nel diff, PNG deterministico |
 | un diagramma da guardare: gerarchia, un solo accento, brand | **`diagram-design`** | SVG editoriale, check geometrici, profili di brand |
 | flusso, sequenza, stati, ER, quadrant, sankey, gantt, journey, timeline, mindmap | **`mermaid`** | testo modificabile dal lettore, 15 tipi verificati con `mmdc` 11.x |
-| tipo che `diagrams` non ha (Wardley, treemap, Venn, heatmap, service blueprint, event modeling) | **`diagram-design`** | `references/type-<nome>.md` |
+| tipo che `diagrams` non ha (Wardley, treemap, Venn, heatmap, service blueprint, event modeling) | **`diagram-design`** | `diagram-design/references/type-<nome>.md` |
 | ridisegnare in stile un Mermaid/draw.io/PlantUML/Excalidraw esistente | **`diagram-design`** | comandi `import-*` |
 | forme libere da rifinire a mano, mockup | **`drawio`** | `.drawio` editabile |
 
