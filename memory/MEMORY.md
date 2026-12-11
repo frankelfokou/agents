@@ -46,6 +46,8 @@
 - **OpenCode non scopre SKILL.md annidati: le sotto-skill non esistono** — una cartella con `SKILL.md` è _una_ skill e dentro non si cerca altro (verificato: probe in `references/` non annunciato). "Sotto-skill" impossibili: il progressive disclosure si fa con file di reference letti con `read` (sample di max 10 path, mai caricati da soli) o con dispatch `skill(id=...)`. <!-- mem:f0f00d669dc74648 -->
 - **gitleaks blocca git-sync sui payload delle skill npx** — I payload skill npx contengono chiavi di esempio → gitleaks blocca la commit e git-sync si ferma in silenzio. Fix: `.gitleaksignore` coi fingerprint (rigenera dopo ogni skills update); mai skip_hooks. Sintomo: auto-commit che non appaiono. <!-- mem:272d5d6be4e288e9 -->
 - **git-sync-rs: branch di conflitto che non torna a main = stallo silenzioso** — Un branch `git-sync/*` attivo da giorni = stallo silenzioso: le scritture della macchina non raggiungono mai origin. Diagnosi via `~/.local/state/git-sync-rs.log`; ripristino con merge esplicito di origin/main (union per MEMORY.md, lock→sovrainsieme, payload→più recente), mai reset --hard. <!-- mem:8bf877a992aaf82a -->
+- **sync-doctor: RED sticky dopo un fix — tail -60 su log error-only, hook gitleaks in core.hooksPath** — sync-doctor "commit fallita" è tail -60 su un log error-only (git-sync-rs non logga i successi): dopo un fix vero il RED resta acceso 2-6 h e le run orarie invocano agenti a vuoto; anche "log attivo 45 min" dà falso rosso col log muto. Prima di riparare: prove fresche (commit auto recenti, `gitleaks dir` exit 0). L'hook gitleaks sta in `core.hooksPath` (~/.config/git/hooks), non nel repo. Dettagli ... <!-- mem:a969245affcb8551 -->
+
 
 
 
