@@ -1,0 +1,10 @@
+0001-opencode-port-activation-tiers.md
+0002-routing-boundary-installer-skills.md
+0003-pattern-absorption-house-skills.md
+0004-artifact-default-response-medium.md
+0005-wab-scaffold-favicon-bug.md
+0006-pres-npm-deps-post-install.md
+0007-code-comprehension-routing.md
+0008-viz-default-structural.md
+0009-quality-integration-moves.md
+0010-sync-stall-incident.md
