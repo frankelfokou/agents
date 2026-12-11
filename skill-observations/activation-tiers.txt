@@ -1,0 +1,4 @@
+2026-12-11 review — activation tiers (workspace /home/frankel/.agents, scope: user)
+scope: user; covered by: blocco task-observer in ~/.config/opencode/AGENTS.md (sorgente chezmoi private_AGENTS.md.tmpl) + plugin auto-caricato ~/.config/opencode/plugins/task-observer-activation.ts (session.hook prompt + instructions.entry.put, nessuna registrazione in opencode.json, verificato empirico)
+pre-skill line: nomina il batch completo (ls workspace + skill load + skill-load.sh) — OK
+scheduled prompt (review source): nessuna riga nel blocco attivazione — Step 0 offer dovuto alla prossima review
