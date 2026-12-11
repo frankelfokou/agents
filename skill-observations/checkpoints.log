@@ -23,3 +23,4 @@
 2026-12-11 21:44 [Defaul_Opencode_Project] task: ricerca integrazione principi AI-coding/AI-systems (n=4 ricerche, promptfoo+SpecKit+instructor+superpowers verificati); mappa 10 principi: 6 gia coperti dalla stack, 4 gap (eval, structured outputs, ban anti-pattern, TDD-disciplina); proposta consegnata
 2026-12-11 21:50 [Defaul_Opencode_Project] task: 0009 quality-integration-moves (actioned): promptfoo 0.127.0 MCP in opencode.json (restart pending), superpowers 2/15 (76 tok/step), regole AGENTS.md (iron laws, ban-list+linter, converge pre-archive, eval-driven); SpecKit scartato come fork di OpenSpec, 13 skill superpowers escluse per conflitto metodologia
 2026-12-11 21:50 [Defaul_Opencode_Project] session-start scan: files=9 parsed=9 principles=13
+2026-12-11 22:11 [.agents] session-start scan: files=9 parsed=9 principles=13
