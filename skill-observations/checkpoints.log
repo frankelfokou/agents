@@ -24,3 +24,5 @@
 2026-12-11 21:50 [Defaul_Opencode_Project] task: 0009 quality-integration-moves (actioned): promptfoo 0.127.0 MCP in opencode.json (restart pending), superpowers 2/15 (76 tok/step), regole AGENTS.md (iron laws, ban-list+linter, converge pre-archive, eval-driven); SpecKit scartato come fork di OpenSpec, 13 skill superpowers escluse per conflitto metodologia
 2026-12-11 21:50 [Defaul_Opencode_Project] session-start scan: files=9 parsed=9 principles=13
 2026-12-11 22:11 [.agents] session-start scan: files=9 parsed=9 principles=13
+2026-12-11 22:13 [Defaul_Opencode_Project] task: 0010 sync-stall-incident (actioned): batteria cross-macchina completa — gitleaks 192 falsi positivi sbloccati, commit 6a9c6bb (giornata intera) pushato, Mac merge d7a320d e ciclo bidirezionale ripristinato (ac57035 auto macbook in log Linux), batteria Mac: scan identica (files 9 open 3), memoria L1 di oggi presente, present.py ok (deps cp314 senza pin), floorplan scan ok, promptfoo 0.127.0, understand core buildato+verificato su entrambe
+2026-12-11 22:13 [Defaul_Opencode_Project] session-start scan: files=10 parsed=10 principles=13
