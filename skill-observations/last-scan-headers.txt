@@ -12,7 +12,7 @@ date: 2026-12-11
 session_context: "Prima installazione e adattamento OpenCode di task-observer v3.14.0 (install session); backfill pass su 28 skill installate"
 parked_until:
 resolved: 2026-12-11
-resolution: "task-observer: applied — mappa dei tier documentata in memoria (L2 5699383f42d5cb5e + riga L1 in Convenzioni, review 2026-12-11); upstream gia declinato dall'utente; implementazione plugin+block attiva e verificata (context key iniettato a ogni prompt)"
+resolution: "task-observer: excluded — upstream declinato dall'utente (decisione 2026-12-11 registrata nell'entry); trasporto locale completato e verificato in questa run: L2 mem:5699383f42d5cb5e + riga L1 in MEMORY.md + plugin task-observer-activation.ts attivo (context key iniettata in questa sessione); nessun edit al payload npx (weekly review)"
 reference: "/home/frankel/.config/opencode/plugins/task-observer-activation.ts e /home/frankel/.config/opencode/AGENTS.md (sezione task-observer activation)"
 commands_verified: "run: grep per adversarial, loopguard, rtk, openspec-context in ~/.config/opencode/opencode.json → nessuna corrispondenza (exit 1), i 4 plugin .ts locali girano senza registrazione (verifica empirica su questa installazione, non sui docs); NOT RUN: l'iniezione del plugin nuovo — richiede opencode service restart, che chiuderebbe la sessione che scrive questa entry"
 next_actor: "review"
@@ -96,7 +96,7 @@ date: 2026-12-11
 session_context: "Batteria di test end-to-end su richiesta utente: scaffold e bundle di un progetto React+shadcn di prova"
 parked_until:
 resolved: 2026-12-11
-resolution: "web-artifacts-builder: applied — workaround operativo registrato in memoria L2 (88ad9c5b670ec9f9), prima del primo bundle rimuovere il riferimento favicon o copiare public/favicon.svg alla root; upstream differita per guard #3 (ricorrenza 1 sessione, si ripropone alla prossima review)"
+resolution: "web-artifacts-builder: excluded — payload npx riscritto da npx skills update, l'edit locale non sopravvive; workaround operativo trasportato in memoria globale L2 mem:0b1ee5c4d20b2e02 (favicon/Parcel, da eseguire prima del primo bundle-artifact.sh); fix a monte differito upstream alla soglia di ricorrenza, guard #3, 1 sessione finora (weekly review)"
 reference: "/tmp/opencode/wa-test (progetto di prova) e /tmp/opencode/wa-test/bundle.html (268 KB, prodotto dopo il workaround)"
 commands_verified: "run: init-artifact.sh wa-test → progetto completo (components.json, node_modules, pnpm-lock); run: bundle-artifact.sh → exit 2, @parcel/resolver-default Cannot load file './favicon.svg' in './' con public/favicon.svg presente su disco; run: sed per rimuovere il riferimento + bundle-artifact.sh → bundle.html 268 KB"
 next_actor: "review"
@@ -117,7 +117,7 @@ date: 2026-12-11
 session_context: "Batteria di test end-to-end su richiesta utente: finalize di un deck di prova subito dopo l'installazione npx"
 parked_until:
 resolved: 2026-12-11
-resolution: "presentation-skill: applied — riga L1 promossa dal fatto L2 31854de940e901dc (npm install dopo ogni install/update) e node_modules installato e verificato sul Mac (29 packages, require.resolve OK, ricorrenza 2 macchine); bozza upstream non richiesta in review 2026-12-11 (utente: nessun contatto upstream)"
+resolution: "presentation-skill: excluded — payload npx; regola operativa già presente in L1+L2 (mem:31854de940e901dc, npm install dopo install/update); dipendenze Node verificate presenti su ENTRAMBE le macchine in questa run (Linux; Mac via ssh — node_modules/pptxgenjs e jszip presenti, installati dalla stessa sessione interattiva odierna prima della chiusura, checkpoint 23:04 npm-install-Mac-29-packages-verificato; probe indipendente di questa run conferma); upstream sotto soglia di ricorrenza, 1 sessione osservata (guard #3) (weekly review)"
 reference: "/tmp/opencode/deck-qa (ricevuta con build rc 2) e /tmp/opencode/deck-qa2 (post-fix, 3/3 stadi accettati)"
 commands_verified: "run: present.py finalize → stadio build rc 2, Error: missing dependency pptxgenjs or jszip. Run the repository setup before building; run: npm install --no-audit --no-fund → 34 packages in 3s; run: finalize → build rc 0 e deck 36 KB; run: git status in ~/.agents → node_modules non tracciato (gitignore della skill)"
 next_actor: "review"
@@ -227,5 +227,26 @@ reference: "skill-observations/reviews/2026-12-11/decision-list.md (sezione D4)"
 commands_verified: "run: python3 ~/.agents/skills/task-observer/scripts/validate-skill-bundle.py ~/.agents/skills/dashboards -> FAIL (build artefact tiers/t3-streamlit/__pycache__/wb.cpython-315.pyc); run: stesso comando su visuals, ui, skill-doctor -> OK (stessa run)"
 next_actor: "review"
 use_evidence:
-escalated: "- 2026-12-11 pulizia dell'artefatto (rm della sola __pycache__, rigenerabile, nessun contenuto toccato) chiesta in review e non selezionata nell'approvazione selettiva; riproporre come scelta binaria alla prossima review"
+escalated: "- 2026-12-11 pulizia dell'artefatto (rm della sola __pycache__, rigenerabile, nessun contenuto toccato) chiesta in review e non selezionata nell'approvazione selettiva; riproporre come scelta binaria alla prossima review; - 2026-12-11 (review schedulata) scelta binaria riproposta e allargata alla classe — ripulire i __pycache__ da dashboards e math-pdf-to-md (osservazione 0012)? raccomandato sì — cache rigenerabile, nessun contenuto toccato, il validatore ripasserebbe"
+---
+# 0012-math-pdf-pycache-artifact.md
+id: 12
+title: "math-pdf-to-md: build artefact __pycache__ nella tree falla il validatore (classe di 0011, due istanze su 19)"
+status: open
+type: internal
+skill: [math-pdf-to-md]
+proposes_skill: []
+target_file: []
+siblings_checked: "nessuna famiglia dichiarata per math-pdf-to-md (skill-families.md); sweep del validatore su tutte le 19 skill di casa in questa run — __pycache__ presente solo in dashboards (osservazione 0011) e qui; classe clusterizzata con 0011, una sola decisione"
+area: "pulizia della tree della skill — artefatti build vs contenuto"
+date: 2026-12-11
+session_context: "Review schedulata (scheduled-autonomous): validatore eseguito sull'intera live set di casa (19 skill), non solo sulle 4 della run interattiva precedente"
+parked_until:
+resolved:
+resolution:
+reference: "skill-observations/reviews/2026-12-11/REVIEW.md (sezione Log integrity); validatore rc 1 su scripts/__pycache__/figures.cpython-315.pyc"
+commands_verified: "run: python3 validate-skill-bundle.py ~/.agents/skills/math-pdf-to-md -> FAIL rc 1 (build artefact scripts/__pycache__/figures.cpython-315.pyc); stessa run — 16/19 skill di casa OK, dashboards FAIL (0011), diagrams FAIL (citazione, staged in questa run)"
+next_actor: "review"
+use_evidence:
+escalated: "- 2026-12-11 scelta binaria (cluster con 0011) — ripulire i __pycache__ da dashboards e math-pdf-to-md? raccomandato sì — cache rigenerabile, nessun contenuto toccato, il validatore ripasserebbe"
 ---
