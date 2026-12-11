@@ -32,7 +32,12 @@ PROG=sync-doctor
 STATE_ROOT="${XDG_STATE_HOME:-$HOME/.local/state}"
 STATE_DIR="$STATE_ROOT/$PROG"
 AGENTS="$HOME/.agents"
-SYNC_LOG="$STATE_ROOT/git-sync-rs.log"
+# log git-sync-rs: per-OS (Linux: state; Mac: Library/Logs dal plist)
+if [ "$(uname -s)" = "Darwin" ]; then
+  SYNC_LOG="$HOME/Library/Logs/git-sync-rs.log"
+else
+  SYNC_LOG="$STATE_ROOT/git-sync-rs.log"
+fi
 REMOTE_HOST=macbook-frankel          # solo l'hub (Linux) lo usa
 STALE_MIN=45                          # log git-sync fermo da più di 45 min = rosso
 mkdir -p "$STATE_DIR"
@@ -89,6 +94,7 @@ BEHIND=$(git -C "$AGENTS" rev-list --count HEAD..origin/main 2>/dev/null || echo
 case $BEHIND in
   (0) green "git-sync: allineato a origin/main" ;;
   ("?") red "git-sync: fetch non riuscita (rete o credenziali)" ;;
+  ([123]) printf 'NOTE %s\n' "git-sync: dietro di $BEHIND commit — in recupero (ciclo ~3 min), non rosso" | tee -a "$STATE_DIR/report.txt" ;;
   (*) red "git-sync: indietro di $BEHIND commit rispetto a origin/main" ;;
 esac
 
