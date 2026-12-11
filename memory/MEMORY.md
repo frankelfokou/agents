@@ -23,6 +23,16 @@
 - **diagram-design: payload npx, dichiarazione chezmoi** — i file in `~/.agents/skills/diagram-design` li scrive solo npx (lock `~/.agents/.skill-lock.json`, committato e sincronizzato via git); chezmoi porta solo l'installer `run_onchange_after_install-diagram-design.sh.tmpl`, mai i 6,5 MB di file, perché `~/.agents` non è chezmoi-managed e un apply riscriverebbe gli aggiornamenti. Il brand sta in `~/.agents/diagram-design/profiles/<slug>.md` e `~/.diagram-design` è un symlink relativo a `.agents/diagram-design`, creato da chezmoi: la skill lo trova al percorso che pretende e il file viaggia con git. <!-- mem:9210875ed9687187 -->
 - **Due documenti per progetto: AGENTS.md ingegneristico, README per l'utente** — `AGENTS.md` è documentazione ingegneristica completa (diagrammi Mermaid, contratto dati, decisioni con motivazione, rischi, trappole); `README.md` è guida utente completa (requisiti, installazione, uso, lettura output, errori con rimedio, FAQ). Niente scheletri: template in `~/.config/opencode/templates`, copiati da `opencode-project-init`. <!-- mem:c781275e0c8b64a2 -->
 - **Test obbligatori in ogni progetto con codice** — suite in `tests/` (o `test/` se già esiste), un comando unico per eseguirla, un test per scenario di accettazione; con OpenSpec la regola sta in `openspec/config.yaml` (`rules.tasks`): nessun archive con test rossi. Dettagli in L2 (`91768e2039387cda`). <!-- mem:91768e2039387cda -->
+- **Problemi ricorrenti: dalla terza sessione pianificazione avversaria obbligatoria** — Problemi ricorrenti: dalla terza sessione scatta la pianificazione avversaria. Primo comando `~/.agents/tools/adversarial-plan note <topic>`; se `triggered:true` il plugin inietta il protocollo (fatti → PLAN-B → PLAN-A del planner + critica → correzioni incrociate → comparativa → `CONSENSUS: YES`) e non si implementa prima del consenso; chiusura con `consensus <topic> --plan <PLAN-FINAL.md>`. <!-- mem:7e685df30eeff459 -->
+- **Tipo di presentazione** — Deck .pptx nuovo con QA → presentation-skill; modifica/estrazione .pptx esistente → pptx; presentazione web/HTML o pptx→web → frontend-slides; poster/arte statica → canvas-design. Confine fuori dai payload (npx-clean): le descrizioni collidono, decide questa riga. <!-- mem:14c2481578f189cd -->
+- **Risposta come artifact** — Analisi/confronti/processi/dati → pagina interattiva (artifact nativo `artifact_create`, fallback tab browser in-app); chat = solo sommario. Produttori: archify (proactive), ui-kit/dashboards, frontend-slides, canvas-design, web-artifacts-builder, diagram-design. Brand: `ui-kit/DESIGN.md`; archify senza update-check di rete. <!-- mem:8c46f4941ad8c1b8 -->
+- **Mappa del codice** — App tua → floorplan (mappa + health check + recent work); codebase da studiare fino alle funzioni → understand-anything (grafo .ua, onboarding, diff, domini); da comunicare → archify. Pipeline: capire con floorplan/understand → archify renderizza l'artefatto. Ask bar floorplan senza CLI claude/codex: le domande passano dall'agente in chat. <!-- mem:70dabbca8f6c9aeb -->
+
+
+
+
+
+
 
 ## Trappole note
 

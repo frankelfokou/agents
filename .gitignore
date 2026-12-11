@@ -15,3 +15,5 @@ memory/*.db-shm
 skills/dashboards/tiers/t2-marimo/__marimo__/
 skills/dashboards/tiers/t3-streamlit/.cache/
 skills/dashboards/tiers/t1-duckdb/data.json
+node_modules/
+/packages/
