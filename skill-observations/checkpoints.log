@@ -42,3 +42,4 @@
 2026-12-11 23:14 [Defaul_Opencode_Project] session-start scan: files=12 parsed=12 principles=13
 2026-12-12 00:01 loaded task-observer — 0 open observations
 2026-12-12 00:01 [Defaul_Opencode_Project] session-start scan: files=12 parsed=12 principles=13
+2026-12-12 00:08 [Defaul_Opencode_Project] task sync-doctor RED Mac: none logged — fix infrastrutturale (tailscale wedge, ssh timeout), nessuna frizione delle skill, nessuna correzione utente; 0011/0012 restano open
