@@ -160,14 +160,20 @@ if [ -f "$LOCK" ] && find "$LOCK" -mmin -90 | grep -q .; then
 fi
 printf '%s\n' "$(date '+%F %T')" > "$LOCK"
 
-PRO_ID=$(sed -n 's/.*"pro": {"id": "\([^"]*\)".*/\1/p' \
-  "$STATE_ROOT/opencode-model-autoswitch/last-classification.json" 2>/dev/null | head -1)
-if [ -z "$PRO_ID" ]; then
-  red "modello pro del giorno non risolvibile (last-classification.json assente o vecchio): agente non invocato"
+# Modello PRO DEL GIORNO: primario = agents/planner.md (l'autoswitch lo
+# aggiorna ogni giorno ed e' renderizzato da chezmoi su entrambe le macchine);
+# fallback = last-classification.json (solo dove esiste, tipicamente Linux).
+MODEL=$(sed -n 's/^model:[[:space:]]*//p' "$HOME/.config/opencode/agents/planner.md" 2>/dev/null | head -1 | tr -d '[:space:]')
+if [ -z "$MODEL" ]; then
+  PRO_ID=$(sed -n 's/.*"pro": {"id": "\([^"]*\)".*/\1/p' \
+    "$STATE_ROOT/opencode-model-autoswitch/last-classification.json" 2>/dev/null | head -1)
+  [ -n "$PRO_ID" ] && MODEL="opencode-go/$PRO_ID"
+fi
+if [ -z "$MODEL" ]; then
+  red "modello pro del giorno non risolvibile (né planner.md né last-classification): agente non invocato"
   rm -f "$LOCK"
   exit 1
 fi
-MODEL="opencode-go/$PRO_ID"
 
 PROJECT="$HOME/Documents/Defaul_Opencode_Project"
 [ -d "$PROJECT" ] || PROJECT="$HOME/Documents/Default_Opencode_Project"
