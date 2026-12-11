@@ -82,3 +82,13 @@ già fixed upstream; non dichiara sorgente):
 - Riservatezza: nessun segreto né specifica cliente nei corpi; nessun esempio quotabile.
 - use_evidence: nessuna (tutte date 2026-12-11 → niente "unconfirmed").
 - Id reconciliation: bucket {D1: 0005+0006, D2: 0001} = coda Step 1, entry per entry.
+
+## Esiti (approvazione selettiva, 23:05)
+
+- D1 locale APPLICATO: riga L1 npm-install promossa (mem:31854de940e901dc); favicon in L2 (88ad9c5b670ec9f9); node_modules installato e verificato sul Mac (29 packages, require.resolve pptxgenjs OK). 0005 e 0006 → actioned.
+- D1 upstream: NON selezionato — e istruzione esplicita dell'utente dopo l'approvazione: nessuna operazione che contatti l'upstream. Nessun fetch di versioni mai eseguito (currency dichiarata unverified nelle entry); la review schedulata è local-only per costruzione (nessuna riga opt-in nel file istruzioni).
+- D2 APPLICATO: L2 5699383f42d5cb5e + riga L1 in Convenzioni. 0001 → actioned.
+- D4 NON approvato: finding loggato come 0011 (open, escalated: riproposta come binaria alla prossima review).
+- D3 REGISTRATO: timer systemd (NEXT Mon 2026-12-14 09:04:58 CET) + LaunchAgent Mac. Nota operativa: OnBootSec=30min all'enablement era già trascorso → il servizio è partito subito (23:02) ed è stato fermato al primo step (nessun marker, nessuna scrittura alle entry; solo la sua riga session-start); OnBootSec rimosso dal timer (il catch-up lo garantisce Persistent=true). Draft prompt in scheduled-task-draft.md (non ristata la procedura); wrapper ~/.agents/tools/weekly-skill-review (modello pro del giorno da planner.md, guard 45 min).
+- Completion check in sospeso: la prima run (Mon 2026-12-14) deve raggiungere il workspace e lasciarvi una scrittura dal contesto del task stesso.
+- Step 8: last-review-date.txt = 2026-12-11. Re-scan finale: files 11, open=1 (0011), actioned=10.
