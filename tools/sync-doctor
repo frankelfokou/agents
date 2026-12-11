@@ -79,8 +79,11 @@ else
   red "git-sync: log fermo da più di ${STALE_MIN} min — ciclo morto o hook che blocca"
 fi
 
-if tail -60 "$SYNC_LOG" 2>/dev/null | grep -q 'Git command failed'; then
-  if tail -60 "$SYNC_LOG" | grep -q 'failed: git commit'; then
+if tail -12 "$SYNC_LOG" 2>/dev/null | grep -q 'Git command failed'; then
+  # tail -12 = l'ultimo ciclo: un log sano mostra righe INF recenti, uno
+  # stallato riempie la coda di retry falliti. Finestre larghe (tail -60)
+  # su log poco ciarlieri riportano fallimenti già riparati come correnti.
+  if tail -12 "$SYNC_LOG" | grep -q 'failed: git commit'; then
     red "git-sync: commit fallita di recente — probabile gitleaks (chiavi di esempio nei payload: rigenera .gitleaksignore, vedi trappola L1)"
   else
     red "git-sync: 'Git command failed' nel log recente (fetch/push/rebase)"
@@ -182,9 +185,16 @@ cd "$PROJECT" || cd "$HOME"
 PROMPT="Sei sync-doctor, il guardiano della sincronizzazione fra le due macchine (Linux hub + Mac). Il report deterministico di oggi è in $STATE_DIR/report.txt (rossi marcati RED). I processi coinvolti: git-sync-rs su ~/.agents (log: $SYNC_LOG), Syncthing cartella chezmoi-sync su ~/.local/share/chezmoi, mem-sync (audit fallito = memoria incoerente). Le trappole note sono nella memoria L1 (gitleaks blocca le commit sui payload skill: rigenera ~/.agents/.gitleaksignore; branch git-sync/* attivo = stallo silenzioso: merge esplicito di origin/main, MAI reset --hard né force-push). Analizza ogni voce RED, diagnostica con i comandi che la trappola indica e ripara con gli strumenti esistenti. Se un fix richiede una decisione umana o credenziali che non hai, scrivi $STATE_DIR/ESCALATION.md con la diagnosi e fermati lì. Alla fine appendi una riga a $STATE_DIR/history.log nel formato: '<data> fix <problema> -> <azione> <esito>'. Non riscrivere la memoria: aggiungi solo se trovi una trappola nuova."
 
 log "rossi=$RED_COUNT: invoco sessione headless (modello $MODEL)"
+# bound portabile (niente `timeout` su macOS): guardia che uccide dopo 25 min,
+# come l'unità systemd (TimeoutStartSec=1500).
 opencode run "$PROMPT" --model "$MODEL" --format json --auto --archived \
-  >> "$STATE_DIR/agent-output.log" 2>&1
+  >> "$STATE_DIR/agent-output.log" 2>&1 &
+AGENT_PID=$!
+( sleep 1500; kill "$AGENT_PID" 2>/dev/null ) &
+GUARD_PID=$!
+wait "$AGENT_PID"
 RC=$?
+kill "$GUARD_PID" 2>/dev/null
 rm -f "$LOCK"
 if [ $RC -eq 0 ]; then
   log "sessione headless completata (rc=0); esito in history.log/ESCALATION.md"
