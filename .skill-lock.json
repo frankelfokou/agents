@@ -80,6 +80,16 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/Fission-AI/OpenSpec.git",
       "updatedAt": "2026-11-28T21:48:25.868Z"
+    },
+    "task-observer": {
+      "commit": "407f62489d7553c67e7579c4f16ecd20f05371c2",
+      "installedAt": "2026-12-11T18:38:10.836Z",
+      "skillFolderHash": "2fd582603d5fade836d0023073964e6348086217",
+      "skillPath": "skills/task-observer/SKILL.md",
+      "source": "rebelytics/one-skill-to-rule-them-all",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/rebelytics/one-skill-to-rule-them-all.git",
+      "updatedAt": "2026-12-11T18:38:10.836Z"
     }
   },
   "version": 3
