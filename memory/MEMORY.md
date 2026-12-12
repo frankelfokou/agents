@@ -53,6 +53,8 @@
 - **sync-doctor: RED sticky dopo un fix — tail -60 su log error-only, hook gitleaks in core.hooksPath** — sync-doctor "commit fallita" è tail -60 su un log error-only (git-sync-rs non logga i successi): dopo un fix vero il RED resta acceso 2-6 h e le run orarie invocano agenti a vuoto; anche "log attivo 45 min" dà falso rosso col log muto. Prima di riparare: prove fresche (commit auto recenti, `gitleaks dir` exit 0). L'hook gitleaks sta in `core.hooksPath` (~/.config/git/hooks), non nel repo. Dettagli ... <!-- mem:a969245affcb8551 -->
 - **Skill npx con runtime Node: npm install dopo ogni update** — Skill npx con runtime Node (presentation-skill): la via skills.sh copia i file ma non le dipendenze — dopo ogni install/update `npm install --no-audit --no-fund` nella cartella della skill (node_modules gitignored, git-sync pulito). <!-- mem:31854de940e901dc -->
 - **edit tool manca il match su accenti italiani: append via heredoc o splice python, non inseguire il quoting** — edit tool manca il match su accenti italiani (NFC/NFD non coperto dal fuzzy-retry): per append → heredoc `cat >>`; per patch a metà file → splice python per righe con assert. Non inseguire il quoting: seconda occorrenza = vai dritto al workaround. <!-- mem:26077335c340a39d -->
+- **sync-doctor.service: TimeoutStartSec=1500 uccide la sessione headless a 25 min — riga di invocazione orfana in history.log** — sync-doctor.service (unit user, oneshot, chezmoi): TimeoutStartSec=1500 SIGTERM-a la sessione headless oltre 25 min → riga "invoco sessione headless" orfana senza esito in history.log (run 14:28 persa); verificare con journalctl -b --user -u sync-doctor.service, fix nella sorgente chezmoi, decisione utente. Dettagli in L2 (449601a1cd0a2e72). <!-- mem:449601a1cd0a2e72 -->
+
 
 
 
