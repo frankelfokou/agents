@@ -74,3 +74,4 @@
 2026-12-12 22:37 [Obsidian] checkpoint: none logged — no new generalisable finding (skill-load.sh "0 open" was correct: the 2 open entries target dashboards and math-pdf-to-md, not this skill)
 2026-12-12 23:01 loaded task-observer — 0 open observations
 2026-12-12 23:01 [Defaul_Opencode_Project] session-start scan: files=12 parsed=12 principles=13
+2026-12-12 23:12 [Obsidian] checkpoint: none logged — la scoperta (flatpak-spawn scarta TERM) e la ricetta sono in memoria globale uid 36422ad636f855a3, non in una skill
