@@ -62,3 +62,4 @@
 2026-12-12 19:07 [sync-doctor 19:01] none logged — RED Mac-ssh con firma identica alla trappola già in L1 (b21a0a71f830b2f4): diagnosi eseguita coi comandi che la trappola indica, nessuna nuova trappola; incidente: prima chiamata diff-staged.sh con 1 argomento invece di 2 (uso documentato nello script, corretto al volo, non generalizza)
 2026-12-12 20:38 loaded task-observer — 0 open observations
 2026-12-12 20:38 [Defaul_Opencode_Project] session-start scan: files=12 parsed=12 principles=13
+2026-12-12 21:00 loaded task-observer — 0 open observations
