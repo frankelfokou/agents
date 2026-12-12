@@ -64,3 +64,4 @@
 2026-12-12 20:38 [Defaul_Opencode_Project] session-start scan: files=12 parsed=12 principles=13
 2026-12-12 21:00 loaded task-observer — 0 open observations
 2026-12-12 21:00 [Defaul_Opencode_Project] session-start scan: files=12 parsed=12 principles=13
+2026-12-12 21:04 [Defaul_Opencode_Project] task end (sync-doctor run 20:38, mac-offline): none logged — 2 eventi notati, nessuno osservazione: (1) restart del server OpenCode ha ucciso sync-doctor.service alle 20:42:48 mid-session: infra, registrato in ESCALATION.md sez.7 + estensione suggerita alla trappola 449601a1cd0a2e72 (non scritta: perimetro memoria = 1 voce, consenso); (2) planner ha eseguito il protocollo avversariale senza attriti: nessuna violazione di regola documentata. Osservazioni aperte pre-esistenti 0011/0012 (__pycache__) restano in carico alla prossima review.
