@@ -59,3 +59,4 @@
 2026-12-12 18:58 [sync-doctor 14:28 recuperata] none logged — incidente: sessione uccisa alle 14:53 da TimeoutStartSec, già catturato come trappola mem 449601a1cd0a2e72 dalla sessione parallela 18:53 (non osservazione skill); miss diagnostico della 18:53 (vicino .115 non correlato all'endpoint storico del Mac) registrato come gotcha in memoria, è conoscenza ops non regola skill
 2026-12-12 19:01 loaded task-observer — 0 open observations
 2026-12-12 19:01 [Defaul_Opencode_Project] session-start scan: files=12 parsed=12 principles=13
+2026-12-12 19:07 [sync-doctor 19:01] none logged — RED Mac-ssh con firma identica alla trappola già in L1 (b21a0a71f830b2f4): diagnosi eseguita coi comandi che la trappola indica, nessuna nuova trappola; incidente: prima chiamata diff-staged.sh con 1 argomento invece di 2 (uso documentato nello script, corretto al volo, non generalizza)

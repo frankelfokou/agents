@@ -28,3 +28,4 @@
 2026-12-12 18:56 [Defaul_Opencode_Project] session start: 1 storage=ok 2 scan=files 12 parsed 12 3 review=last 2026-12-11, marker completed 2026-12-11 6 staged=manifest 31 lines, 1 dirs 7 log=12 entries; 4-5 appended by the session
 2026-12-12 18:58 [Defaul_Opencode_Project] session start 4-5: activation=ok (blocco user-scope AGENTS.md presente, skill caricata batch 1) concurrency=ok
 2026-12-12 19:01 [Defaul_Opencode_Project] session start: 1 storage=ok 2 scan=files 12 parsed 12 3 review=last 2026-12-11, marker completed 2026-12-11 6 staged=manifest 31 lines, 1 dirs 7 log=12 entries; 4-5 appended by the session
+2026-12-12 19:07 [Defaul_Opencode_Project] session start 4-5: activation=ok (blocco user-scope AGENTS.md presente, skill caricata batch 1) concurrency=ok
