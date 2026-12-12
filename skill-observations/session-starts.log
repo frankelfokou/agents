@@ -22,3 +22,4 @@
 2026-12-12 00:01 [Defaul_Opencode_Project] session start: 1 storage=ok 2 scan=files 12 parsed 12 3 review=last 2026-12-11, marker completed 2026-12-11 6 staged=manifest 31 lines, 1 dirs 7 log=12 entries; 4-5 appended by the session
 2026-12-12 00:08 [Defaul_Opencode_Project] session start 4-5: activation=blocco utente v3.13.0 presente, template skill v3.14.0 (delta riportato in chat, non riscritto); concurrency=nessun conflitto, osservazioni 0011/0012 pregresse non toccate
 2026-12-12 06:08 [Defaul_Opencode_Project] session start: 1 storage=ok 2 scan=files 12 parsed 12 3 review=last 2026-12-11, marker completed 2026-12-11 6 staged=manifest 31 lines, 1 dirs 7 log=12 entries; 4-5 appended by the session
+2026-12-12 06:14:21 [Defaul_Opencode_Project] session start 4-5: activation=presente (blocco task-observer in ~/.config/opencode/AGENTS.md, template v3.13.0 vs skill v3.14.0, delta gia riportato) concurrency=ok

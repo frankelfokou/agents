@@ -47,3 +47,4 @@
 2026-12-12 01:04 [Defaul_Opencode_Project] task: preferenza utente integrata come regola 13 (un file una responsabilita, max un orchestratore, modulare; AGENTS.md progetto sempre con albero + diagrammi) — costituzione v1.1.0 em. MINOR, template §2.0 albero, builder docs sempre-illustrabile; residuo lizard chiuso alla radice (symlink python3 mancante -> ssh usava Xcode 3.9: reinstall esplicito 3.14, copia 3.9 rimossa, symlink python3+pip3 ricreati); suite 22/22 su Linux e 22/22 su Mac; 2 memorie L2 + 2 promozioni L1
 2026-12-12 06:08 loaded task-observer — 0 open observations
 2026-12-12 06:08 [Defaul_Opencode_Project] session-start scan: files=12 parsed=12 principles=13
+2026-12-12 06:14:21 [sync-doctor run 06:01] none logged — nessuna frizione skill: diagnosi RED Mac (sleep-flap) senza violazioni di regole; trappola nuova scritta in memoria L2 globale (gotcha 6c9a739b2038a98e), non osservazione skill
