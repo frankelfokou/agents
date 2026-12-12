@@ -69,3 +69,4 @@
 2026-12-12 22:21 loaded task-observer — 0 open observations
 2026-12-12 22:21 [Defaul_Opencode_Project] session-start scan: files=12 parsed=12 principles=13
 2026-12-12 22:29 [Defaul_Opencode_Project] task end (sync-doctor run 22:21, mac-offline 9ª): none logged — protocollo re-triggerato (count=5) chiuso sul PLAN-FINAL già consensato senza attriti: nessuna violazione di regola, nessun correttivo utente; la 4ª finestra touch conferma la trappola esistente d671b5de70d17bf5 (n=4), non una nuova. Osservazioni 0011/0012 restano in carico alla prossima review; staged: 1 update (diagrams 2026-12-11) in attesa, diff-staged rc=0.
+2026-12-12 22:25 loaded task-observer — 0 open observations
