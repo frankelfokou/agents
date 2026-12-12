@@ -55,3 +55,4 @@
 2026-12-12 18:46 loaded task-observer — 0 open observations
 2026-12-12 18:46 [Defaul_Opencode_Project] session-start scan: files=12 parsed=12 principles=13
 2026-12-12 18:55 [sync-doctor run 18:46] none logged — nessuna frizione skill; fatto nuovo (TimeoutStartSec=1500 uccide la sessione headless >25 min: run 14:28 invocata e mai completata, riga orfana in history.log) scritto come trappola in memoria L2 globale (gotcha 449601a1cd0a2e72, linked a 5938982722518c80 e 6c9a739b2038a98e, promosso in L1), non osservazione: il target è il tool sync-doctor, non una skill
+2026-12-12 18:56 [Defaul_Opencode_Project] session-start scan: files=12 parsed=12 principles=13
