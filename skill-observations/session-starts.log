@@ -32,3 +32,4 @@
 2026-12-12 20:38 [Defaul_Opencode_Project] session start: 1 storage=ok 2 scan=files 12 parsed 12 3 review=last 2026-12-11, marker completed 2026-12-11 6 staged=manifest 31 lines, 1 dirs 7 log=12 entries; 4-5 appended by the session
 2026-12-12 20:39 [Defaul_Opencode_Project] session start 4-5: activation=covered (blocco task-observer in AGENTS.md user-scope, v3.14.0) concurrency=ok (una entry un file, nessuna scrittura incrociata)
 2026-12-12 21:00 [Defaul_Opencode_Project] session start: 1 storage=ok 2 scan=files 12 parsed 12 3 review=last 2026-12-11, marker completed 2026-12-11 6 staged=manifest 31 lines, 1 dirs 7 log=12 entries; 4-5 appended by the session
+2026-12-12 22:21 [Defaul_Opencode_Project] session start: 1 storage=ok 2 scan=files 12 parsed 12 3 review=last 2026-12-11, marker completed 2026-12-11 6 staged=manifest 31 lines, 1 dirs 7 log=12 entries; 4-5 appended by the session
