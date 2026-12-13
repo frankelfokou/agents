@@ -37,3 +37,4 @@
 2026-12-12 22:37 [Obsidian] session start 4-5: activation=block present in ~/.config/opencode/AGENTS.md (stamp v3.13.0, skill v3.14.0: stamp older, reported) concurrency=ok (per-observation files, no shared log)
 2026-12-12 23:01 [Defaul_Opencode_Project] session start: 1 storage=ok 2 scan=files 12 parsed 12 3 review=last 2026-12-11, marker completed 2026-12-11 6 staged=manifest 31 lines, 1 dirs 7 log=12 entries; 4-5 appended by the session
 2026-12-12 23:01 [Defaul_Opencode_Project] session start 4-5: activation=ok (blocco user-scope in AGENTS.md presente) concurrency=ok (osservazioni a file singoli, nessun lock condiviso)
+2026-12-13 05:01 [Defaul_Opencode_Project] session start: 1 storage=ok 2 scan=files 12 parsed 12 3 review=last 2026-12-11, marker completed 2026-12-11 6 staged=manifest 31 lines, 1 dirs 7 log=12 entries; 4-5 appended by the session
