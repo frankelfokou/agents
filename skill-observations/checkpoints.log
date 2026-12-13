@@ -83,3 +83,4 @@
 2026-12-13 05:31 loaded task-observer — 0 open observations
 2026-12-13 05:31 [Obsidian] session-start scan: files=12 parsed=12 principles=13
 2026-12-13 05:37 [Obsidian] checkpoint: no observations — nessuna correzione utente, nessun workaround dopo diniego, nulla di riutilizzabile a livello di skill (diagnosi di configurazione di un plugin esterno, tracciata in memoria globale 0635b347405e4791)
+2026-12-13 05:52 [Obsidian] checkpoint: no observations — correzione utente 'annulla la modifica': istruzione puntuale, non generalizzabile a una skill (il fatto tecnico resta in memoria globale 0635b347405e4791)
