@@ -87,3 +87,4 @@
 2026-12-13 06:00 [Obsidian] checkpoint: no observations — installazione plugin richiesta esplicitamente, nessuna correzione utente, nessun workaround
 2026-12-13 06:14 loaded task-observer — 0 open observations
 2026-12-13 06:14 [Defaul_Opencode_Project] session-start scan: files=12 parsed=12 principles=13
+2026-12-13 06:20 [Defaul_Opencode_Project] none logged — correzione utente ("roles e' una feature sperimentale"): non e' una task-observation, il target sarebbe la skill `opencode` (platform skill, skill://opencode, non risolvibile su disco dal loader) — il fatto e' stato portato in memoria globale L2+L1 (mem:5be5bd4a0111274a); incidente websearch aborted x2 (location shutdown / interrupted) all'avvio: failure transitorio di tool, ripristinato da solo al retry, non metodologia.
