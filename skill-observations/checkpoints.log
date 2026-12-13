@@ -91,3 +91,4 @@
 2026-12-13 06:22 [Obsidian] checkpoint: no observations — cancellazione dati orfani richiesta esplicitamente, nessuna correzione, nessun workaround
 2026-12-13 06:53 [Obsidian] checkpoint: riparazione sync LFS + pulizia approvata eseguita; 1 osservazione aperta (0013 ssh-mac-probe-path, falso negativo PATH sul Mac); corrette l'audit su .opencode/copilot (symlink skills, ripristinati), nessun workaround dopo diniego
 2026-12-13 07:00 [Obsidian] checkpoint: no observations — font terminale unificato su Source Code Pro nativo su richiesta esplicita, verificato su Mac via ssh, nessuna correzione utente
+2026-12-13 08:02 loaded task-observer — 0 open observations
