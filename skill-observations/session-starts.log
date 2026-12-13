@@ -39,3 +39,4 @@
 2026-12-12 23:01 [Defaul_Opencode_Project] session start 4-5: activation=ok (blocco user-scope in AGENTS.md presente) concurrency=ok (osservazioni a file singoli, nessun lock condiviso)
 2026-12-13 05:01 [Defaul_Opencode_Project] session start: 1 storage=ok 2 scan=files 12 parsed 12 3 review=last 2026-12-11, marker completed 2026-12-11 6 staged=manifest 31 lines, 1 dirs 7 log=12 entries; 4-5 appended by the session
 2026-12-13 05:05 [Defaul_Opencode_Project] session start 4-5: activation=ok (blocco AGENTS.md user-scope presente, task-observer v3.14.0) concurrency=ok (nessun log condiviso da guardare, osservazioni = file propri)
+2026-12-13 05:31 [Obsidian] session start: 1 storage=ok 2 scan=files 12 parsed 12 3 review=last 2026-12-11, marker completed 2026-12-11 6 staged=manifest 31 lines, 1 dirs 7 log=12 entries; 4-5 appended by the session

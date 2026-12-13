@@ -81,3 +81,4 @@
 2026-12-13 05:01 [Defaul_Opencode_Project] session-start scan: files=12 parsed=12 principles=13
 2026-12-13 05:05 [sync-doctor mac-offline ramo A] none logged — nessuna osservazione nuova: i fatti confermano trappole già in memoria (b21a0a71f830b2f4, d671b5de70d17bf5) e il mandato è "solo trappole nuove"; uso errato di diff-staged.sh (1 argomento) corretto leggendo l'usage: one-off non generalizzabile; staged: 1 update (diagrams) in attesa di install
 2026-12-13 05:31 loaded task-observer — 0 open observations
+2026-12-13 05:31 [Obsidian] session-start scan: files=12 parsed=12 principles=13
