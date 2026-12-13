@@ -95,3 +95,4 @@
 2026-12-13 08:02 [Defaul_Opencode_Project] session-start scan: files=3 parsed=3 principles=13
 2026-12-13 08:08 [Obsidian] checkpoint: no observations — Fase 0 T1-T9 eseguita secondo piano approvato, 2 deviazioni corrette con verifiche sperimentali (union config, symlink) documentate nel piano stesso
 2026-12-13 08:08 [Defaul_Opencode_Project] checkpoint: no observations — run sync-doctor 08:02 completata (RED Mac: firma sleep confermata da gate 2/2, sospeso su azione utente #1; consensus avversariale rinnovato su PLAN-FINAL-mac-offline.md, marker chiuso; nessuna trappola nuova, nessuna scrittura memoria), nessuna correzione utente, nessun workaround dopo diniego
+2026-12-13 08:31 [Obsidian] checkpoint: no observations — guasto MCP sandbox flatpak diagnosticato e riparato (wrapper flatpak-spawn, verificato con handshake), nessuna correzione utente
