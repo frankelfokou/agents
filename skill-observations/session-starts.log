@@ -56,3 +56,4 @@
 2026-12-14 09:12 [poste_vita] session start: 1 storage=ok 2 scan=files 3 parsed 3 3 review=last 2026-12-11, marker completed 2026-12-11 6 staged=manifest 31 lines, 1 dirs 7 log=3 entries; 4-5 appended by the session
 2026-12-14 09:20 [Default_Opencode_Project] session start: 1 storage=ok 2 scan=files 3 parsed 3 3 review=last 2026-12-11, marker started 2026-12-14 09:18 Default_Opencod 6 staged=manifest 31 lines, 2 dirs 7 log=3 entries; 4-5 appended by the session
 2026-12-14 09:25 [poste_vita] session start: 1 storage=ok 2 scan=files 3 parsed 3 3 review=last 2026-12-14, marker completed 2026-12-14 6 staged=manifest 45 lines, 2 dirs 7 log=3 entries; 4-5 appended by the session
+2026-12-14 10:35 [poste_vita] session start: 1 storage=ok 2 scan=files 6 parsed 6 3 review=last 2026-12-14, marker completed 2026-12-14 6 staged=manifest 73 lines, 2 dirs 7 log=6 entries; 4-5 appended by the session

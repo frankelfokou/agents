@@ -120,3 +120,5 @@
 2026-12-14 10:02 [poste_vita] checkpoint: 0015 "Simbolo dichiarato morto da una ricerca troncata" (profilo builder); corretto in sessione. Nessun altro incidente da loggare; L1 promossa 2a2f6ae8c74a2911 accorciata per la troncatura a 450 caratteri.
 2026-12-14 10:09 [Defaul_Opencode_Project] checkpoint: no observations (nessuna correzione utente, nessun workaround dopo un diniego; pulizia change stale eseguita come da conferma esplicita)
 2026-12-14 10:09 [poste_vita] checkpoint: nessuna osservazione nuova — archivio del change allinea-standard-progetto con suite verde (101 test), ruff e lizard puliti; AGENTS.md rimanda alla spec.
+2026-12-14 10:35 loaded task-observer — 0 open observations
+2026-12-14 10:35 [poste_vita] session-start scan: files=6 parsed=6 principles=13

@@ -42,7 +42,7 @@ escalated: "- 2026-12-11 scelta binaria (cluster con 0011) — ripulire i __pyca
 ---
 # 0013-ssh-mac-probe-path.md
 id: 13
-title: "Probe ssh del Mac senza export PATH: falsi negativi sui tool installati"
+title: "Probe ssh del Mac senza setup (PATH, known_hosts): falsi negativi del mezzo, non del target"
 status: actioned
 type: internal
 skill: []
@@ -54,7 +54,49 @@ date: 2026-12-13
 session_context: "verifica sincronizzazione vault Obsidian tra Linux e Mac (2026-12-13)"
 resolved: 2026-12-14
 resolution: "review Linux (frankengard): probes (1) landed at ~/.agents/memory/MEMORY.md (riga trappola Mac PATH, mem:4f040961aa7f639e) — gia applicata prima di questa review; (2) landed at skill-updates/2026-12-14/_target-files/sync-doctor.patch: probe Mac riga 144-145 di ~/.agents/tools/sync-doctor verificato senza export PATH, patch staged che lo aggiunge (export PATH=/opt/homebrew/bin:/opt/homebrew/sbin) — comandi attuali del probe (solo git) risolvono gia nel PATH di default via ssh (run registrate in 0013 commands_verified), nessun fals RED noto oggi, il fix elimina il falsativo per estensioni future del probe (weekly review) — review Mac (macbook-frankel): verifica completata in questa run: regola gia portata da entrambi i target_file (voce L1 Mac bash 3.2 e PATH + blocco AGENTS.md globale); probe ssh di sync-doctor (riga 144) usa solo git nel comando remoto e git risolve nel PATH di default del Mac (env -i check: /usr/bin/git) — nessun falsi-RED in sync-doctor; il falsativo resta per tool homebrew-only (git-lfs) — fix strutturale opzionale sshd SetEnv PATH lasciato a decisione utente nel record"
-commands_verified: "run: ssh -o RemoteCommand=none frankel@macbook-frankel 'git lfs ls-files' → \"git: 'lfs' is not a git command\"; run: stesso comando con export PATH=/opt/homebrew/bin → \"git-lfs gia presente\", 12 puntatori. Entrambi 2026-12-13."
+commands_verified: "run: ssh -o RemoteCommand=none frankel@macbook-frankel 'git lfs ls-files' → \"git: 'lfs' is not a git command\"; run: stesso comando con export PATH=/opt/homebrew/bin → \"git-lfs gia presente\", 12 puntatori. Entrambi 2026-12-13. run: ssh -o BatchMode=yes -o RemoteCommand=none frankel@10.206.157.115 'echo ok; date' → \"Host key verification failed\" rc=255 col Mac sveglio (Syncthing connected=true), 2026-12-14 09:15."
+---
+# 0014-contatore-riepilogo-non-e-struttura.md
+id: 14
+title: "Un contatore di riepilogo non è evidenza della struttura del dato"
+status: open
+type: internal
+skill: []
+proposes_skill: []
+target_file: ["/Users/frankel/.config/opencode/AGENTS.md"]
+siblings_checked: "none — il target è un file di istruzioni (AGENTS.md), nessuna famiglia di skill coinvolta"
+area: "iron laws / evidence before assertions"
+date: 2026-12-14
+session_context: "diagnosi APM Datadog su Tomcat: span DB invisibili nelle trace"
+parked_until:
+resolved:
+resolution:
+reference:
+commands_verified: "none"
+next_actor:
+use_evidence:
+escalated:
+---
+# 0015-simbolo-morto-ricerca-troncata.md
+id: 15
+title: "Simbolo dichiarato morto da una ricerca troncata: usare rg su tutto l'albero o vulture"
+status: open
+type: internal
+skill: []
+proposes_skill: []
+target_file: ["~/.config/opencode/agents/builder.md"]
+siblings_checked: "nessuna famiglia: il target e' un profilo agente (target_file), non una skill"
+area: "refactor: rimozione di codice morto"
+date: 2026-12-14
+session_context: "allineamento di devel/report alle linee guida (split del monolite in pvreport/)"
+parked_until:
+resolved:
+resolution:
+reference:
+commands_verified: "grep -rn kpi_caption pvreport | head -5 -> solo __init__, conclusione errata; rm delle due funzioni -> test da 98 a 70, ImportError in document.py"
+next_actor:
+use_evidence:
+escalated:
 ---
 # 0016-presentation-skill-pycache-artifact.md
 id: 16
