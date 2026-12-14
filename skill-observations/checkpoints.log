@@ -97,3 +97,4 @@
 2026-12-13 08:08 [Defaul_Opencode_Project] checkpoint: no observations — run sync-doctor 08:02 completata (RED Mac: firma sleep confermata da gate 2/2, sospeso su azione utente #1; consensus avversariale rinnovato su PLAN-FINAL-mac-offline.md, marker chiuso; nessuna trappola nuova, nessuna scrittura memoria), nessuna correzione utente, nessun workaround dopo diniego
 2026-12-13 08:31 [Obsidian] checkpoint: no observations — guasto MCP sandbox flatpak diagnosticato e riparato (wrapper flatpak-spawn, verificato con handshake), nessuna correzione utente
 2026-12-13 08:45 [Obsidian] checkpoint: no observations — Fase 0 chiusa (T10 live utente + T11 suite 16/0 + Mac verificato), nessuna correzione utente
+2026-12-14 08:02 loaded task-observer — 0 open observations
