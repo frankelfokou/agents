@@ -1,7 +1,7 @@
 ---
 id: 11
 title: "dashboards: build artefact __pycache__ nella tree della skill falla il gate del validatore"
-status: open
+status: parked
 type: internal
 skill: [dashboards]
 proposes_skill: []
@@ -10,7 +10,7 @@ siblings_checked: "skill di casa verificate nella stessa run di review 2026-12-1
 area: "pulizia della tree della skill — artefatti build vs contenuto"
 date: 2026-12-11
 session_context: "Prima review completa delle osservazioni (fallback interattiva 2026-12-11): validatore eseguito sulle skill di casa"
-parked_until:
+parked_until: "the user answers: ripulire i __pycache__ da dashboards, math-pdf-to-md e presentation-skill? raccomandato si (cache rigenerabile, nessun contenuto toccato)"
 resolved:
 resolution:
 reference: "skill-observations/reviews/2026-12-11/decision-list.md (sezione D4)"

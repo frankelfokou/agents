@@ -1,7 +1,7 @@
 ---
 id: 13
 title: "Probe ssh del Mac senza export PATH: falsi negativi sui tool installati"
-status: open
+status: actioned
 type: internal
 skill: []
 proposes_skill: []
@@ -10,8 +10,8 @@ siblings_checked: "checked — instance-specific, no propagation: il gap è nel 
 area: "procedure di probing remoto"
 date: 2026-12-13
 session_context: "verifica sincronizzazione vault Obsidian tra Linux e Mac (2026-12-13)"
-resolved:
-resolution:
+resolved: 2026-12-14
+resolution: "probes: (1) landed at ~/.agents/memory/MEMORY.md (riga trappola Mac PATH, mem:4f040961aa7f639e) — gia applicata prima di questa review; (2) landed at skill-updates/2026-12-14/_target-files/sync-doctor.patch: probe Mac riga 144-145 di ~/.agents/tools/sync-doctor verificato senza export PATH, patch staged che lo aggiunge (export PATH=/opt/homebrew/bin:/opt/homebrew/sbin) — comandi attuali del probe (solo git) risolvono gia nel PATH di default via ssh (run registrate in 0013 commands_verified), nessun fals RED noto oggi, il fix elimina il falsativo per estensioni future del probe (weekly review)"
 commands_verified: "run: ssh -o RemoteCommand=none frankel@macbook-frankel 'git lfs ls-files' → \"git: 'lfs' is not a git command\"; run: stesso comando con export PATH=/opt/homebrew/bin → \"git-lfs gia presente\", 12 puntatori. Entrambi 2026-12-13."
 ---
 
