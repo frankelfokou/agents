@@ -126,3 +126,4 @@
 2026-12-14 [poste_vita] checkpoint (verifica 230 span indicizzati): nessuna osservazione nuova — ipotesi errata formulata e smentita con dati nella stessa sessione, senza correzione utente; denials/failures: nessuno (token MCP rinnovato, 200)
 2026-12-14 11:23 loaded task-observer — 0 open observations
 2026-12-14 11:23 [poste_vita] session-start scan: files=6 parsed=6 principles=13
+2026-12-14 11:23 [poste_vita] none logged — richiesta di riepilogo stato, nessuna correzione utente
