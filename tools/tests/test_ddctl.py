@@ -175,12 +175,17 @@ class FakeSession:
 
 
 class TestListMonitors(unittest.TestCase):
-    def test_pagina_a_20_e_coda_vuota(self):
+    def test_pagina_a_20_e_coda(self):
         first = [{'id': i} for i in range(20)]
-        sess = FakeSession([first, [{'id': 20}], ''])
+        sess = FakeSession([first, [{'id': 20}]])
         found = ddctl.list_monitors(sess, 'x')
         self.assertEqual(len(found), 21)
-        self.assertEqual(sess.calls, [0, 20, 21])
+        self.assertEqual(sess.calls, [0, 20])
+
+    def test_pagina_finale_vuota_non_e_errore(self):
+        first = [{'id': i} for i in range(20)]
+        sess = FakeSession([first, ''])
+        self.assertEqual(len(ddctl.list_monitors(sess, 'x')), 20)
 
     def test_risposta_malformata(self):
         sess = FakeSession(['non json'])

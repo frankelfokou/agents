@@ -231,11 +231,16 @@ SNAKE_TO_CAMEL = {
 KEEP = ('name', 'type', 'query', 'message', 'tags', 'priority')
 
 
+def is_multi_alert(query: str) -> bool:
+    """Multi-alert in sintassi metrica (` by {host}`) o di processo (`.by("host")`)."""
+    return bool(re.search(r'\bby\s*[{(]', str(query)))
+
+
 def to_api(payload: dict) -> tuple[dict, list[str]]:
     """Payload in stile file -> body API. Scarta cio' che l'API rifiuterebbe."""
     notes: list[str] = []
     body = {k: payload[k] for k in KEEP if k in payload}
-    multi = bool(re.search(r'\.by\s*\(', str(payload.get('query', ''))))
+    multi = is_multi_alert(payload.get('query', ''))
     opts: dict = {}
     for k, v in (payload.get('options') or {}).items():
         if k == 'silenced':
@@ -266,7 +271,7 @@ def verify_payload(payload: dict) -> tuple[list[str], list[str]]:
     if payload.get('type') in ('query alert', 'metric alert') and not thr:
         errors.append('mancano options.thresholds')
     opts = payload.get('options') or {}
-    if 'new_group_delay' in opts and 'by {' not in str(payload.get('query', '')):
+    if 'new_group_delay' in opts and not is_multi_alert(payload.get('query', '')):
         warnings.append('new_group_delay su monitor non multi-alert: verra\' scartato')
     for tag in payload.get('tags') or []:
         if not re.match(r'^[a-z][a-z0-9_]*:[^:]+$', str(tag)):
@@ -298,8 +303,10 @@ def list_monitors(sess: Session, query: str) -> list[dict]:
         page = json_of(sess.call('search_datadog_monitors',
                                  {'query': query, 'start_at': start, 'max_tokens': 20000,
                                   'include_tags': ['*']}))
-        if page is None:  # pagina vuota oltre l'ultimo risultato
-            page = []
+        if page is None:
+            if start == 0:
+                die('risposta illeggibile da search_datadog_monitors')
+            page = []  # pagina oltre l'ultimo risultato
         if not isinstance(page, list):
             die('risposta inattesa da search_datadog_monitors')
         found.extend(page)
