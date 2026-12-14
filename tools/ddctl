@@ -166,7 +166,8 @@ def _refresh(c, row_id: str, cred: dict) -> dict:
     # confronto-e-scambio: scrivo solo se la credenziale e' ancora quella che ho letto
     cur = c.execute("select value from credential where id=?", (row_id,)).fetchone()[0]
     if json.loads(cur).get('refresh') == cred.get('_seen_refresh'):
-        c.execute("update credential set value=? where id=?", (json.dumps(cred, separators=(',', ':')), row_id))
+        clean = {k: v for k, v in cred.items() if not k.startswith('_')}
+        c.execute("update credential set value=? where id=?", (json.dumps(clean, separators=(',', ':')), row_id))
         c.commit()
     return cred
 
@@ -375,8 +376,7 @@ def _has_websockets() -> bool:
 
 
 def cmd_tools(args) -> int:
-    resps = run([('search_datadog_monitors', {'query': 'id:1', 'max_tokens': 50})])
-    # l'elenco dei tool arriva dall'initialize solo nel trasporto direct; per ws serve /api/mcp
+    # l'elenco dei tool lo espone l'API locale, non il socket MCP
     port = server_port()
     req = urllib.request.Request(f'http://127.0.0.1:{port}/api/mcp', method='GET')
     req.add_header('Authorization', 'Basic ' + base64.b64encode(f'opencode:{service_password()}'.encode()).decode())
