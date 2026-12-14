@@ -45,3 +45,4 @@
 2026-12-13 08:08 [Defaul_Opencode_Project] session start 4-5: activation=ok (blocco AGENTS.md user-scope presente; stamp blocco v3.13.0 < skill v3.14.0, drift già segnalato 22:37, resta territorio utente/chezmoi) concurrency=ok (osservazioni = file propri, nessun log condiviso; nessuna sessione parallela)
 2026-12-14 08:03 [Defaul_Opencode_Project] session start: 1 storage=ok 2 scan=files 3 parsed 3 3 review=last 2026-12-11, marker completed 2026-12-11 6 staged=manifest 31 lines, 1 dirs 7 log=3 entries; 4-5 appended by the session
 2026-12-14 09:05 [Default_Opencode_Project] session start: 1 storage=ok 2 scan=files 3 parsed 3 3 review=last 2026-12-11, marker completed 2026-12-11 6 staged=manifest 31 lines, 1 dirs 7 log=3 entries; 4-5 appended by the session
+2026-12-14 09:06 [Default_Opencode_Project] session start 4-5: activation=present-user-scope-AGENTS.md-stamp-v3.13.0 concurrency=ok-per-file-re-read-before-status-change
