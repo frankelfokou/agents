@@ -123,3 +123,4 @@
 2026-12-14 10:35 loaded task-observer — 0 open observations
 2026-12-14 10:35 [poste_vita] session-start scan: files=6 parsed=6 principles=13
 2026-12-14 [poste_vita] checkpoint (verifica retention): nessuna osservazione nuova; incident: token OAuth MCP scaduto (401) — limite esterno, annotato in memoria di progetto, non generalizza a una skill
+2026-12-14 [poste_vita] checkpoint (verifica 230 span indicizzati): nessuna osservazione nuova — ipotesi errata formulata e smentita con dati nella stessa sessione, senza correzione utente; denials/failures: nessuno (token MCP rinnovato, 200)
