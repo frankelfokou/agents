@@ -189,11 +189,12 @@ def text_of(resp: dict) -> str:
 
 def json_of(resp: dict):
     txt = text_of(resp)
+    dec = json.JSONDecoder(strict=False)  # i payload Datadog contengono a volte control char
     for marker in ('[{', '{"'):
         i = txt.find(marker)
         if i >= 0:
             try:
-                return json.JSONDecoder().raw_decode(txt[i:])[0]
+                return dec.raw_decode(txt[i:])[0]
             except ValueError:
                 continue
     return None
