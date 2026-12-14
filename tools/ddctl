@@ -272,6 +272,8 @@ def list_monitors(sess: Session, query: str) -> list[dict]:
         page = json_of(sess.call('search_datadog_monitors',
                                  {'query': query, 'start_at': start, 'max_tokens': 20000,
                                   'include_tags': ['*']}))
+        if page is None:  # pagina vuota oltre l'ultimo risultato
+            page = []
         if not isinstance(page, list):
             die('risposta inattesa da search_datadog_monitors')
         found.extend(page)
