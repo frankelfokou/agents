@@ -25,7 +25,9 @@ Comandi:
     ddctl monitor ID                  dettaglio con options
     ddctl create FILE [--dry-run]     crea un monitor da payload JSON
     ddctl update ID FILE [--dry-run]  aggiorna query/tag/messaggio/options
-    ddctl mute ID | unmute ID
+    ddctl mute ID                     silenzia senza scadenza (preferisci downtime)
+    ddctl downtime ID --for 2h        silenzia a tempo, con messaggio
+    ddctl undowntime ID               annulla un downtime
     ddctl delete ID --yes
     ddctl metric QUERY [--from now-1h] [--to now]
     ddctl verify FILE                 controlla un payload prima dell'invio
@@ -434,8 +436,47 @@ return { id: res.id, name: res.name, type: res.type, query: res.query, tags: res
     return 0 if value and not value.get('error') else 1
 
 
+def _parse_for(spec: str) -> int:
+    m = re.fullmatch(r'(\d+)([smhd])', spec.strip())
+    if not m:
+        die(f'durata non riconosciuta: {spec} (usa 30m, 2h, 1d)')
+    n, unit = int(m.group(1)), m.group(2)
+    return n * {'s': 1, 'm': 60, 'h': 3600, 'd': 86400}[unit]
+
+
+def cmd_downtime(args) -> int:
+    secs = _parse_for(args.duration)
+    now = int(time.time())
+    code = ("""import { client, v1 } from "@datadog/datadog-api-client";
+const api = new v1.DowntimesApi(client.createConfiguration());
+const res = await api.createDowntime({ body: { scope: ["*"], message: %s, monitor_id: %d,
+  start: %d, end: %d, timezone: "UTC" } });
+return { id: res.id, monitor_id: res.monitorId, start: res.start, end: res.end, active: res.active };
+""" % (json.dumps(args.message), int(args.id), now, now + secs))
+    sess = Session()
+    value = value_of(sess.call('execute_code_write', {'code': code, 'timeout': 60}))
+    sess.exit()
+    print(json.dumps(value, indent=1) if value else 'downtime non creato')
+    return 0 if value else 1
+
+
+def cmd_undowntime(args) -> int:
+    code = ("""import { client, v1 } from "@datadog/datadog-api-client";
+const api = new v1.DowntimesApi(client.createConfiguration());
+await api.cancelDowntime({ downtimeId: %d });
+return { cancelled: %d };
+""" % (int(args.id), int(args.id)))
+    sess = Session()
+    value = value_of(sess.call('execute_code_write', {'code': code, 'timeout': 60}))
+    sess.exit()
+    print(json.dumps(value, indent=1) if value else 'downtime non cancellato')
+    return 0 if value else 1
+
+
 def cmd_mute(args) -> int:
-    silenced = {'*': None} if args.op == 'mute' else {}
+    print('attenzione: mute senza scadenza; per una finestra usa `ddctl downtime ID --for 2h`',
+          file=sys.stderr)
+    silenced = {'*': None}
     code = ("""import { client, v1 } from "@datadog/datadog-api-client";
 const api = new v1.MonitorsApi(client.createConfiguration());
 const id = %d;
@@ -519,8 +560,10 @@ def main() -> int:
     p = sub.add_parser('monitor'); p.add_argument('id'); p.set_defaults(func=cmd_monitor)
     p = sub.add_parser('create'); p.add_argument('file'); p.add_argument('--dry-run', action='store_true'); p.set_defaults(func=cmd_create)
     p = sub.add_parser('update'); p.add_argument('id'); p.add_argument('file'); p.add_argument('--dry-run', action='store_true'); p.set_defaults(func=cmd_update)
-    for op in ('mute', 'unmute'):
-        p = sub.add_parser(op); p.add_argument('id'); p.set_defaults(func=cmd_mute, op=op)
+    p = sub.add_parser('mute'); p.add_argument('id'); p.set_defaults(func=cmd_mute, op='mute')
+    p = sub.add_parser('downtime'); p.add_argument('id'); p.add_argument('--for', dest='duration', default='2h')
+    p.add_argument('--message', default='manutenzione'); p.set_defaults(func=cmd_downtime)
+    p = sub.add_parser('undowntime'); p.add_argument('id'); p.set_defaults(func=cmd_undowntime)
     p = sub.add_parser('delete'); p.add_argument('id'); p.add_argument('--yes', action='store_true'); p.set_defaults(func=cmd_delete)
     p = sub.add_parser('metric'); p.add_argument('query'); p.add_argument('--from', dest='frm', default='now-1h'); p.add_argument('--to'); p.set_defaults(func=cmd_metric)
     p = sub.add_parser('verify'); p.add_argument('file'); p.set_defaults(func=cmd_verify)
