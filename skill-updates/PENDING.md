@@ -32,3 +32,33 @@ sotto `skill-updates/` esisteva solo la staging di questa run
   `~/.agents/skills/diagrams` (2 file: `SKILL.md`, `scripts/nodes.py`);
   il tree è git-tracked, l'install sarà visibile al prossimo auto-commit
   git-sync e la prossima review la classificherà (a) installed.
+
+## sync-doctor (state-file patch, osservazione 0013) — 2026-12-14
+
+- **Producer:** review schedulata 2026-12-14 (`weekly-skill-review.timer`,
+  sessione `Defaul_Opencode_Project`, scheduled-autonomous); osservazione 0013.
+- **Per-change:** probe Mac (righe 144-145) — aggiunto
+  `export PATH="/opt/homebrew/bin:/opt/homebrew/sbin:$PATH";` in testa al
+  comando remoto ssh. Il probe oggi invoca solo `git` (risolve nel PATH di
+  default via ssh: run registrate in 0013), quindi nessun fals RED noto; il
+  fix rende impossibile il falsativo per estensioni future del probe
+  (syncthing, gitleaks, mem-sync vivono in /opt/homebrew/bin, fuori dal PATH
+  non interattivo via ssh).
+- **Live path facts:** `~/.agents/tools/sync-doctor` — 12204 byte,
+  sha256 842d3e88c965181cdb56610fc1add83fb60c05a63796de945830f03764d77503,
+  regular file (non symlink), resolved /home/frankel/.agents/tools/sync-doctor.
+- **Expected result:** 12262 byte, sha256
+  fe1ef869eadc837b8342c5a181bf60bffab31dd0662083f86024f69cceb72516 (file
+  intero in `_target-files/sync-doctor.expected`).
+- **Regression:** 1 istanza passata cita sync-doctor (0013, questa): 1
+  re-checked, 0 handled worse.
+- **depends_on_unverified:** none.
+- **Install:** applica `2026-12-14/_target-files/sync-doctor.patch` con
+  `patch -u ~/.agents/tools/sync-doctor -i ~/.agents/skill-updates/2026-12-14/_target-files/sync-doctor.patch`
+  (o copia `_target-files/sync-doctor.expected` dopo aver verificato l'hash
+  live sopra) e verifica: sha256 del file patched =
+  fe1ef869eadc837b8342c5a181bf60bffab31dd0662083f86024f69cceb72516. Il file
+  vive nel repo git-synced `~/.agents`, non in chezmoi: nessuna pausa
+  Syncthing necessaria, l'auto-commit git-sync rende visibile l'applicazione.
+  La prossima sessione interattiva con l'utente presente puo applicarla come
+  atto della review se l'hash live combacia ancora.
