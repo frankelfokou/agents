@@ -107,3 +107,14 @@
 2026-12-14 10:01 [Defaul_Opencode_Project] review 2026-12-14: 0014 scritta e parked (terza istanza classe __pycache__, presentation-skill), 0011/0012 parked (fase 3 escalation, domanda binaria senza risposta), 0013 actioned (patch sync-doctor staged in 2026-12-14/_target-files/); record reviews/2026-12-14/REVIEW.md; timestamp scritto
 2026-12-14 10:01 loaded task-observer — 0 open observations
 2026-12-14 10:01 [Defaul_Opencode_Project] session-start scan: files=4 parsed=4 principles=13
+2026-12-14 09:05 loaded task-observer — 0 open observations
+2026-12-14 09:05 [Default_Opencode_Project] session-start scan: files=3 parsed=3 principles=13
+2026-12-14 09:12 loaded task-observer — 0 open observations
+2026-12-14 09:12 [poste_vita] session-start scan: files=3 parsed=3 principles=13
+2026-12-14 09:20 [Default_Opencode_Project] session-start scan: files=3 parsed=3 principles=13
+2026-12-14 09:22 [Default_Opencode_Project] review schedulata completata — no observations: 3 entry esistenti dispositioned (11/12 parked fase 3, 13 actioned da verifica); nessun nuovo finding generalizzabile oltre la classe già in coda
+2026-12-14 09:25 loaded task-observer — 0 open observations
+2026-12-14 09:25 [poste_vita] session-start scan: files=3 parsed=3 principles=13
+2026-12-14 [poste_vita] checkpoint: observation 0014 logged (contatore di riepilogo non è evidenza della struttura); nessuna altra correzione utente in questo turno; denials/failures: POST retention filter 403 (limite di permessi dell'MCP, già in memoria di progetto, non generalizza a una skill)
+2026-12-14 [poste_vita] checkpoint (controllo dati aggiornati): nessuna osservazione nuova — nessuna correzione utente, nessuna violazione di regola; denials/failures: nessuno (GET retention 200, MCP ok)
+2026-12-14 10:02 [poste_vita] checkpoint: 0015 "Simbolo dichiarato morto da una ricerca troncata" (profilo builder); corretto in sessione. Nessun altro incidente da loggare; L1 promossa 2a2f6ae8c74a2911 accorciata per la troncatura a 450 caratteri.

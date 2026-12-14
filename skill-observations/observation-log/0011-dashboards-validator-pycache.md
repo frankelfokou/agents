@@ -10,14 +10,14 @@ siblings_checked: "skill di casa verificate nella stessa run di review 2026-12-1
 area: "pulizia della tree della skill — artefatti build vs contenuto"
 date: 2026-12-11
 session_context: "Prima review completa delle osservazioni (fallback interattiva 2026-12-11): validatore eseguito sulle skill di casa"
-parked_until: "the user answers: ripulire i __pycache__ da dashboards, math-pdf-to-md e presentation-skill? raccomandato si (cache rigenerabile, nessun contenuto toccato)"
+parked_until: "the user answers (sì/no): ripulire gli __pycache__ della classe artefatti build — dashboards e math-pdf-to-md (tree Linux, non verificabile da Mac) + docx e xlsx (tree Mac, trovati in questa run)? raccomandato sì — cache rigenerabile, nessun contenuto toccato"
 resolved:
 resolution:
 reference: "skill-observations/reviews/2026-12-11/decision-list.md (sezione D4)"
 commands_verified: "run: python3 ~/.agents/skills/task-observer/scripts/validate-skill-bundle.py ~/.agents/skills/dashboards -> FAIL (build artefact tiers/t3-streamlit/__pycache__/wb.cpython-315.pyc); run: stesso comando su visuals, ui, skill-doctor -> OK (stessa run)"
 next_actor: "review"
 use_evidence:
-escalated: "- 2026-12-11 pulizia dell'artefatto (rm della sola __pycache__, rigenerabile, nessun contenuto toccato) chiesta in review e non selezionata nell'approvazione selettiva; riproporre come scelta binaria alla prossima review; - 2026-12-11 (review schedulata) scelta binaria riproposta e allargata alla classe — ripulire i __pycache__ da dashboards e math-pdf-to-md (osservazione 0012)? raccomandato sì — cache rigenerabile, nessun contenuto toccato, il validatore ripasserebbe"
+escalated: "- 2026-12-11 pulizia dell'artefatto (rm della sola __pycache__, rigenerabile, nessun contenuto toccato) chiesta in review e non selezionata nell'approvazione selettiva; riproporre come scelta binaria alla prossima review; - 2026-12-11 (review schedulata) scelta binaria riproposta e allargata alla classe — ripulire i __pycache__ da dashboards e math-pdf-to-md (osservazione 0012)? raccomandato sì — cache rigenerabile, nessun contenuto toccato, il validatore ripasserebbe; - 2026-12-14 (review schedulata, Mac) nessuna risposta: parked (fase 3 della regola escalation); classe __pycache__ allargata in questa run: docx e xlsx FAIL al validatore su tree Mac (cpython-314); raccomandato resta sì"
 ---
 
 **Issue:** validate-skill-bundle.py su `~/.agents/skills/dashboards` (skill di casa,

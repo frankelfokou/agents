@@ -62,3 +62,18 @@ sotto `skill-updates/` esisteva solo la staging di questa run
   Syncthing necessaria, l'auto-commit git-sync rende visibile l'applicazione.
   La prossima sessione interattiva con l'utente presente puo applicarla come
   atto della review se l'hash live combacia ancora.
+## Decisioni pendenti (review 2026-12-14, Mac)
+
+- **diagrams 2026-12-11** — stato (c) alla SECONDA review un-installed: live fermo
+  (zero commit su `skills/diagrams` dal 12-11), bundle = directory (byte-identici,
+  verificato in questa run). Decisione binaria: INSTALLA
+  `2026-12-11/diagrams.skill` su `~/.agents/skills/diagrams` (istruzioni nella voce
+  del 12-11; RACCOMANDATO — fix reale di gate, verificato alla staging) OPPURE
+  scarta la round: il gate failure riemerge alla prossima review.
+- **Classe __pycache__ (nessuna entry nuova — cluster 0011+0012, parked)** — il
+  validatore su tree Mac trova in questa run 2 nuove istanze: docx
+  (`scripts/office/validators/__pycache__/__init__.cpython-314.pyc`) e xlsx
+  (`scripts/office/__pycache__`). Con dashboards e math-pdf-to-md (tree Linux,
+  cpython-315, non verificabili da Mac: artefatti gitignored + ssh Mac→Linux non
+  configurato) la classe conta 4 skill. L'ask binaria parked copre ora tutta la
+  classe; risposta sì = pulizia di tutte le istanze raggiungibili + validatore.

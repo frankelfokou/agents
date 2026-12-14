@@ -1,5 +1,5 @@
 ---
-id: 14
+id: 16
 title: "presentation-skill: __pycache__ nella tree — terza istanza della classe 0011/0012 (5 pyc)"
 status: parked
 type: internal

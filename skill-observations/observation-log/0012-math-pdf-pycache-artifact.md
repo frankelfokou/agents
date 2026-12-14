@@ -10,14 +10,14 @@ siblings_checked: "nessuna famiglia dichiarata per math-pdf-to-md (skill-familie
 area: "pulizia della tree della skill — artefatti build vs contenuto"
 date: 2026-12-11
 session_context: "Review schedulata (scheduled-autonomous): validatore eseguito sull'intera live set di casa (19 skill), non solo sulle 4 della run interattiva precedente"
-parked_until: "the user answers: ripulire i __pycache__ da dashboards, math-pdf-to-md e presentation-skill? raccomandato si (cache rigenerabile, nessun contenuto toccato)"
+parked_until: "the user answers (sì/no): ripulire gli __pycache__ della classe artefatti build — dashboards e math-pdf-to-md (tree Linux, non verificabile da Mac) + docx e xlsx (tree Mac, trovati in questa run)? raccomandato sì — cache rigenerabile, nessun contenuto toccato"
 resolved:
 resolution:
 reference: "skill-observations/reviews/2026-12-11/REVIEW.md (sezione Log integrity); validatore rc 1 su scripts/__pycache__/figures.cpython-315.pyc"
 commands_verified: "run: python3 validate-skill-bundle.py ~/.agents/skills/math-pdf-to-md -> FAIL rc 1 (build artefact scripts/__pycache__/figures.cpython-315.pyc); stessa run — 16/19 skill di casa OK, dashboards FAIL (0011), diagrams FAIL (citazione, staged in questa run)"
 next_actor: "review"
 use_evidence:
-escalated: "- 2026-12-11 scelta binaria (cluster con 0011) — ripulire i __pycache__ da dashboards e math-pdf-to-md? raccomandato sì — cache rigenerabile, nessun contenuto toccato, il validatore ripasserebbe"
+escalated: "- 2026-12-11 scelta binaria (cluster con 0011) — ripulire i __pycache__ da dashboards e math-pdf-to-md? raccomandato sì — cache rigenerabile, nessun contenuto toccato, il validatore ripasserebbe; - 2026-12-14 (review schedulata, Mac) nessuna risposta: parked (fase 3 della regola escalation); classe __pycache__ allargata in questa run: docx e xlsx FAIL al validatore su tree Mac (cpython-314); raccomandato resta sì"
 ---
 
 **Issue:** validate-skill-bundle.py su `~/.agents/skills/math-pdf-to-md` (skill di

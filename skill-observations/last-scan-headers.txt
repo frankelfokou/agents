@@ -10,14 +10,14 @@ siblings_checked: "skill di casa verificate nella stessa run di review 2026-12-1
 area: "pulizia della tree della skill — artefatti build vs contenuto"
 date: 2026-12-11
 session_context: "Prima review completa delle osservazioni (fallback interattiva 2026-12-11): validatore eseguito sulle skill di casa"
-parked_until: "the user answers: ripulire i __pycache__ da dashboards, math-pdf-to-md e presentation-skill? raccomandato si (cache rigenerabile, nessun contenuto toccato)"
+parked_until: "the user answers (sì/no): ripulire gli __pycache__ della classe artefatti build — dashboards e math-pdf-to-md (tree Linux, non verificabile da Mac) + docx e xlsx (tree Mac, trovati in questa run)? raccomandato sì — cache rigenerabile, nessun contenuto toccato"
 resolved:
 resolution:
 reference: "skill-observations/reviews/2026-12-11/decision-list.md (sezione D4)"
 commands_verified: "run: python3 ~/.agents/skills/task-observer/scripts/validate-skill-bundle.py ~/.agents/skills/dashboards -> FAIL (build artefact tiers/t3-streamlit/__pycache__/wb.cpython-315.pyc); run: stesso comando su visuals, ui, skill-doctor -> OK (stessa run)"
 next_actor: "review"
 use_evidence:
-escalated: "- 2026-12-11 pulizia dell'artefatto (rm della sola __pycache__, rigenerabile, nessun contenuto toccato) chiesta in review e non selezionata nell'approvazione selettiva; riproporre come scelta binaria alla prossima review; - 2026-12-11 (review schedulata) scelta binaria riproposta e allargata alla classe — ripulire i __pycache__ da dashboards e math-pdf-to-md (osservazione 0012)? raccomandato sì — cache rigenerabile, nessun contenuto toccato, il validatore ripasserebbe"
+escalated: "- 2026-12-11 pulizia dell'artefatto (rm della sola __pycache__, rigenerabile, nessun contenuto toccato) chiesta in review e non selezionata nell'approvazione selettiva; riproporre come scelta binaria alla prossima review; - 2026-12-11 (review schedulata) scelta binaria riproposta e allargata alla classe — ripulire i __pycache__ da dashboards e math-pdf-to-md (osservazione 0012)? raccomandato sì — cache rigenerabile, nessun contenuto toccato, il validatore ripasserebbe; - 2026-12-14 (review schedulata, Mac) nessuna risposta: parked (fase 3 della regola escalation); classe __pycache__ allargata in questa run: docx e xlsx FAIL al validatore su tree Mac (cpython-314); raccomandato resta sì"
 ---
 # 0012-math-pdf-pycache-artifact.md
 id: 12
@@ -31,14 +31,14 @@ siblings_checked: "nessuna famiglia dichiarata per math-pdf-to-md (skill-familie
 area: "pulizia della tree della skill — artefatti build vs contenuto"
 date: 2026-12-11
 session_context: "Review schedulata (scheduled-autonomous): validatore eseguito sull'intera live set di casa (19 skill), non solo sulle 4 della run interattiva precedente"
-parked_until: "the user answers: ripulire i __pycache__ da dashboards, math-pdf-to-md e presentation-skill? raccomandato si (cache rigenerabile, nessun contenuto toccato)"
+parked_until: "the user answers (sì/no): ripulire gli __pycache__ della classe artefatti build — dashboards e math-pdf-to-md (tree Linux, non verificabile da Mac) + docx e xlsx (tree Mac, trovati in questa run)? raccomandato sì — cache rigenerabile, nessun contenuto toccato"
 resolved:
 resolution:
 reference: "skill-observations/reviews/2026-12-11/REVIEW.md (sezione Log integrity); validatore rc 1 su scripts/__pycache__/figures.cpython-315.pyc"
 commands_verified: "run: python3 validate-skill-bundle.py ~/.agents/skills/math-pdf-to-md -> FAIL rc 1 (build artefact scripts/__pycache__/figures.cpython-315.pyc); stessa run — 16/19 skill di casa OK, dashboards FAIL (0011), diagrams FAIL (citazione, staged in questa run)"
 next_actor: "review"
 use_evidence:
-escalated: "- 2026-12-11 scelta binaria (cluster con 0011) — ripulire i __pycache__ da dashboards e math-pdf-to-md? raccomandato sì — cache rigenerabile, nessun contenuto toccato, il validatore ripasserebbe"
+escalated: "- 2026-12-11 scelta binaria (cluster con 0011) — ripulire i __pycache__ da dashboards e math-pdf-to-md? raccomandato sì — cache rigenerabile, nessun contenuto toccato, il validatore ripasserebbe; - 2026-12-14 (review schedulata, Mac) nessuna risposta: parked (fase 3 della regola escalation); classe __pycache__ allargata in questa run: docx e xlsx FAIL al validatore su tree Mac (cpython-314); raccomandato resta sì"
 ---
 # 0013-ssh-mac-probe-path.md
 id: 13
@@ -53,11 +53,11 @@ area: "procedure di probing remoto"
 date: 2026-12-13
 session_context: "verifica sincronizzazione vault Obsidian tra Linux e Mac (2026-12-13)"
 resolved: 2026-12-14
-resolution: "probes: (1) landed at ~/.agents/memory/MEMORY.md (riga trappola Mac PATH, mem:4f040961aa7f639e) — gia applicata prima di questa review; (2) landed at skill-updates/2026-12-14/_target-files/sync-doctor.patch: probe Mac riga 144-145 di ~/.agents/tools/sync-doctor verificato senza export PATH, patch staged che lo aggiunge (export PATH=/opt/homebrew/bin:/opt/homebrew/sbin) — comandi attuali del probe (solo git) risolvono gia nel PATH di default via ssh (run registrate in 0013 commands_verified), nessun fals RED noto oggi, il fix elimina il falsativo per estensioni future del probe (weekly review)"
+resolution: "review Linux (frankengard): probes (1) landed at ~/.agents/memory/MEMORY.md (riga trappola Mac PATH, mem:4f040961aa7f639e) — gia applicata prima di questa review; (2) landed at skill-updates/2026-12-14/_target-files/sync-doctor.patch: probe Mac riga 144-145 di ~/.agents/tools/sync-doctor verificato senza export PATH, patch staged che lo aggiunge (export PATH=/opt/homebrew/bin:/opt/homebrew/sbin) — comandi attuali del probe (solo git) risolvono gia nel PATH di default via ssh (run registrate in 0013 commands_verified), nessun fals RED noto oggi, il fix elimina il falsativo per estensioni future del probe (weekly review) — review Mac (macbook-frankel): verifica completata in questa run: regola gia portata da entrambi i target_file (voce L1 Mac bash 3.2 e PATH + blocco AGENTS.md globale); probe ssh di sync-doctor (riga 144) usa solo git nel comando remoto e git risolve nel PATH di default del Mac (env -i check: /usr/bin/git) — nessun falsi-RED in sync-doctor; il falsativo resta per tool homebrew-only (git-lfs) — fix strutturale opzionale sshd SetEnv PATH lasciato a decisione utente nel record"
 commands_verified: "run: ssh -o RemoteCommand=none frankel@macbook-frankel 'git lfs ls-files' → \"git: 'lfs' is not a git command\"; run: stesso comando con export PATH=/opt/homebrew/bin → \"git-lfs gia presente\", 12 puntatori. Entrambi 2026-12-13."
 ---
-# 0014-presentation-skill-pycache-artifact.md
-id: 14
+# 0016-presentation-skill-pycache-artifact.md
+id: 16
 title: "presentation-skill: __pycache__ nella tree — terza istanza della classe 0011/0012 (5 pyc)"
 status: parked
 type: internal
