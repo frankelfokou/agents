@@ -1,0 +1,572 @@
+#!/usr/bin/env python3
+"""ddctl - parla con Datadog tramite il server MCP dell'app OpenCode, o direttamente.
+
+Perche' esiste: le sessioni dell'agente non sempre hanno i tool MCP `datadog_*`
+iniettati, e ogni volta si finisce a ricostruire a mano il client JSON-RPC e a
+litigare con il token OAuth che scade ogni ora. Questo tool standardizza due
+strade e le rende intercambiabili:
+
+  ws      (default)  passa dal client OpenCode: chiede un ticket single-use
+                     all'API locale, apre un WebSocket verso
+                     /api/experimental/client-mcp?name=datadog e parla MCP su
+                     quel socket. Il token OAuth non si vede e non si rinnova:
+                     lo gestisce il client.
+  direct             parla direttamente con https://mcp.datadoghq.eu/v1/mcp
+                     usando la credenziale OAuth salvata in opencode.db, con
+                     refresh automatico e scrittura indietro protetta da lock e
+                     confronto-e-scambio. Serve quando il server OpenCode non
+                     gira (script, cron, headless).
+
+Comandi:
+    ddctl doctor                      stato dei due trasporti
+    ddctl tools [--filter REGEX]      elenco dei tool MCP disponibili
+    ddctl call TOOL [JSON|-]          chiamata grezza, stampa il testo
+    ddctl monitors [--service S] [--status S] [--json]
+    ddctl monitor ID                  dettaglio con options
+    ddctl create FILE [--dry-run]     crea un monitor da payload JSON
+    ddctl update ID FILE [--dry-run]  aggiorna query/tag/messaggio/options
+    ddctl mute ID / unmute ID
+    ddctl delete ID --yes
+    ddctl metric QUERY [--from now-1h]
+    ddctl verify FILE                 controlla un payload prima dell'invio
+
+Variabili: DDCTL_TRANSPORT=ws|direct, DDCTL_SERVER=datadog, DD_MCP_URL, DDCTL_TIMEOUT.
+Nessun secret viene stampato. Solo stdlib; il trasporto ws richiede `websockets`.
+"""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import base64
+import fcntl
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+
+SERVICE_JSON = os.path.expanduser('~/.config/opencode/service.json')
+OPENCODE_DB = os.path.expanduser('~/.local/share/opencode/opencode.db')
+SERVER = os.environ.get('DDCTL_SERVER', 'datadog')
+TIMEOUT = int(os.environ.get('DDCTL_TIMEOUT', '90'))
+DIRECT_URL = os.environ.get('DD_MCP_URL', 'https://mcp.datadoghq.eu/v1/mcp')
+REFRESH_MARGIN = 300  # secondi: sotto questa soglia si rinnova
+
+CANONICAL_TAGS_HINT = ('team:som-sa, tipo:sistemistico, tower:corporate, env:produzione, '
+                       'source:zabbix, service:*, servizio_operativo:*')
+
+
+def die(msg: str, code: int = 1):
+    print(f'ddctl: {msg}', file=sys.stderr)
+    raise SystemExit(code)
+
+
+# ---------------------------------------------------------------- API locale
+
+def service_password() -> str:
+    try:
+        return json.load(open(SERVICE_JSON))['password']
+    except (OSError, KeyError, ValueError) as e:
+        die(f'non leggo {SERVICE_JSON}: {e}')
+
+
+def server_port() -> str:
+    env = os.environ.get('OPENCODE_URL')
+    if env:
+        return env.rstrip('/').split(':')[-1]
+    out = subprocess.run(['opencode', 'service', 'status'], capture_output=True, text=True)
+    m = re.search(r':(\d+)\s*$', out.stdout.strip())
+    if not m:
+        die('server OpenCode non attivo: `opencode service status` non riporta una porta')
+    return m.group(1)
+
+
+def local_token(port: str, password: str) -> str:
+    url = f'http://127.0.0.1:{port}/api/experimental/client-mcp/token?' + urllib.parse.urlencode({'name': SERVER})
+    req = urllib.request.Request(url, method='POST')
+    req.add_header('x-opencode-ticket', '1')
+    req.add_header('Authorization', 'Basic ' + base64.b64encode(f'opencode:{password}'.encode()).decode())
+    try:
+        body = json.loads(urllib.request.urlopen(req, timeout=10).read())
+    except urllib.error.HTTPError as e:
+        detail = e.read()[:200].decode('utf-8', 'replace')
+        die(f'ticket rifiutato (HTTP {e.code}): {detail}')
+    return body['data']['ticket']
+
+
+# ------------------------------------------------------------ trasporto ws
+
+def run_ws(calls: list[tuple[str, dict]], port: str | None = None) -> list[dict]:
+    try:
+        import websockets
+    except ImportError:
+        die('manca il pacchetto websockets: usa DDCTL_TRANSPORT=direct o installalo in user-site')
+    port = port or server_port()
+    ticket = local_token(port, service_password())
+
+    async def session() -> list[dict]:
+        uri = f'ws://127.0.0.1:{port}/api/experimental/client-mcp?' + urllib.parse.urlencode(
+            {'name': SERVER, 'ticket': ticket})
+        out: list[dict] = []
+        async with websockets.connect(uri, max_size=None) as ws:
+            await ws.send(json.dumps({"jsonrpc": "2.0", "id": 1, "method": "initialize",
+                                      "params": {"protocolVersion": "2025-06-18", "capabilities": {},
+                                                 "clientInfo": {"name": "ddctl", "version": "1.0"}}}))
+            init = json.loads(await asyncio.wait_for(ws.recv(), TIMEOUT))
+            await ws.send(json.dumps({"jsonrpc": "2.0", "method": "notifications/initialized"}))
+            for i, (tool, args) in enumerate(calls, start=2):
+                await ws.send(json.dumps({"jsonrpc": "2.0", "id": i, "method": "tools/call",
+                                          "params": {"name": tool, "arguments": args}}))
+                while True:
+                    msg = json.loads(await asyncio.wait_for(ws.recv(), TIMEOUT))
+                    if msg.get('id') == i:
+                        out.append(msg)
+                        break
+            out.insert(0, init)
+            return out
+
+    return asyncio.run(session())
+
+
+# -------------------------------------------------------- trasporto direct
+
+def _cred_row():
+    import sqlite3
+    c = sqlite3.connect(OPENCODE_DB)
+    row = c.execute("select id, value from credential where label=?", (SERVER,)).fetchone()
+    if not row:
+        die(f'nessuna credenziale OAuth per "{SERVER}" in opencode.db: apri una sessione con l\'MCP attivo')
+    return c, row[0], json.loads(row[1])
+
+
+def _refresh(c, row_id: str, cred: dict) -> dict:
+    body = urllib.parse.urlencode({
+        'grant_type': 'refresh_token',
+        'refresh_token': cred['refresh'],
+        'client_id': cred['metadata']['client']['client_id'],
+    }).encode()
+    req = urllib.request.Request('https://app.datadoghq.eu/api/v2/oauth2/token', data=body, method='POST',
+                                 headers={'Content-Type': 'application/x-www-form-urlencoded'})
+    try:
+        tok = json.loads(urllib.request.urlopen(req, timeout=30).read())
+    except urllib.error.HTTPError as e:
+        die(f'refresh OAuth fallito (HTTP {e.code}): token da riautenticare nell\'app. {e.read()[:160].decode("utf-8", "replace")}')
+    exp = int(time.time()) + int(tok.get('expires_in', 3600))
+    cred['access'] = tok['access_token']
+    if tok.get('refresh_token'):
+        cred['refresh'] = tok['refresh_token']
+    cred['expires'] = exp * 1000
+    # confronto-e-scambio: scrivo solo se la credenziale e' ancora quella che ho letto
+    cur = c.execute("select value from credential where id=?", (row_id,)).fetchone()[0]
+    if json.loads(cur).get('refresh') == cred.get('_seen_refresh'):
+        c.execute("update credential set value=? where id=?", (json.dumps(cred, separators=(',', ':')), row_id))
+        c.commit()
+    return cred
+
+
+def direct_token() -> str:
+    lock_path = os.path.join(tempfile.gettempdir(), f'ddctl-{os.getuid()}.lock')
+    with open(lock_path, 'w') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        c, row_id, cred = _cred_row()
+        if cred.get('expires', 0) / 1000 - time.time() > REFRESH_MARGIN:
+            return cred['access']
+        cred['_seen_refresh'] = cred.get('refresh')
+        cred = _refresh(c, row_id, cred)
+        return cred['access']
+
+
+def _direct_post(body: dict, token: str, sid: str | None = None) -> tuple[str | None, str]:
+    req = urllib.request.Request(DIRECT_URL, data=json.dumps(body).encode(), method='POST')
+    req.add_header('Content-Type', 'application/json')
+    req.add_header('Accept', 'application/json, text/event-stream')
+    req.add_header('Authorization', 'Bearer ' + token)
+    if sid:
+        req.add_header('Mcp-Session-Id', sid)
+        req.add_header('MCP-Protocol-Version', '2025-06-18')
+    try:
+        r = urllib.request.urlopen(req, timeout=TIMEOUT)
+    except urllib.error.HTTPError as e:
+        die(f'MCP direct HTTP {e.code}: {e.read()[:200].decode("utf-8", "replace")}')
+    return r.headers.get('Mcp-Session-Id'), r.read().decode('utf-8', 'replace')
+
+
+def _parse(raw: str):
+    if not raw.strip():
+        return None
+    if raw.lstrip().startswith('{'):
+        return json.loads(raw)
+    last = None
+    for line in raw.splitlines():
+        if line.startswith('data:'):
+            chunk = line[5:].strip()
+            if chunk:
+                last = json.loads(chunk)
+    return last
+
+
+def run_direct(calls: list[tuple[str, dict]]) -> list[dict]:
+    token = direct_token()
+    sid, raw = _direct_post({"jsonrpc": "2.0", "id": 1, "method": "initialize",
+                             "params": {"protocolVersion": "2025-06-18", "capabilities": {},
+                                        "clientInfo": {"name": "ddctl", "version": "1.0"}}}, token)
+    init = _parse(raw) or {}
+    _direct_post({"jsonrpc": "2.0", "method": "notifications/initialized"}, token, sid)
+    out = [init]
+    for i, (tool, args) in enumerate(calls, start=2):
+        _, raw = _direct_post({"jsonrpc": "2.0", "id": i, "method": "tools/call",
+                               "params": {"name": tool, "arguments": args}}, token, sid)
+        out.append(_parse(raw) or {})
+    return out
+
+
+def run(calls: list[tuple[str, dict]]) -> list[dict]:
+    transport = os.environ.get('DDCTL_TRANSPORT', 'ws')
+    if transport == 'direct':
+        return run_direct(calls)
+    if transport != 'ws':
+        die(f'trasporto sconosciuto: {transport}')
+    try:
+        return run_ws(calls)
+    except (OSError, subprocess.SubprocessError) as e:
+        print(f'ddctl: trasporto ws non disponibile ({e}); passo a direct', file=sys.stderr)
+        return run_direct(calls)
+
+
+# --------------------------------------------------------------- utilità MCP
+
+def mcp_text(resp: dict) -> str:
+    result = (resp or {}).get('result') or {}
+    if resp.get('error'):
+        return json.dumps(resp['error'])
+    parts = [c.get('text', '') for c in result.get('content', []) if c.get('type') == 'text']
+    return '\n'.join(parts)
+
+
+def mcp_json(resp: dict):
+    txt = mcp_text(resp)
+    start = txt.find('[{')
+    if start < 0:
+        start = txt.find('{"')
+    if start < 0:
+        return None
+    try:
+        return json.JSONDecoder().raw_decode(txt[start:])[0]
+    except ValueError:
+        return None
+
+
+def list_monitors(query: str) -> list[dict]:
+    found, start = [], 0
+    while True:
+        resp = run([('search_datadog_monitors', {'query': query, 'start_at': start,
+                                                 'max_tokens': 20000, 'include_tags': ['*']})])[-1]
+        page = mcp_json(resp) or []
+        if not isinstance(page, list):
+            die(f'risposta inattesa dal MCP: {mcp_text(resp)[:300]}')
+        found.extend(page)
+        if len(page) < 20:
+            return found
+        start += len(page)
+
+
+# ------------------------------------------------------- payload dei monitor
+
+SNAKE_TO_CAMEL = {
+    'notify_no_data': 'notifyNoData', 'no_data_timeframe': 'noDataTimeframe',
+    'notify_audit': 'notifyAudit', 'include_tags': 'includeTags',
+    'new_host_delay': 'newHostDelay', 'new_group_delay': 'newGroupDelay',
+    'evaluation_delay': 'evaluationDelay', 'renotify_interval': 'renotifyInterval',
+    'timeout_h': 'timeoutH',
+}
+
+
+def to_api(payload: dict) -> tuple[dict, list[str]]:
+    """Converte un payload in stile file (snake_case) nel body dell'API, scartando
+    le opzioni che l'API rifiuterebbe. Restituisce (body, note)."""
+    notes: list[str] = []
+    body = {k: payload[k] for k in ('name', 'type', 'query', 'message', 'tags', 'priority') if k in payload}
+    opts = dict(payload.get('options') or {})
+    multi_alert = bool(re.search(r'\.by\s*\(', str(payload.get('query', ''))))
+    api_opts = {}
+    for k, v in opts.items():
+        if k == 'silenced':
+            api_opts['silenced'] = v
+            continue
+        key = SNAKE_TO_CAMEL.get(k, k)
+        if key == 'newGroupDelay' and not multi_alert:
+            notes.append('new_group_delay scartato: valido solo sui monitor multi-alert')
+            continue
+        api_opts[key] = v
+    body['options'] = api_opts
+    return body, notes
+
+
+def verify_payload(payload: dict) -> list[str]:
+    problems: list[str] = []
+    for key in ('name', 'type', 'query'):
+        if not payload.get(key):
+            problems.append(f'campo obbligatorio mancante: {key}')
+    if payload.get('type') not in ('query alert', 'service check', 'metric alert', 'process alert'):
+        problems.append(f'tipo non previsto: {payload.get("type")}')
+    query = str(payload.get('query', ''))
+    if payload.get('type') == 'query alert' and not re.search(r'[<>]=?|\b(min|max|avg)\s*\(', query):
+        problems.append('query senza operatore/soglia: l\'API la rifiuterebbe')
+    thr = (payload.get('options') or {}).get('thresholds') or {}
+    if payload.get('type') in ('query alert', 'metric alert') and not thr:
+        problems.append('mancano options.thresholds')
+    if 'by {' not in query and any(k in (payload.get('options') or {}) for k in ('new_group_delay',)):
+        problems.append('new_group_delay su monitor non multi-alert: verrebbe scartato')
+    for t in payload.get('tags') or []:
+        if not re.match(r'^[a-z][a-z0-9_]*:[^:]+$', t):
+            problems.append(f'tag in formato inatteso: {t}')
+    if payload.get('priority') not in (1, 2, 3, 4, 5, None):
+        problems.append('priority deve stare fra 1 e 5')
+    if re.search(r'host:[a-z]', query) and 'host:(rmpv' in query.lower():
+        problems.append('host in minuscolo: i valori dei tag sono case-sensitive')
+    return problems
+
+
+# ------------------------------------------------------------- comandi CLI
+
+def cmd_doctor(_args) -> int:
+    ok = True
+    try:
+        port = server_port()
+        print(f'server opencode : http://127.0.0.1:{port}')
+    except SystemExit:
+        ok = False
+        port = None
+    if port:
+        try:
+            resps = run_ws([('search_datadog_monitors', {'query': 'id:1', 'max_tokens': 50})], port=port)
+            info = (resps[0].get('result') or {}).get('serverInfo') or {}
+            print(f'trasporto ws    : ok ({info.get("name")} {info.get("version")})')
+        except SystemExit:
+            ok = False
+            print('trasporto ws    : KO')
+        except Exception as e:  # noqa: BLE001 - diagnosi
+            ok = False
+            print(f'trasporto ws    : KO ({type(e).__name__}: {e})')
+    try:
+        c, _, cred = _cred_row()
+        left = int(cred.get('expires', 0) / 1000 - time.time())
+        print(f'credenziale db  : {SERVER}, access token valido {left} s '
+              f'(refresh {"presente" if cred.get("refresh") else "assente"})')
+    except SystemExit:
+        print('credenziale db  : assente')
+    print(f'websockets      : {"installato" if shutil.which("python3") and _has_websockets() else "assente (solo direct)"}')
+    return 0 if ok else 1
+
+
+def _has_websockets() -> bool:
+    try:
+        import websockets  # noqa: F401
+        return True
+    except ImportError:
+        return False
+
+
+def cmd_tools(args) -> int:
+    resps = run([('search_datadog_monitors', {'query': 'id:1', 'max_tokens': 50})])
+    # l'elenco dei tool arriva dall'initialize solo nel trasporto direct; per ws serve /api/mcp
+    port = server_port()
+    req = urllib.request.Request(f'http://127.0.0.1:{port}/api/mcp', method='GET')
+    req.add_header('Authorization', 'Basic ' + base64.b64encode(f'opencode:{service_password()}'.encode()).decode())
+    req.add_header('x-opencode-directory', os.environ.get('DDCTL_DIRECTORY', os.getcwd()))
+    try:
+        data = json.loads(urllib.request.urlopen(req, timeout=10).read())
+    except Exception as e:  # noqa: BLE001 - diagnosi
+        die(f'elenco tool non disponibile: {e}')
+    names = [s['name'] for s in data.get('data', []) if s.get('name')]
+    if args.filter:
+        names = [n for n in names if re.search(args.filter, n)]
+    print('\n'.join(sorted(names)))
+    return 0
+
+
+def cmd_call(args) -> int:
+    raw = args.payload if args.payload not in (None, '-') else sys.stdin.read()
+    payload = json.loads(raw) if raw else {}
+    resps = run([(args.tool, payload)])
+    print(mcp_text(resps[-1]))
+    return 0
+
+
+def cmd_monitors(args) -> int:
+    query = args.query or 'service:hub_comunicazioni*'
+    if args.service:
+        query = f'service:{args.service}'
+    if args.status:
+        query += f' status:{args.status}'
+    mons = list_monitors(query)
+    if args.json:
+        print(json.dumps(mons, indent=1))
+        return 0
+    if not mons:
+        print('nessun monitor')
+        return 0
+    counts: dict[str, int] = {}
+    for m in mons:
+        counts[m.get('status', '?')] = counts.get(m.get('status', '?'), 0) + 1
+    for m in sorted(mons, key=lambda x: x['id']):
+        tags = m.get('tags') or []
+        svc = next((t.split(':', 1)[1] for t in tags if t.startswith('service:')), '-')
+        print(f"{m['id']:>10}  {m.get('status','?'):8}  {m.get('type','-'):13}  {svc:26}  {m.get('name','')[:70]}")
+    print(f"\n{len(mons)} monitor  " + '  '.join(f'{k}={v}' for k, v in sorted(counts.items())))
+    return 0
+
+
+def cmd_monitor(args) -> int:
+    code = f"""import {{ client, v1 }} from "@datadog/datadog-api-client";
+const api = new v1.MonitorsApi(client.createConfiguration());
+const m = await api.getMonitor({{ monitorId: {int(args.id)} }});
+return {{ id: m.id, name: m.name, type: m.type, query: m.query, message: m.message,
+  tags: m.tags, priority: m.priority, status: m.overallState, options: m.options }};
+"""
+    resp = run([('execute_code', {'code': code})])[-1]
+    value = mcp_json(resp)
+    print(json.dumps(value, indent=1) if value else mcp_text(resp))
+    return 0
+
+
+def _payload(path: str) -> dict:
+    try:
+        payload = json.load(open(path))
+    except (OSError, ValueError) as e:
+        die(f'non leggo {path}: {e}')
+    problems = verify_payload(payload)
+    if problems:
+        die('payload non valido:\n  - ' + '\n  - '.join(problems))
+    return payload
+
+
+def cmd_create(args) -> int:
+    payload = _payload(args.file)
+    body, notes = to_api(payload)
+    if notes:
+        print('note: ' + '; '.join(notes), file=sys.stderr)
+    if args.dry_run:
+        print(json.dumps(body, indent=1))
+        return 0
+    code = ("""import { client, v1 } from "@datadog/datadog-api-client";
+const api = new v1.MonitorsApi(client.createConfiguration());
+const res = await api.createMonitor({ body: %s });
+return { id: res.id, name: res.name, type: res.type, query: res.query, priority: res.priority,
+         tags: res.tags, status: res.overallState, options: res.options };
+""" % json.dumps(body))
+    resp = run([('execute_code_write', {'code': code, 'timeout': 60})])[-1]
+    value = mcp_json(resp)
+    print(json.dumps(value, indent=1) if value else mcp_text(resp))
+    return 0 if value else 1
+
+
+def cmd_update(args) -> int:
+    payload = _payload(args.file)
+    body, notes = to_api(payload)
+    if notes:
+        print('note: ' + '; '.join(notes), file=sys.stderr)
+    code = ("""import { client, v1 } from "@datadog/datadog-api-client";
+const api = new v1.MonitorsApi(client.createConfiguration());
+const id = %d;
+const cur = await api.getMonitor({ monitorId: id });
+if (cur.type !== %s) {
+  return { error: "tipo diverso (" + cur.type + " -> %s): l'API vieta il cambio, serve delete + create" };
+}
+const res = await api.updateMonitor({ monitorId: id, body: %s });
+return { id: res.id, name: res.name, type: res.type, query: res.query, tags: res.tags,
+         status: res.overallState, options: res.options };
+""" % (int(args.id), json.dumps(body.get('type')), body.get('type', ''), json.dumps(
+        {k: v for k, v in body.items() if k != 'type'})))
+    if args.dry_run:
+        print(code[:400] + '...')
+        return 0
+    resp = run([('execute_code_write', {'code': code, 'timeout': 60})])[-1]
+    value = mcp_json(resp)
+    print(json.dumps(value, indent=1) if value else mcp_text(resp))
+    return 0 if value and not value.get('error') else 1
+
+
+def cmd_mute(args) -> int:
+    silenced = {'*': None} if args.op == 'mute' else {}
+    code = ("""import { client, v1 } from "@datadog/datadog-api-client";
+const api = new v1.MonitorsApi(client.createConfiguration());
+const id = %d;
+const cur = await api.getMonitor({ monitorId: id });
+const res = await api.updateMonitor({ monitorId: id,
+  body: { options: { ...(cur.options || {}), silenced: %s } } });
+return { id: res.id, name: res.name, silenced: res.options && res.options.silenced, status: res.overallState };
+""" % (int(args.id), json.dumps(silenced)))
+    resp = run([('execute_code_write', {'code': code, 'timeout': 60})])[-1]
+    value = mcp_json(resp)
+    print(json.dumps(value, indent=1) if value else mcp_text(resp))
+    return 0
+
+
+def cmd_delete(args) -> int:
+    if not args.yes:
+        die('delete richiede --yes')
+    code = ("""import { client, v1 } from "@datadog/datadog-api-client";
+const api = new v1.MonitorsApi(client.createConfiguration());
+await api.deleteMonitor({ monitorId: %d });
+return { deleted: %d };
+""" % (int(args.id), int(args.id)))
+    resp = run([('execute_code_write', {'code': code, 'timeout': 60})])[-1]
+    print(mcp_text(resp))
+    return 0
+
+
+def cmd_metric(args) -> int:
+    payload = {'queries': [args.query], 'from': args.frm}
+    if args.to:
+        payload['to'] = args.to
+    resp = run([('get_datadog_metric', payload)])[-1]
+    print(mcp_text(resp))
+    return 0
+
+
+def cmd_verify(args) -> int:
+    payload = json.load(open(args.file))
+    problems = verify_payload(payload)
+    if problems:
+        print('problemi:')
+        for p in problems:
+            print(f'  - {p}')
+        return 1
+    print('payload conforme')
+    print(f'  tag canonici attesi: {CANONICAL_TAGS_HINT}')
+    return 0
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(prog='ddctl', description='Datadog via MCP: ws (client) o direct (OAuth)')
+    sub = ap.add_subparsers(dest='cmd', required=True)
+
+    sub.add_parser('doctor').set_defaults(func=cmd_doctor)
+    p = sub.add_parser('tools'); p.add_argument('--filter'); p.set_defaults(func=cmd_tools)
+    p = sub.add_parser('call'); p.add_argument('tool'); p.add_argument('payload', nargs='?'); p.set_defaults(func=cmd_call)
+    p = sub.add_parser('monitors')
+    p.add_argument('--query'); p.add_argument('--service'); p.add_argument('--status'); p.add_argument('--json', action='store_true')
+    p.set_defaults(func=cmd_monitors)
+    p = sub.add_parser('monitor'); p.add_argument('id'); p.set_defaults(func=cmd_monitor)
+    p = sub.add_parser('create'); p.add_argument('file'); p.add_argument('--dry-run', action='store_true'); p.set_defaults(func=cmd_create)
+    p = sub.add_parser('update'); p.add_argument('id'); p.add_argument('file'); p.add_argument('--dry-run', action='store_true'); p.set_defaults(func=cmd_update)
+    for op in ('mute', 'unmute'):
+        p = sub.add_parser(op); p.add_argument('id'); p.set_defaults(func=cmd_mute, op=op)
+    p = sub.add_parser('delete'); p.add_argument('id'); p.add_argument('--yes', action='store_true'); p.set_defaults(func=cmd_delete)
+    p = sub.add_parser('metric'); p.add_argument('query'); p.add_argument('--from', dest='frm', default='now-1h'); p.add_argument('--to'); p.set_defaults(func=cmd_metric)
+    p = sub.add_parser('verify'); p.add_argument('file'); p.set_defaults(func=cmd_verify)
+
+    args = ap.parse_args()
+    return args.func(args)
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())
