@@ -1,0 +1,242 @@
+#!/usr/bin/env bash
+#
+# sync-doctor — controlla i processi di sincronizzazione fra le due macchine
+# e, se qualcosa è rosso, invoca una sessione OpenCode headless che analizzi
+# il report e risolva.
+#
+# Parte DETERMINISTICA (questo script, zero LLM):
+#   1. git-sync-rs: processo vivo, branch su main (non git-sync/*), nessun
+#      fallimento col timestamp fresco (finestra temporale sui due orizzonti:
+#      il log è error-only, un log muto è sano e vale solo NOTE), non
+#      indietro rispetto a origin/main;
+#   2. da Linux (hub): stessi controlli sul Mac via ssh (stallo del Mac =
+#      memoria L1 indietro = il sintomo del 2026-12-11);
+#   3. Syncthing chezmoi-sync: processo vivo, cartella non in pausa,
+#      nessun *sync-conflict* nel sorgente;
+#   4. mem-sync: `mem-sync audit` (progettato per questo, exit 1 = rotto);
+#   5. chezmoi: conflitti assenti.
+#
+# Parte NON DETERMINISTICA (solo se RED, o con --force-agent):
+#   `opencode run` headless, modello PRO DEL GIORNO da
+#   ~/.local/state/opencode-model-autoswitch/last-classification.json
+#   (lo tiene aggiornato l'autoswitch alle 08:15). La sessione gira nel
+#   progetto default così carica la config di casa (memoria L1 con le
+#   trappole: gitleaks/git-sync). Guardie nel prompt: mai reset --hard né
+#   force-push; decisioni umane -> ESCALATION.md.
+#
+# Uso: sync-doctor [--force-agent] [--no-agent] [--quiet]
+# Portabilità: bash 3.2 (macOS): niente mapfile/array assoc/EPOCHREALTIME,
+# mtime via `find -mmin` (BSD ok), JSON a mano (niente jq).
+set -u
+
+PROG=sync-doctor
+STATE_ROOT="${XDG_STATE_HOME:-$HOME/.local/state}"
+STATE_DIR="$STATE_ROOT/$PROG"
+AGENTS="$HOME/.agents"
+# log git-sync-rs: per-OS (Linux: state; Mac: Library/Logs dal plist)
+if [ "$(uname -s)" = "Darwin" ]; then
+  SYNC_LOG="$HOME/Library/Logs/git-sync-rs.log"
+else
+  SYNC_LOG="$STATE_ROOT/git-sync-rs.log"
+fi
+REMOTE_HOST=macbook-frankel          # solo l'hub (Linux) lo usa
+STALE_MIN=45                          # orizzonte conteggio fallimenti nel log (min)
+ACTIVE_MIN=10                         # età max di un fallimento perché lo stallo sia "attivo" (min)
+STALE_FAILS=5                         # fallimenti fetch/push in STALE_MIN che fanno scattare il rosso
+# Orizzonti in ISO-8601 UTC, confronto lessicografico (formato fisso a
+# zero-padding). BSD date (-v) su Mac, GNU (-d) su Linux.
+case "$(uname -s)" in
+  (Darwin) CUTOFF_STALE=$(date -u -v-"$STALE_MIN"M '+%Y-%m-%dT%H:%M:%S')
+            CUTOFF_ACTIVE=$(date -u -v-"$ACTIVE_MIN"M '+%Y-%m-%dT%H:%M:%S') ;;
+  (*)       CUTOFF_STALE=$(date -u -d "$STALE_MIN minutes ago" '+%Y-%m-%dT%H:%M:%S')
+            CUTOFF_ACTIVE=$(date -u -d "$ACTIVE_MIN minutes ago" '+%Y-%m-%dT%H:%M:%S') ;;
+esac
+mkdir -p "$STATE_DIR"
+
+FORCE_AGENT=0; NO_AGENT=0; QUIET=0
+for arg in "$@"; do
+  case $arg in
+    (--force-agent) FORCE_AGENT=1 ;;
+    (--no-agent)    NO_AGENT=1 ;;
+    (--quiet)        QUIET=1 ;;
+    (*) printf '%s: argomento sconosciuto: %s\n' "$PROG" "$arg" >&2; exit 2 ;;
+  esac
+done
+
+log()   { printf '%s %s: %s\n' "$(date '+%F %T')" "$PROG" "$*" >>"$STATE_DIR/history.log"; [ "$QUIET" = 1 ] || printf '%s\n' "$*"; }
+red()   { RED_COUNT=$((RED_COUNT + 1)); printf 'RED  %s\n' "$*" | tee -a "$STATE_DIR/report.txt"; }
+green() { printf 'OK   %s\n' "$*" | tee -a "$STATE_DIR/report.txt"; }
+
+RED_COUNT=0
+: > "$STATE_DIR/report.txt"
+
+# --- 1. git-sync-rs ---------------------------------------------------------
+if pgrep -f 'git-sync-rs .*watch' >/dev/null 2>&1; then
+  green "git-sync-rs: processo vivo"
+else
+  red "git-sync-rs: processo NON in esecuzione (supervisore da riavviare)"
+fi
+
+BRANCH=$(git -C "$AGENTS" branch --show-current 2>/dev/null || echo "?")
+case $BRANCH in
+  (main) green "git-sync: branch main" ;;
+  (git-sync/*) red "git-sync: branch di conflitto attivo ($BRANCH) — stallo silenzioso, vedi trappola L1" ;;
+  (*) red "git-sync: branch inatteso: $BRANCH" ;;
+esac
+
+# git-sync-rs logga SOLO errori: i cicli riusciti sono muti. Un log fermo
+# NON è un guasto (falso rosso verificato su entrambe le macchine il
+# 2026-12-11); i guasti veri li prendono processo/branch/finestra-fallimenti.
+if [ -f "$SYNC_LOG" ] && find "$SYNC_LOG" -mmin -"$STALE_MIN" | grep -q .; then
+  printf 'NOTE %s\n' "git-sync log: scritto negli ultimi ${STALE_MIN} min" | tee -a "$STATE_DIR/report.txt"
+else
+  printf 'NOTE %s\n' "git-sync log: muto da più di ${STALE_MIN} min (normale se tutto verde: il log è error-only)" | tee -a "$STATE_DIR/report.txt"
+fi
+
+# Finestra TEMPORALE sui timestamp ISO del log, non a righe: git-sync-rs
+# logga solo errori, quindi i fallimenti pre-riparazione restano in coda per
+# ore e una finestra a righe li riporta come correnti (trappola
+# mem:a969245affcb8551, opzione b della ESCALATION.md 2026-12-11).
+# RED solo se lo stallo è ATTIVO: commit fallita o stato unsafe/Merging
+# entro ACTIVE_MIN (non si autoriparano, basta uno); fetch/push solo se
+# ≥STALE_FAILS in STALE_MIN e l'ultimo è fresco (i blip isolati, ~3-9/h
+# anche da sano, vengono recuperati dal retry e restano NOTE).
+FAILS=$(tail -400 "$SYNC_LOG" 2>/dev/null | awk \
+  -v cut45="$CUTOFF_STALE" -v cut10="$CUTOFF_ACTIVE" '
+  function iso() { if (match($0, /[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9]/)) return substr($0, RSTART, RLENGTH); return "" }
+  {
+    t = iso(); if (t == "") next
+    if (/Git command failed|repository in unsafe state/) {
+      if (t >= cut45) n45++
+      if (t >= cut10) {
+        a10 = 1
+        if (/failed: git commit/) cf10 = 1
+        if (/repository in unsafe state/) us10 = 1
+      }
+    }
+  }
+  END { print cf10 + 0, us10 + 0, n45 + 0, a10 + 0 }')
+set -- ${FAILS:-0 0 0 0}
+FAIL_CF10=$1; FAIL_US10=$2; FAIL_N45=$3; FAIL_A10=$4
+if [ "$FAIL_CF10" = 1 ]; then
+  red "git-sync: commit bloccata negli ultimi ${ACTIVE_MIN} min — probabile gitleaks (rigenera ~/.agents/.gitleaksignore, trappola L1; l'hook sta in core.hooksPath ~/.config/git/hooks, non nel repo)"
+elif [ "$FAIL_US10" = 1 ]; then
+  red "git-sync: repo in stato unsafe/Merging negli ultimi ${ACTIVE_MIN} min — merge o rebase non concluso: git -C ~/.agents status e chiudilo"
+elif [ "$FAIL_N45" -ge "$STALE_FAILS" ] && [ "$FAIL_A10" = 1 ]; then
+  red "git-sync: $FAIL_N45 fallimenti fetch/push negli ultimi ${STALE_MIN} min, ultimo fresco — stallo attivo, vedi $SYNC_LOG"
+elif [ "$FAIL_N45" -gt 0 ]; then
+  printf 'NOTE %s\n' "git-sync: $FAIL_N45 fallimenti negli ultimi ${STALE_MIN} min ma nessuno negli ultimi ${ACTIVE_MIN}: blip recuperati o coda post-fix che invecchia, nessuno stallo attivo" | tee -a "$STATE_DIR/report.txt"
+else
+  green "git-sync: nessun comando fallito negli ultimi ${STALE_MIN} min"
+fi
+
+git -C "$AGENTS" fetch origin -q 2>/dev/null
+BEHIND=$(git -C "$AGENTS" rev-list --count HEAD..origin/main 2>/dev/null || echo "?")
+case $BEHIND in
+  (0) green "git-sync: allineato a origin/main" ;;
+  ("?") red "git-sync: fetch non riuscita (rete o credenziali)" ;;
+  ([123]) printf 'NOTE %s\n' "git-sync: dietro di $BEHIND commit — in recupero (ciclo ~3 min), non rosso" | tee -a "$STATE_DIR/report.txt" ;;
+  (*) red "git-sync: indietro di $BEHIND commit rispetto a origin/main" ;;
+esac
+
+# --- 2. Mac via ssh (solo dall'hub Linux) -----------------------------------
+if [ "$(uname -s)" = "Linux" ]; then
+  REMOTE_OUT=$(ssh -o RemoteCommand=none -o ConnectTimeout=8 -o BatchMode=yes "$REMOTE_HOST" \
+    'export PATH="/opt/homebrew/bin:/opt/homebrew/sbin:$PATH"; printf "%s|%s\n" "$(git -C ~/.agents branch --show-current 2>/dev/null)" "$(git -C ~/.agents rev-list --count HEAD..origin/main 2>/dev/null)"' 2>/dev/null)
+  REMOTE_RC=$?
+  if [ $REMOTE_RC -ne 0 ] || [ -z "$REMOTE_OUT" ]; then
+    red "Mac: non raggiungibile via ssh (BatchMode) — verifica a mano"
+  else
+    REMOTE_BRANCH=${REMOTE_OUT%%|*}; REMOTE_BEHIND=${REMOTE_OUT##*|}
+    if [ "$REMOTE_BRANCH" = "main" ] && [ "$REMOTE_BEHIND" = "0" ]; then
+      green "Mac: branch main, allineato a origin"
+    else
+      red "Mac: branch=$REMOTE_BRANCH, indietro di $REMOTE_BEHIND — stallo in corso (vedi trappola L1)"
+    fi
+  fi
+fi
+
+# --- 3. Syncthing (chezmoi-sync) --------------------------------------------
+SYNC_BIN=$(command -v syncthing || echo "/opt/homebrew/bin/syncthing")
+if pgrep -f syncthing >/dev/null 2>&1; then
+  PAUSED=$("$SYNC_BIN" cli config folders chezmoi-sync paused get 2>/dev/null || echo "?")
+  case $PAUSED in
+    (false) green "syncthing: chezmoi-sync attiva" ;;
+    (true)  red "syncthing: chezmoi-sync IN PAUSA da troppo tempo (chi l'ha lasciata?)" ;;
+    (*)     red "syncthing: risposta CLI inattesa ('$PAUSED')" ;;
+  esac
+else
+  red "syncthing: processo assente"
+fi
+
+CONFLICTS=$(find "$HOME/.local/share/chezmoi" -name '*sync-conflict*' 2>/dev/null | head -3)
+if [ -z "$CONFLICTS" ]; then
+  green "chezmoi: nessun sync-conflict nel sorgente"
+else
+  red "chezmoi: conflitti Syncthing presenti: $CONFLICTS"
+fi
+
+# --- 4. mem-sync --------------------------------------------------------------
+if "$AGENTS/tools/mem-sync" audit >/dev/null 2>&1; then
+  green "mem-sync: audit coerente (DB↔specchi↔L1)"
+else
+  red "mem-sync: audit FALLITO (memoria incoerente tra DB, specchi e L1)"
+fi
+
+# --- esito + parte non deterministica ----------------------------------------
+printf 'sync-doctor %s: RED=%d\n' "$(date '+%F %T')" "$RED_COUNT" >> "$STATE_DIR/history.log"
+if [ "$RED_COUNT" = 0 ] && [ "$FORCE_AGENT" = 0 ]; then
+  log "verde: nessuna azione LLM richiesta"
+  exit 0
+fi
+if [ "$NO_AGENT" = 1 ]; then
+  log "rossi=$RED_COUNT ma --no-agent: fermo qui"
+  exit 1
+fi
+
+LOCK="$STATE_DIR/agent.lock"
+if [ -f "$LOCK" ] && find "$LOCK" -mmin -90 | grep -q .; then
+  log "rossi=$RED_COUNT ma un agente gira già (lock <90 min): salto"
+  exit 1
+fi
+printf '%s\n' "$(date '+%F %T')" > "$LOCK"
+
+# Modello PRO DEL GIORNO: primario = agents/planner.md (l'autoswitch lo
+# aggiorna ogni giorno ed e' renderizzato da chezmoi su entrambe le macchine);
+# fallback = last-classification.json (solo dove esiste, tipicamente Linux).
+MODEL=$(sed -n 's/^model:[[:space:]]*//p' "$HOME/.config/opencode/agents/planner.md" 2>/dev/null | head -1 | tr -d '[:space:]')
+if [ -z "$MODEL" ]; then
+  PRO_ID=$(sed -n 's/.*"pro": {"id": "\([^"]*\)".*/\1/p' \
+    "$STATE_ROOT/opencode-model-autoswitch/last-classification.json" 2>/dev/null | head -1)
+  [ -n "$PRO_ID" ] && MODEL="opencode-go/$PRO_ID"
+fi
+if [ -z "$MODEL" ]; then
+  red "modello pro del giorno non risolvibile (né planner.md né last-classification): agente non invocato"
+  rm -f "$LOCK"
+  exit 1
+fi
+
+PROJECT="$HOME/Documents/Defaul_Opencode_Project"
+[ -d "$PROJECT" ] || PROJECT="$HOME/Documents/Default_Opencode_Project"
+cd "$PROJECT" || cd "$HOME"
+
+PROMPT="Sei sync-doctor, il guardiano della sincronizzazione fra le due macchine (Linux hub + Mac). Il report deterministico di oggi è in $STATE_DIR/report.txt (rossi marcati RED). I processi coinvolti: git-sync-rs su ~/.agents (log: $SYNC_LOG), Syncthing cartella chezmoi-sync su ~/.local/share/chezmoi, mem-sync (audit fallito = memoria incoerente). Le trappole note sono nella memoria L1 (gitleaks blocca le commit sui payload skill: rigenera ~/.agents/.gitleaksignore; branch git-sync/* attivo = stallo silenzioso: merge esplicito di origin/main, MAI reset --hard né force-push). Analizza ogni voce RED, diagnostica con i comandi che la trappola indica e ripara con gli strumenti esistenti. Se un fix richiede una decisione umana o credenziali che non hai, scrivi $STATE_DIR/ESCALATION.md con la diagnosi e fermati lì. Alla fine appendi una riga a $STATE_DIR/history.log nel formato: '<data> fix <problema> -> <azione> <esito>'. Non riscrivere la memoria: aggiungi solo se trovi una trappola nuova."
+
+log "rossi=$RED_COUNT: invoco sessione headless (modello $MODEL)"
+# bound portabile (niente `timeout` su macOS): guardia che uccide dopo 25 min,
+# come l'unità systemd (TimeoutStartSec=1500).
+opencode run "$PROMPT" --model "$MODEL" --format json --auto --archived \
+  >> "$STATE_DIR/agent-output.log" 2>&1 &
+AGENT_PID=$!
+( sleep 1500; kill "$AGENT_PID" 2>/dev/null ) &
+GUARD_PID=$!
+wait "$AGENT_PID"
+RC=$?
+kill "$GUARD_PID" 2>/dev/null
+rm -f "$LOCK"
+if [ $RC -eq 0 ]; then
+  log "sessione headless completata (rc=0); esito in history.log/ESCALATION.md"
+else
+  log "sessione headless FALLENCITA rc=$RC (vedi agent-output.log)"
+fi
+exit $RC

@@ -1,0 +1,11 @@
+--- /home/frankel/.agents/tools/sync-doctor	2026-12-11 22:47:25.779318704 +0100
++++ /tmp/opencode/sync-doctor.changed	2026-12-14 09:24:04.014251590 +0100
+@@ -142,7 +142,7 @@
+ # --- 2. Mac via ssh (solo dall'hub Linux) -----------------------------------
+ if [ "$(uname -s)" = "Linux" ]; then
+   REMOTE_OUT=$(ssh -o RemoteCommand=none -o ConnectTimeout=8 -o BatchMode=yes "$REMOTE_HOST" \
+-    'printf "%s|%s\n" "$(git -C ~/.agents branch --show-current 2>/dev/null)" "$(git -C ~/.agents rev-list --count HEAD..origin/main 2>/dev/null)"' 2>/dev/null)
++    'export PATH="/opt/homebrew/bin:/opt/homebrew/sbin:$PATH"; printf "%s|%s\n" "$(git -C ~/.agents branch --show-current 2>/dev/null)" "$(git -C ~/.agents rev-list --count HEAD..origin/main 2>/dev/null)"' 2>/dev/null)
+   REMOTE_RC=$?
+   if [ $REMOTE_RC -ne 0 ] || [ -z "$REMOTE_OUT" ]; then
+     red "Mac: non raggiungibile via ssh (BatchMode) — verifica a mano"
