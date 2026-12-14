@@ -108,3 +108,4 @@
 2026-12-14 09:25 loaded task-observer — 0 open observations
 2026-12-14 09:25 [poste_vita] session-start scan: files=3 parsed=3 principles=13
 2026-12-14 [poste_vita] checkpoint: observation 0014 logged (contatore di riepilogo non è evidenza della struttura); nessuna altra correzione utente in questo turno; denials/failures: POST retention filter 403 (limite di permessi dell'MCP, già in memoria di progetto, non generalizza a una skill)
+2026-12-14 [poste_vita] checkpoint (controllo dati aggiornati): nessuna osservazione nuova — nessuna correzione utente, nessuna violazione di regola; denials/failures: nessuno (GET retention 200, MCP ok)
