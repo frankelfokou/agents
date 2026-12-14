@@ -1,7 +1,7 @@
 ---
 id: 13
 title: "Probe ssh del Mac senza export PATH: falsi negativi sui tool installati"
-status: open
+status: actioned
 type: internal
 skill: []
 proposes_skill: []
@@ -10,8 +10,8 @@ siblings_checked: "checked — instance-specific, no propagation: il gap è nel 
 area: "procedure di probing remoto"
 date: 2026-12-13
 session_context: "verifica sincronizzazione vault Obsidian tra Linux e Mac (2026-12-13)"
-resolved:
-resolution:
+resolved: 2026-12-14
+resolution: "verifica completata in questa review: regola già portata da entrambi i target_file (voce L1 Mac bash 3.2 e PATH + blocco AGENTS.md globale); probe ssh di sync-doctor (riga 144) usa solo git nel comando remoto e git risolve nel PATH di default del Mac (env -i check: /usr/bin/git) → nessun falsi-RED in sync-doctor; il falsativo resta per tool homebrew-only (git-lfs) — fix strutturale opzionale sshd SetEnv PATH lasciato a decisione utente nel record"
 commands_verified: "run: ssh -o RemoteCommand=none frankel@macbook-frankel 'git lfs ls-files' → \"git: 'lfs' is not a git command\"; run: stesso comando con export PATH=/opt/homebrew/bin → \"git-lfs gia presente\", 12 puntatori. Entrambi 2026-12-13."
 ---
 
