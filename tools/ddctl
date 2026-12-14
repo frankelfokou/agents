@@ -248,26 +248,33 @@ def to_api(payload: dict) -> tuple[dict, list[str]]:
     return body, notes
 
 
-def verify_payload(payload: dict) -> list[str]:
-    p: list[str] = []
+HOST_LIKE = re.compile(r'host:(rmpv|rmcv|pc|w[hs]ub|p[a-z]{1,3}db)[a-z0-9.-]*')
+
+
+def verify_payload(payload: dict) -> tuple[list[str], list[str]]:
+    """(errori, avvisi). Gli errori bloccano l'invio, gli avvisi no."""
+    errors: list[str] = []
+    warnings: list[str] = []
     for key in ('name', 'type', 'query'):
         if not payload.get(key):
-            p.append(f'campo obbligatorio mancante: {key}')
+            errors.append(f'campo obbligatorio mancante: {key}')
     if payload.get('type') not in ('query alert', 'service check', 'metric alert'):
-        p.append(f'tipo non previsto: {payload.get("type")}')
+        errors.append(f'tipo non previsto: {payload.get("type")}')
     thr = (payload.get('options') or {}).get('thresholds')
     if payload.get('type') in ('query alert', 'metric alert') and not thr:
-        p.append('mancano options.thresholds')
-    if 'new_group_delay' in (payload.get('options') or {}) and 'by {' not in str(payload.get('query', '')):
-        p.append('new_group_delay su monitor non multi-alert')
-    for t in payload.get('tags') or []:
-        if not re.match(r'^[a-z][a-z0-9_]*:[^:]+$', str(t)):
-            p.append(f'tag in formato inatteso: {t}')
+        errors.append('mancano options.thresholds')
+    opts = payload.get('options') or {}
+    if 'new_group_delay' in opts and 'by {' not in str(payload.get('query', '')):
+        warnings.append('new_group_delay su monitor non multi-alert: verra\' scartato')
+    for tag in payload.get('tags') or []:
+        if not re.match(r'^[a-z][a-z0-9_]*:[^:]+$', str(tag)):
+            errors.append(f'tag in formato inatteso: {tag}')
     if payload.get('priority') not in (1, 2, 3, 4, 5, None):
-        p.append('priority deve stare fra 1 e 5')
-    if re.search(r'host:[a-z][a-z0-9.-]*', str(payload.get('query', ''))):
-        p.append('host in minuscolo: i valori dei tag sono case-sensitive')
-    return p
+        errors.append('priority deve stare fra 1 e 5')
+    q = str(payload.get('query', ''))
+    if HOST_LIKE.search(q):
+        warnings.append('host in minuscolo nella query: i valori dei tag sono case-sensitive')
+    return errors, warnings
 
 
 def get_monitor(sess: Session, mid: int) -> dict:
@@ -377,9 +384,11 @@ def _payload(path: str) -> dict:
         payload = json.load(open(path))
     except (OSError, ValueError) as e:
         die(f'non leggo {path}: {e}')
-    problems = verify_payload(payload)
-    if problems:
-        die('payload non valido:\n  - ' + '\n  - '.join(problems))
+    errors, warnings = verify_payload(payload)
+    if errors:
+        die('payload non valido:\n  - ' + '\n  - '.join(errors))
+    for w in warnings:
+        print(f'avviso: {w}', file=sys.stderr)
     return payload
 
 
@@ -471,11 +480,13 @@ def cmd_metric(args) -> int:
 
 def cmd_verify(args) -> int:
     payload = json.load(open(args.file))
-    problems = verify_payload(payload)
-    if problems:
-        print('problemi:')
-        for p in problems:
-            print(f'  - {p}')
+    errors, warnings = verify_payload(payload)
+    for w in warnings:
+        print(f'avviso: {w}')
+    if errors:
+        print('errori:')
+        for e in errors:
+            print(f'  - {e}')
         return 1
     print('payload conforme')
     body, notes = to_api(payload)
