@@ -10,6 +10,8 @@ siblings_checked: "checked — instance-specific, no propagation: il gap è nel 
 area: "procedure di probing remoto"
 date: 2026-12-13
 session_context: "verifica sincronizzazione vault Obsidian tra Linux e Mac (2026-12-13)"
+resolved:
+resolution:
 commands_verified: "run: ssh -o RemoteCommand=none frankel@macbook-frankel 'git lfs ls-files' → \"git: 'lfs' is not a git command\"; run: stesso comando con export PATH=/opt/homebrew/bin → \"git-lfs gia presente\", 12 puntatori. Entrambi 2026-12-13."
 ---
 
