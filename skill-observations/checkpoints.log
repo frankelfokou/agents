@@ -122,3 +122,4 @@
 2026-12-14 10:09 [poste_vita] checkpoint: nessuna osservazione nuova — archivio del change allinea-standard-progetto con suite verde (101 test), ruff e lizard puliti; AGENTS.md rimanda alla spec.
 2026-12-14 10:35 loaded task-observer — 0 open observations
 2026-12-14 10:35 [poste_vita] session-start scan: files=6 parsed=6 principles=13
+2026-12-14 [poste_vita] checkpoint (verifica retention): nessuna osservazione nuova; incident: token OAuth MCP scaduto (401) — limite esterno, annotato in memoria di progetto, non generalizza a una skill
