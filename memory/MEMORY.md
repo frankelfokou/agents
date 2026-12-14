@@ -22,7 +22,6 @@
 - **Nelle risposte: prima il diagramma, poi il mezzo** — scegli lo strumento che rende meglio il concetto (`mermaid`, `diagram-design`, `diagrams`, `drawio`) e solo dopo adattane la consegna: mermaid inline in chat, immagine nel pannello laterale del browser quando il concetto chiede l'editoriale, `![](x.svg)` nei documenti. In chat tema scuro di `visuals/theme.json` e `classDef` **solo `stroke`**: un `color:` rende l'etichetta illeggibile sul fondo scuro. ≤10 nodi, una figura per concetto, `mmdcheck` prima di consegnare. <!-- mem:eb839c84d3387454 -->
 - **diagram-design: payload npx, dichiarazione chezmoi** — i file in `~/.agents/skills/diagram-design` li scrive solo npx (lock `~/.agents/.skill-lock.json`, committato e sincronizzato via git); chezmoi porta solo l'installer `run_onchange_after_install-diagram-design.sh.tmpl`, mai i 6,5 MB di file, perché `~/.agents` non è chezmoi-managed e un apply riscriverebbe gli aggiornamenti. Il brand sta in `~/.agents/diagram-design/profiles/<slug>.md` e `~/.diagram-design` è un symlink relativo a `.agents/diagram-design`, creato da chezmoi: la skill lo trova al percorso che pretende e il file viaggia con git. <!-- mem:9210875ed9687187 -->
 - **Due documenti per progetto: AGENTS.md ingegneristico, README per l'utente** — `AGENTS.md` è documentazione ingegneristica completa (diagrammi Mermaid, contratto dati, decisioni con motivazione, rischi, trappole); `README.md` è guida utente completa (requisiti, installazione, uso, lettura output, errori con rimedio, FAQ). Niente scheletri: template in `~/.config/opencode/templates`, copiati da `opencode-project-init`. <!-- mem:c781275e0c8b64a2 -->
-- **Test obbligatori in ogni progetto con codice** — suite in `tests/` (o `test/` se già esiste), un comando unico per eseguirla, un test per scenario di accettazione; con OpenSpec la regola sta in `openspec/config.yaml` (`rules.tasks`): nessun archive con test rossi. Dettagli in L2 (`91768e2039387cda`). <!-- mem:91768e2039387cda -->
 - **Problemi ricorrenti: dalla terza sessione pianificazione avversaria obbligatoria** — Problemi ricorrenti: dalla terza sessione scatta la pianificazione avversaria. Primo comando `~/.agents/tools/adversarial-plan note <topic>`; se `triggered:true` il plugin inietta il protocollo (fatti → PLAN-B → PLAN-A del planner + critica → correzioni incrociate → comparativa → `CONSENSUS: YES`) e non si implementa prima del consenso; chiusura con `consensus <topic> --plan <PLAN-FINAL.md>`. <!-- mem:7e685df30eeff459 -->
 - **Tipo di presentazione** — Deck .pptx nuovo con QA → presentation-skill; modifica/estrazione .pptx esistente → pptx; presentazione web/HTML o pptx→web → frontend-slides; poster/arte statica → canvas-design. Confine fuori dai payload (npx-clean): le descrizioni collidono, decide questa riga. <!-- mem:14c2481578f189cd -->
 - **Risposta come artifact** — Analisi/confronti/processi/dati → pagina interattiva (artifact nativo `artifact_create`, fallback tab browser in-app); chat = solo sommario. Produttori: archify (proactive), ui-kit/dashboards, frontend-slides, canvas-design, web-artifacts-builder, diagram-design. Brand: `ui-kit/DESIGN.md`; archify senza update-check di rete. <!-- mem:8c46f4941ad8c1b8 -->
@@ -30,15 +29,6 @@
 - **Attivazione skill ambientali su OpenCode: i tre tier sempre-caricati (AGENTS.md + plugin + payload npx)** — Attivazione skill ambientali su OpenCode — tier always-on: blocco in AGENTS.md user-scope + plugin auto-caricato in ~/.config/opencode/plugins (hook prompt + instructions.entry.put, senza registrazione); ogni adattamento locale vive FUORI dal payload npx, che l'update riscrive. <!-- mem:5699383f42d5cb5e -->
 - **Un file una responsabilità (max un orchestratore) + AGENTS.md di progetto sempre illustrato** — Mai file monolitici multi-scopo: un file una responsabilità, wiring in UN solo file/layer orchestratore, architettura modulare (regola 13 della costituzione, hard). L'AGENTS.md di progetto contiene SEMPRE l'albero delle cartelle + diagrammi (flusso, sequenza, architettura) e tutto ciò che è illustrabile: è la documentazione ingegneristica. <!-- mem:9e771f6207908f75 -->
 - **Test in test/ (singolare) sempre, per ogni progetto** — la cartella dei test è **sempre** `test/` (singolare), sotto-cartella del progetto, per i progetti passati e futuri; la suite copre gli scenari di accettazione, gira con un comando unico e nessun lavoro si chiude con test rossi o assenti. Con OpenSpec la regola sta in `openspec/config.yaml` (`rules.tasks`): un task `test:` per scenario, archive solo a suite verde. Dettagli in L2 (`2a2f6ae8c74a2911 ... <!-- mem:2a2f6ae8c74a2911 -->
-
-
-
-
-
-
-
-
-
 
 ## Trappole note
 
@@ -58,13 +48,6 @@
 - **sync-doctor.service: TimeoutStartSec=1500 uccide la sessione headless a 25 min — riga di invocazione orfana in history.log** — sync-doctor.service (unit user, oneshot, chezmoi): TimeoutStartSec=1500 SIGTERM-a la sessione headless oltre 25 min → riga "invoco sessione headless" orfana senza esito in history.log (run 14:28 persa); verificare con journalctl -b --user -u sync-doctor.service, fix nella sorgente chezmoi, decisione utente. Dettagli in L2 (449601a1cd0a2e72). <!-- mem:449601a1cd0a2e72 -->
 - **sync-doctor RED Mac-ssh: su subnet condivisa .115 fa ICMP-trickle ma il WoL classico è ignorato (Apple Silicon lid-closed)** — su subnet condivisa il vicino ARP .115 (endpoint storico del Mac) può rispondere a ICMP in power-save con TCP/mDNS muti: è sleep, non «dispositivo estraneo»; MAC ARP randomizzato → lookup OUI inutile; il WoL classico non sveglia un MacBook Apple Silicon lid-closed (9 magic packet, nessun wake, 2026-12-12): non riprovare, escalare su azione fisica. Dettagli in L2 (b21a0a71f830b2f4). <!-- mem:b21a0a71f830b2f4 -->
 - **OpenCode: docs e schema config lagggano le merge — verifica le PR recenti** — OpenCode: docs e schema config.json lagggano le merge di giorni — prima di dire "feature inesistente" cerca le PR degli ultimi 14 gg (GitHub Search API, repo:anomalyco/opencode); verificato con "roles" (#69420) e "mcp_apps" (#68890), entrambi assenti da docs/schema il giorno del check. <!-- mem:5be5bd4a0111274a -->
-
-
-
-
-
-
-
 
 ## Riferimenti
 
