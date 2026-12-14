@@ -187,6 +187,23 @@ def text_of(resp: dict) -> str:
     return '\n'.join(c.get('text', '') for c in result.get('content', []) if c.get('type') == 'text')
 
 
+def value_of(resp: dict):
+    v = json_of(resp)
+    if isinstance(v, dict) and 'value' in v:
+        return v['value']
+    return v
+
+
+def json_data(resp: dict) -> str | None:
+    """Estrae il blocco <JSON_DATA> dalle risposte tabellari dei tool Datadog."""
+    txt = text_of(resp)
+    start = txt.find('<JSON_DATA>')
+    if start < 0:
+        return None
+    end = txt.find('</JSON_DATA>', start)
+    return txt[start + len('<JSON_DATA>'):end if end > 0 else len(txt)].strip()
+
+
 def json_of(resp: dict):
     txt = text_of(resp)
     dec = json.JSONDecoder(strict=False)  # i payload Datadog contengono a volte control char
@@ -260,7 +277,7 @@ const m = await api.getMonitor({{ monitorId: {mid} }});
 return {{ id: m.id, name: m.name, type: m.type, query: m.query, message: m.message,
   tags: m.tags, priority: m.priority, status: m.overallState, options: m.options }};
 """
-    value = json_of(sess.call('execute_code', {'code': code}))
+    value = value_of(sess.call('execute_code', {'code': code}))
     if not value:
         die('dettaglio monitor non disponibile (execute_code non abilitato?)')
     return value
@@ -380,7 +397,7 @@ const res = await api.createMonitor({ body: %s });
 return { id: res.id, name: res.name, type: res.type, query: res.query, tags: res.tags,
          priority: res.priority, status: res.overallState, options: res.options };
 """ % json.dumps(body))
-    value = json_of(sess.call('execute_code_write', {'code': code, 'timeout': 60}))
+    value = value_of(sess.call('execute_code_write', {'code': code, 'timeout': 60}))
     sess.exit()
     print(json.dumps(value, indent=1) if value else 'creazione fallita')
     return 0 if value and not value.get('error') else 1
@@ -402,7 +419,7 @@ return { id: res.id, name: res.name, type: res.type, query: res.query, tags: res
         print(code)
         return 0
     sess = Session()
-    value = json_of(sess.call('execute_code_write', {'code': code, 'timeout': 60}))
+    value = value_of(sess.call('execute_code_write', {'code': code, 'timeout': 60}))
     sess.exit()
     print(json.dumps(value, indent=1) if value else 'aggiornamento fallito')
     return 0 if value and not value.get('error') else 1
@@ -419,7 +436,7 @@ const res = await api.updateMonitor({ monitorId: id,
 return { id: res.id, name: res.name, silenced: (res.options || {}).silenced, status: res.overallState };
 """ % (int(args.id), json.dumps(silenced)))
     sess = Session()
-    value = json_of(sess.call('execute_code_write', {'code': code, 'timeout': 60}))
+    value = value_of(sess.call('execute_code_write', {'code': code, 'timeout': 60}))
     sess.exit()
     print(json.dumps(value, indent=1) if value else 'operazione fallita')
     return 0 if value and not value.get('error') else 1
@@ -434,7 +451,7 @@ await api.deleteMonitor({ monitorId: %d });
 return { deleted: %d };
 """ % (int(args.id), int(args.id)))
     sess = Session()
-    value = json_of(sess.call('execute_code_write', {'code': code, 'timeout': 60}))
+    value = value_of(sess.call('execute_code_write', {'code': code, 'timeout': 60}))
     sess.exit()
     print(json.dumps(value, indent=1) if value else 'eliminazione fallita')
     return 0 if value else 1
@@ -445,8 +462,10 @@ def cmd_metric(args) -> int:
     if args.to:
         payload['to'] = args.to
     sess = Session()
-    print(text_of(sess.call('get_datadog_metric', payload)))
+    resp = sess.call('get_datadog_metric', payload)
     sess.exit()
+    data = json_data(resp)
+    print(data if data is not None else text_of(resp))
     return 0
 
 
