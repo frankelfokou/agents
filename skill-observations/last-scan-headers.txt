@@ -1,7 +1,7 @@
 # 0011-dashboards-validator-pycache.md
 id: 11
 title: "dashboards: build artefact __pycache__ nella tree della skill falla il gate del validatore"
-status: open
+status: parked
 type: internal
 skill: [dashboards]
 proposes_skill: []
@@ -10,7 +10,7 @@ siblings_checked: "skill di casa verificate nella stessa run di review 2026-12-1
 area: "pulizia della tree della skill — artefatti build vs contenuto"
 date: 2026-12-11
 session_context: "Prima review completa delle osservazioni (fallback interattiva 2026-12-11): validatore eseguito sulle skill di casa"
-parked_until:
+parked_until: "the user answers: ripulire i __pycache__ da dashboards, math-pdf-to-md e presentation-skill? raccomandato si (cache rigenerabile, nessun contenuto toccato)"
 resolved:
 resolution:
 reference: "skill-observations/reviews/2026-12-11/decision-list.md (sezione D4)"
@@ -22,7 +22,7 @@ escalated: "- 2026-12-11 pulizia dell'artefatto (rm della sola __pycache__, rige
 # 0012-math-pdf-pycache-artifact.md
 id: 12
 title: "math-pdf-to-md: build artefact __pycache__ nella tree falla il validatore (classe di 0011, due istanze su 19)"
-status: open
+status: parked
 type: internal
 skill: [math-pdf-to-md]
 proposes_skill: []
@@ -31,7 +31,7 @@ siblings_checked: "nessuna famiglia dichiarata per math-pdf-to-md (skill-familie
 area: "pulizia della tree della skill — artefatti build vs contenuto"
 date: 2026-12-11
 session_context: "Review schedulata (scheduled-autonomous): validatore eseguito sull'intera live set di casa (19 skill), non solo sulle 4 della run interattiva precedente"
-parked_until:
+parked_until: "the user answers: ripulire i __pycache__ da dashboards, math-pdf-to-md e presentation-skill? raccomandato si (cache rigenerabile, nessun contenuto toccato)"
 resolved:
 resolution:
 reference: "skill-observations/reviews/2026-12-11/REVIEW.md (sezione Log integrity); validatore rc 1 su scripts/__pycache__/figures.cpython-315.pyc"
@@ -43,7 +43,7 @@ escalated: "- 2026-12-11 scelta binaria (cluster con 0011) — ripulire i __pyca
 # 0013-ssh-mac-probe-path.md
 id: 13
 title: "Probe ssh del Mac senza export PATH: falsi negativi sui tool installati"
-status: open
+status: actioned
 type: internal
 skill: []
 proposes_skill: []
@@ -52,5 +52,28 @@ siblings_checked: "checked — instance-specific, no propagation: il gap è nel 
 area: "procedure di probing remoto"
 date: 2026-12-13
 session_context: "verifica sincronizzazione vault Obsidian tra Linux e Mac (2026-12-13)"
+resolved: 2026-12-14
+resolution: "probes: (1) landed at ~/.agents/memory/MEMORY.md (riga trappola Mac PATH, mem:4f040961aa7f639e) — gia applicata prima di questa review; (2) landed at skill-updates/2026-12-14/_target-files/sync-doctor.patch: probe Mac riga 144-145 di ~/.agents/tools/sync-doctor verificato senza export PATH, patch staged che lo aggiunge (export PATH=/opt/homebrew/bin:/opt/homebrew/sbin) — comandi attuali del probe (solo git) risolvono gia nel PATH di default via ssh (run registrate in 0013 commands_verified), nessun fals RED noto oggi, il fix elimina il falsativo per estensioni future del probe (weekly review)"
 commands_verified: "run: ssh -o RemoteCommand=none frankel@macbook-frankel 'git lfs ls-files' → \"git: 'lfs' is not a git command\"; run: stesso comando con export PATH=/opt/homebrew/bin → \"git-lfs gia presente\", 12 puntatori. Entrambi 2026-12-13."
+---
+# 0014-presentation-skill-pycache-artifact.md
+id: 14
+title: "presentation-skill: __pycache__ nella tree — terza istanza della classe 0011/0012 (5 pyc)"
+status: parked
+type: internal
+skill: [presentation-skill]
+proposes_skill: []
+target_file: []
+siblings_checked: "classe __pycache__ gia clusterizzata: 0011 dashboards (cat. a), 0012 math-pdf-to-md (cat. a) — una sola decisione per la classe; presentation-skill cat. (b) npx-managed (in .skill-lock.json): la tree la riscrive npx a ogni update, pulizia locale sicura ma effimera, regola -B durevole via upstream — nessun altro membro della classe"
+area: "pulizia della tree della skill — artefatti build vs contenuto"
+date: 2026-12-14
+session_context: "Review schedulata 2026-12-14 (scheduled-autonomous): validatore su tutta la live set, sweep superset oltre le sole category-a"
+parked_until: "the user answers: ripulire i __pycache__ da dashboards, math-pdf-to-md e presentation-skill? raccomandato si (cache rigenerabile, nessun contenuto toccato)"
+resolved:
+resolution:
+reference: "skill-observations/reviews/2026-12-14/REVIEW.md (Log integrity: validatore presentation-skill FAIL)"
+commands_verified: "run: python3 -B ~/.agents/skills/task-observer/scripts/validate-skill-bundle.py ~/.agents/skills/presentation-skill -> FAIL rc 1, 5 build artefact in scripts/__pycache__ (visual_review_receipt, visual_review, design_tokens, source_fidelity, render_cache — .cpython-315.pyc), run 2026-12-14"
+next_actor: "review"
+use_evidence:
+escalated:
 ---
