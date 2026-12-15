@@ -140,3 +140,4 @@
   incident: ~/.agents/tools/adversarial-plan note sync-doctor ha stampato «date: invalid argument 's' for -I» (bug di quoting del tool, non un'osservazione di metodologia).
 2026-12-15 15:08 loaded task-observer — 0 open observations
 2026-12-15 15:08 [poste_vita] session-start scan: files=7 parsed=7 principles=13
+2026-12-15 [poste_vita] checkpoint (riscrittura runbook Datadog-Tomcat): nessuna osservazione nuova — nessuna correzione utente, nessuna violazione; denials/failures: nessuno (pwsh assente su macOS, script verificati con parsing yaml e bilanciamento, non eseguiti)
