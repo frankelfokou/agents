@@ -138,3 +138,5 @@
 2026-12-15 12:32 [Default_Opencode_Project] session-start scan: files=7 parsed=7 principles=13
 2026-12-15 12:58 [sync-doctor RED 12:31, sessione headless] none logged — nessuna frizione di skill in sessione (adversarial-plan: triggered=false, count 2/3).
   incident: ~/.agents/tools/adversarial-plan note sync-doctor ha stampato «date: invalid argument 's' for -I» (bug di quoting del tool, non un'osservazione di metodologia).
+2026-12-15 15:08 loaded task-observer — 0 open observations
+2026-12-15 15:08 [poste_vita] session-start scan: files=7 parsed=7 principles=13
