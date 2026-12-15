@@ -119,3 +119,24 @@ next_actor: "review"
 use_evidence:
 escalated:
 ---
+# 0017-http-check-proxy.md
+id: 17
+title: "http_check dietro proxy globale dell'Agent: ProxyError 303, la trappola manca nella tabella"
+status: open
+type: open-source
+skill: [datadog]
+proposes_skill: []
+target_file: []
+siblings_checked: "nessuna famiglia registrata per datadog in skill-observations/skill-families.md (verificato: grep -i datadog = 0 righe; famiglie presenti: presentation, visual-art, artifact-response); nessun sibling applicabile"
+area: "Trappole — http_check e proxy dell'Agent"
+date: 2026-12-14
+session_context: "Migrazione alert HUB Comunicazioni: http_check su RMPV-LHUBVGP01 riportava can_connect=0 senza response_time"
+parked_until:
+resolved:
+resolution:
+reference:
+commands_verified: 'run `sudo -u dd-agent datadog-agent check http_check` → message: ProxyError(''Unable to connect to proxy'', OSError(''Tunnel connection failed: 303 See Other'')), http.ssl_cert status 3 GeneralProxyError(); run `sudo grep -nE "^proxy:|^ *http:|^ *https:|^ *no_proxy:" /etc/datadog-agent/datadog.yaml` → righe 58-60 con proxy http/https = http://10.63.96.100:8080; run `curl -k -sS` dalla stessa shell → 200 in 146 ms; NON RUN: il fix `skip_proxy: true`'
+next_actor:
+use_evidence:
+escalated:
+---

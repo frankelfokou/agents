@@ -131,3 +131,4 @@
 2026-12-14 15:18 loaded datadog — 0 open observations
 2026-12-14 17:29 [poste_vita] none logged — verifica VGP post-fix proxy; osservazione 0017 (proxy http_check) resta aperta per la review
 2026-12-15 09:13 loaded task-observer — 0 open observations
+2026-12-15 09:14 [Default_Opencode_Project] session-start scan: files=7 parsed=7 principles=13

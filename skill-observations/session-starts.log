@@ -59,3 +59,4 @@
 2026-12-14 10:35 [poste_vita] session start: 1 storage=ok 2 scan=files 6 parsed 6 3 review=last 2026-12-14, marker completed 2026-12-14 6 staged=manifest 73 lines, 2 dirs 7 log=6 entries; 4-5 appended by the session
 2026-12-14 11:23 [poste_vita] session start: 1 storage=ok 2 scan=files 6 parsed 6 3 review=last 2026-12-14, marker completed 2026-12-14 6 staged=manifest 73 lines, 2 dirs 7 log=6 entries; 4-5 appended by the session
 2026-12-14 11:23 [poste_vita] session start 4-5: activation=ok (block present in AGENTS.md) concurrency=none
+2026-12-15 09:14 [Default_Opencode_Project] session start: 1 storage=ok 2 scan=files 7 parsed 7 3 review=last 2026-12-14, marker completed 2026-12-14 6 staged=manifest 73 lines, 2 dirs 7 log=7 entries 4 stamp=not compared (no activation file named); 4-5 appended by the session
