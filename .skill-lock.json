@@ -55,12 +55,12 @@
     "frontend-slides": {
       "commit": "9906a34d640d2111f724544cbc50f7f130569ae1",
       "installedAt": "2026-12-11T19:07:19.248Z",
-      "skillFolderHash": "27faa13911ff4070f85c53d53b745454fbb19954",
+      "skillFolderHash": "9906a34d640d2111f724544cbc50f7f130569ae1",
       "skillPath": "SKILL.md",
       "source": "zarazhangrui/frontend-slides",
       "sourceType": "github",
       "sourceUrl": "https://github.com/zarazhangrui/frontend-slides.git",
-      "updatedAt": "2026-12-15T03:46:09.412Z"
+      "updatedAt": "2026-12-15T03:46:15.674Z"
     },
     "openspec": {
       "installedAt": "2026-11-28T21:48:25.868Z",
