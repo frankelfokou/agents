@@ -55,12 +55,12 @@
     "frontend-slides": {
       "commit": "9906a34d640d2111f724544cbc50f7f130569ae1",
       "installedAt": "2026-12-11T19:07:19.248Z",
-      "skillFolderHash": "9906a34d640d2111f724544cbc50f7f130569ae1",
+      "skillFolderHash": "27faa13911ff4070f85c53d53b745454fbb19954",
       "skillPath": "SKILL.md",
       "source": "zarazhangrui/frontend-slides",
       "sourceType": "github",
       "sourceUrl": "https://github.com/zarazhangrui/frontend-slides.git",
-      "updatedAt": "2026-12-11T19:07:19.248Z"
+      "updatedAt": "2026-12-15T03:46:09.412Z"
     },
     "openspec": {
       "installedAt": "2026-11-28T21:48:25.868Z",
@@ -143,14 +143,14 @@
       "updatedAt": "2026-12-11T19:07:11.443Z"
     },
     "task-observer": {
-      "commit": "407f62489d7553c67e7579c4f16ecd20f05371c2",
+      "commit": "d74f1a71565cf3262cc6dd00e07242e1a93dbd19",
       "installedAt": "2026-12-11T18:27:41.773Z",
-      "skillFolderHash": "2fd582603d5fade836d0023073964e6348086217",
+      "skillFolderHash": "11e264b84a6949fba2f1088e6c7b9e9d32af074b",
       "skillPath": "skills/task-observer/SKILL.md",
       "source": "rebelytics/one-skill-to-rule-them-all",
       "sourceType": "github",
       "sourceUrl": "https://github.com/rebelytics/one-skill-to-rule-them-all.git",
-      "updatedAt": "2026-12-11T18:27:41.773Z"
+      "updatedAt": "2026-12-15T03:46:09.474Z"
     },
     "test-driven-development": {
       "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
