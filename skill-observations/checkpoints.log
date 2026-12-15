@@ -130,3 +130,4 @@
 2026-12-14 14:38 [poste_vita] none logged — costruzione ddctl+skill datadog; finding su client-mcp finito in memoria L2
 2026-12-14 15:18 loaded datadog — 0 open observations
 2026-12-14 17:29 [poste_vita] none logged — verifica VGP post-fix proxy; osservazione 0017 (proxy http_check) resta aperta per la review
+2026-12-15 09:13 loaded task-observer — 0 open observations
