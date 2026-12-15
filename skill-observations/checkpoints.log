@@ -141,3 +141,4 @@
 2026-12-15 15:08 loaded task-observer — 0 open observations
 2026-12-15 15:08 [poste_vita] session-start scan: files=7 parsed=7 principles=13
 2026-12-15 [poste_vita] checkpoint (riscrittura runbook Datadog-Tomcat): nessuna osservazione nuova — nessuna correzione utente, nessuna violazione; denials/failures: nessuno (pwsh assente su macOS, script verificati con parsing yaml e bilanciamento, non eseguiti)
+2026-12-15 [poste_vita] checkpoint (script senza riavvii): observation 0018 logged (riavvii servizi mai da script); correzione utente su runbook applicata al documento
