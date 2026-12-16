@@ -40,22 +40,6 @@ next_actor: "review"
 use_evidence:
 escalated: "- 2026-12-11 scelta binaria (cluster con 0011) — ripulire i __pycache__ da dashboards e math-pdf-to-md? raccomandato sì — cache rigenerabile, nessun contenuto toccato, il validatore ripasserebbe; - 2026-12-14 (review schedulata, Mac) nessuna risposta: parked (fase 3 della regola escalation); classe __pycache__ allargata in questa run: docx e xlsx FAIL al validatore su tree Mac (cpython-314); raccomandato resta sì"
 ---
-# 0013-ssh-mac-probe-path.md
-id: 13
-title: "Probe ssh del Mac senza setup (PATH, known_hosts): falsi negativi del mezzo, non del target"
-status: actioned
-type: internal
-skill: []
-proposes_skill: []
-target_file: ["~/.local/share/chezmoi (script probe di sync-doctor)", "~/.agents/memory/MEMORY.md (voce PATH Mac)"]
-siblings_checked: "checked — instance-specific, no propagation: il gap è nel mio uso e nei probe ssh di sistema, non in una skill della famiglia"
-area: "procedure di probing remoto"
-date: 2026-12-13
-session_context: "verifica sincronizzazione vault Obsidian tra Linux e Mac (2026-12-13)"
-resolved: 2026-12-14
-resolution: "review Linux (frankengard): probes (1) landed at ~/.agents/memory/MEMORY.md (riga trappola Mac PATH, mem:4f040961aa7f639e) — gia applicata prima di questa review; (2) landed at skill-updates/2026-12-14/_target-files/sync-doctor.patch: probe Mac riga 144-145 di ~/.agents/tools/sync-doctor verificato senza export PATH, patch staged che lo aggiunge (export PATH=/opt/homebrew/bin:/opt/homebrew/sbin) — comandi attuali del probe (solo git) risolvono gia nel PATH di default via ssh (run registrate in 0013 commands_verified), nessun fals RED noto oggi, il fix elimina il falsativo per estensioni future del probe (weekly review) — review Mac (macbook-frankel): verifica completata in questa run: regola gia portata da entrambi i target_file (voce L1 Mac bash 3.2 e PATH + blocco AGENTS.md globale); probe ssh di sync-doctor (riga 144) usa solo git nel comando remoto e git risolve nel PATH di default del Mac (env -i check: /usr/bin/git) — nessun falsi-RED in sync-doctor; il falsativo resta per tool homebrew-only (git-lfs) — fix strutturale opzionale sshd SetEnv PATH lasciato a decisione utente nel record"
-commands_verified: "run: ssh -o RemoteCommand=none frankel@macbook-frankel 'git lfs ls-files' → \"git: 'lfs' is not a git command\"; run: stesso comando con export PATH=/opt/homebrew/bin → \"git-lfs gia presente\", 12 puntatori. Entrambi 2026-12-13. run: ssh -o BatchMode=yes -o RemoteCommand=none frankel@10.206.157.115 'echo ok; date' → \"Host key verification failed\" rc=255 col Mac sveglio (Syncthing connected=true), 2026-12-14 09:15."
----
 # 0014-contatore-riepilogo-non-e-struttura.md
 id: 14
 title: "Un contatore di riepilogo non è evidenza della struttura del dato"
@@ -136,6 +120,48 @@ resolved:
 resolution:
 reference:
 commands_verified: 'run `sudo -u dd-agent datadog-agent check http_check` → message: ProxyError(''Unable to connect to proxy'', OSError(''Tunnel connection failed: 303 See Other'')), http.ssl_cert status 3 GeneralProxyError(); run `sudo grep -nE "^proxy:|^ *http:|^ *https:|^ *no_proxy:" /etc/datadog-agent/datadog.yaml` → righe 58-60 con proxy http/https = http://10.63.96.100:8080; run `curl -k -sS` dalla stessa shell → 200 in 146 ms; NON RUN: il fix `skip_proxy: true`'
+next_actor:
+use_evidence:
+escalated:
+---
+# 0018-riavvi-servizi-mai-da-script.md
+id: 18
+title: "Script operativi: mai riavviare servizi, il riavvio è dell'operatore"
+status: open
+type: internal
+skill: []
+proposes_skill: []
+target_file: ["/Users/frankel/.config/opencode/AGENTS.md"]
+siblings_checked: "none — il target è un file di istruzioni (AGENTS.md), nessuna famiglia di skill coinvolta"
+area: "script produzione / operazioni sui servizi"
+date: 2026-12-15
+session_context: "runbook Datadog-Tomcat: script PowerShell di configurazione per Tomcat e Datadog Agent"
+parked_until:
+resolved:
+resolution:
+reference:
+commands_verified: "none"
+next_actor:
+use_evidence:
+escalated:
+---
+# 0019-produzione-conservare-config-esistente.md
+id: 19
+title: "Su host di produzione si conserva la configurazione preesistente, si aggiunge solo il necessario"
+status: open
+type: internal
+skill: []
+proposes_skill: []
+target_file: ["/Users/frankel/.config/opencode/AGENTS.md"]
+siblings_checked: "none — il target è un file di istruzioni (AGENTS.md), nessuna famiglia di skill coinvolta"
+area: "script di provisioning / host di produzione"
+date: 2026-12-15
+session_context: "runbook Datadog-Tomcat: script JVM options su un host con JMX già attivo su 8199 e authenticate=true"
+parked_until:
+resolved:
+resolution:
+reference:
+commands_verified: "none"
 next_actor:
 use_evidence:
 escalated:

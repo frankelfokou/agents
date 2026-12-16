@@ -144,3 +144,5 @@
 2026-12-15 [poste_vita] checkpoint (script senza riavvii): observation 0018 logged (riavvii servizi mai da script); correzione utente su runbook applicata al documento
 2026-12-15 [poste_vita] checkpoint (produzione, conservare JMX esistente): observation 0019 logged; doc aggiornata (script senza -DisableAuth, non tocca JMX esistente, check con user/password)
 2026-12-15 [poste_vita] checkpoint (script generalizzati per perimetro): nessuna osservazione nuova — richiesta di generalizzazione, nessuna correzione o violazione; denials/failures: nessuno
+2026-12-16 10:13 loaded task-observer — 0 open observations
+2026-12-16 10:13 [poste_vita] session-start scan: files=8 parsed=8 principles=13
