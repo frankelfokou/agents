@@ -183,64 +183,64 @@
       "updatedAt": "2026-12-16T18:01:38.093Z"
     },
     "understand-dashboard": {
-      "commit": "a9074a57b2d763637a5e3c5fab3f2900fb0eeac2",
+      "commit": "2725787e5aa0e0a403211d26462c9d2e09428577",
       "installedAt": "2026-12-11T20:21:12.684Z",
-      "skillFolderHash": "0c7c127c25f665cf97d19104f5dc02532dfa6f14",
+      "skillFolderHash": "93296cc5ea46f4685f592e2534f1222f4d96f4b7",
       "skillPath": "understand-anything-plugin/skills/understand-dashboard/SKILL.md",
       "source": "Egonex-AI/Understand-Anything",
       "sourceType": "github",
       "sourceUrl": "https://github.com/Egonex-AI/Understand-Anything.git",
-      "updatedAt": "2026-12-16T08:58:34.497Z"
+      "updatedAt": "2026-12-16T18:01:38.764Z"
     },
     "understand-diff": {
-      "commit": "772c02e7e29f686adeb863a6424ad34d119bc8bc",
+      "commit": "2725787e5aa0e0a403211d26462c9d2e09428577",
       "installedAt": "2026-12-11T20:21:12.686Z",
-      "skillFolderHash": "61b952946f0391a63552c1b3df80714cfc354e0d",
+      "skillFolderHash": "a6b115568fe58dcb9109bb260febf3e1b5e54eea",
       "skillPath": "understand-anything-plugin/skills/understand-diff/SKILL.md",
       "source": "Egonex-AI/Understand-Anything",
       "sourceType": "github",
       "sourceUrl": "https://github.com/Egonex-AI/Understand-Anything.git",
-      "updatedAt": "2026-12-11T20:21:12.686Z"
+      "updatedAt": "2026-12-16T18:01:38.773Z"
     },
     "understand-domain": {
-      "commit": "a9074a57b2d763637a5e3c5fab3f2900fb0eeac2",
+      "commit": "2725787e5aa0e0a403211d26462c9d2e09428577",
       "installedAt": "2026-12-11T20:21:12.687Z",
-      "skillFolderHash": "844069cad10dbb161953162aa8d4005197fa7062",
+      "skillFolderHash": "2543266c3f411a1f144e579c714d89be8978243e",
       "skillPath": "understand-anything-plugin/skills/understand-domain/SKILL.md",
       "source": "Egonex-AI/Understand-Anything",
       "sourceType": "github",
       "sourceUrl": "https://github.com/Egonex-AI/Understand-Anything.git",
-      "updatedAt": "2026-12-16T08:58:34.535Z"
+      "updatedAt": "2026-12-16T18:01:38.779Z"
     },
     "understand-explain": {
-      "commit": "772c02e7e29f686adeb863a6424ad34d119bc8bc",
+      "commit": "2725787e5aa0e0a403211d26462c9d2e09428577",
       "installedAt": "2026-12-11T20:21:12.688Z",
-      "skillFolderHash": "39341fa100bad0bd4b3f3fa6e6805a59359325e3",
+      "skillFolderHash": "8c27eebf873c682a0ccebc1aa38fe552455f812d",
       "skillPath": "understand-anything-plugin/skills/understand-explain/SKILL.md",
       "source": "Egonex-AI/Understand-Anything",
       "sourceType": "github",
       "sourceUrl": "https://github.com/Egonex-AI/Understand-Anything.git",
-      "updatedAt": "2026-12-11T20:21:12.688Z"
+      "updatedAt": "2026-12-16T18:01:38.782Z"
     },
     "understand-knowledge": {
-      "commit": "772c02e7e29f686adeb863a6424ad34d119bc8bc",
+      "commit": "2725787e5aa0e0a403211d26462c9d2e09428577",
       "installedAt": "2026-12-11T20:21:12.689Z",
-      "skillFolderHash": "1b837bdc251b653f46d6e4f7e00dc0e347287295",
+      "skillFolderHash": "e5667f20a0598e2ad8d68336f0f42b424fa244b3",
       "skillPath": "understand-anything-plugin/skills/understand-knowledge/SKILL.md",
       "source": "Egonex-AI/Understand-Anything",
       "sourceType": "github",
       "sourceUrl": "https://github.com/Egonex-AI/Understand-Anything.git",
-      "updatedAt": "2026-12-11T20:21:12.689Z"
+      "updatedAt": "2026-12-16T18:01:39.246Z"
     },
     "understand-onboard": {
-      "commit": "772c02e7e29f686adeb863a6424ad34d119bc8bc",
+      "commit": "2725787e5aa0e0a403211d26462c9d2e09428577",
       "installedAt": "2026-12-11T20:21:12.692Z",
-      "skillFolderHash": "fc03d9eef0516290d73e883b6048eaeeba9cc165",
+      "skillFolderHash": "510d98b477899f554873d2e884d35dbf55a7679f",
       "skillPath": "understand-anything-plugin/skills/understand-onboard/SKILL.md",
       "source": "Egonex-AI/Understand-Anything",
       "sourceType": "github",
       "sourceUrl": "https://github.com/Egonex-AI/Understand-Anything.git",
-      "updatedAt": "2026-12-11T20:21:12.692Z"
+      "updatedAt": "2026-12-16T18:01:39.272Z"
     },
     "verification-before-completion": {
       "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
