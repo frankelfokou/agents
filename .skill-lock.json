@@ -163,24 +163,24 @@
       "updatedAt": "2026-12-11T20:49:22.119Z"
     },
     "understand": {
-      "commit": "a9074a57b2d763637a5e3c5fab3f2900fb0eeac2",
+      "commit": "2725787e5aa0e0a403211d26462c9d2e09428577",
       "installedAt": "2026-12-11T20:21:12.676Z",
-      "skillFolderHash": "af5946b4ff1645709a458eb4fe302ae835694131",
+      "skillFolderHash": "3ce8533efdd422faecfd2cfc47969b728a9a9050",
       "skillPath": "understand-anything-plugin/skills/understand/SKILL.md",
       "source": "Egonex-AI/Understand-Anything",
       "sourceType": "github",
       "sourceUrl": "https://github.com/Egonex-AI/Understand-Anything.git",
-      "updatedAt": "2026-12-16T08:58:34.490Z"
+      "updatedAt": "2026-12-16T18:01:35.676Z"
     },
     "understand-chat": {
-      "commit": "a9074a57b2d763637a5e3c5fab3f2900fb0eeac2",
+      "commit": "2725787e5aa0e0a403211d26462c9d2e09428577",
       "installedAt": "2026-12-11T20:21:12.682Z",
-      "skillFolderHash": "18bff3971e8d8964c5c8489bd1e0d19ae87112ab",
+      "skillFolderHash": "58be4aa3441897014aee19ff58610e610a4f325e",
       "skillPath": "understand-anything-plugin/skills/understand-chat/SKILL.md",
       "source": "Egonex-AI/Understand-Anything",
       "sourceType": "github",
       "sourceUrl": "https://github.com/Egonex-AI/Understand-Anything.git",
-      "updatedAt": "2026-12-16T08:58:34.493Z"
+      "updatedAt": "2026-12-16T18:01:38.093Z"
     },
     "understand-dashboard": {
       "commit": "a9074a57b2d763637a5e3c5fab3f2900fb0eeac2",
