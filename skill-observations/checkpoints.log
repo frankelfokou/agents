@@ -146,3 +146,4 @@
 2026-12-15 [poste_vita] checkpoint (script generalizzati per perimetro): nessuna osservazione nuova — richiesta di generalizzazione, nessuna correzione o violazione; denials/failures: nessuno
 2026-12-16 10:13 loaded task-observer — 0 open observations
 2026-12-16 10:13 [poste_vita] session-start scan: files=8 parsed=8 principles=13
+2026-12-16 [poste_vita] checkpoint (env da tag conf.yaml; analisi sisappsrv01): nessuna osservazione nuova — richiesta di design (rimozione legame -Dicg.env) e analisi output; nessuna violazione; denials/failures: nessuno
