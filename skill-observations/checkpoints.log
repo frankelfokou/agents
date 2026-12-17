@@ -180,3 +180,4 @@
 2026-12-17 11:06 [Default_Opencode_Project] checkpoint (consulenza MCP Teams/Outlook): no observations — domanda di progettazione, nessuna correzione utente, nessun denial
 2026-12-17 11:12 [Default_Opencode_Project] checkpoint (deliverable: pagina mcp-teams-outlook.html + login Softeria avviato): no observations — nessuna correzione utente, nessun denial; login in attesa del codice dispositivo
 2026-12-17 [poste_vita] checkpoint (analisi buchi metriche JMX 16/12 e tracce mancanti via Datadog v1 API; confermato stop/restart Tomcat da CHG0193076): nessuna osservazione nuova; denials/failures: nessuno
+2026-12-17 [poste_vita] checkpoint (causa confermata: Release SISWEB riscrive Java Options, via javaagent/-Ddd.*; aggiornati guida §9, AGENTS/README datadog-tomcat): nessuna osservazione nuova; denials/failures: nessuno
