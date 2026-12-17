@@ -185,3 +185,4 @@
 2026-12-17 12:48 [Default_Opencode_Project] checkpoint (dettagli 53003 uguali al primo; avviato --auth-browser in attesa): no observations — blocco del tenant, nessuna correzione utente
 2026-12-17 12:49 [Default_Opencode_Project] checkpoint (auth-browser supera CA, fermo su consenso admin MS365; pagina aggiornata): no observations — passo previsto dal flusso tenant
 2026-12-17 13:03 [Default_Opencode_Project] checkpoint (pagina riscritta: valutazione soluzioni, client alternativi, scelta Rusty Teams + outlookcache): no observations — nessuna correzione utente
+2026-12-17 13:08 [Default_Opencode_Project] checkpoint (progetto abbandonato: rimossi pagina, .archify, ~/.ms-365-mcp-server, cache npx 87MB, file temporanei; Teams/Outlook ufficiali non toccati): no observations — richiesta utente di pulizia
