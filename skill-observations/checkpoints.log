@@ -196,3 +196,4 @@
 2026-12-17 [poste_vita] checkpoint (fix prompt inutile: -PassThru + skip conferma/riavvio in options/check, all si ferma se OK; doc aggiornata): nessuna osservazione nuova; denials/failures: nessuno
 2026-12-17 [poste_vita] checkpoint (verifica APM srv01: smoke test javaagent 1.70 OK e 3 TCP su 8126 alle 23:01 local; Tomcat pid 1196 dalle 22:40:19 non si connette -> serve riavvio Tomcat): nessuna osservazione nuova; denials/failures: nessuno
 2026-12-17 [poste_vita] checkpoint (Tomcat srv01 riparte alle 23:19 dopo ~12 min; Options corrette (javaagent+dd.service+dd.env, Mode=jvm) ma trace-agent riceve ancora 0; prossimo passo: log tracer debug): nessuna osservazione nuova; denials/failures: nessuno
+2026-12-17 [poste_vita] checkpoint (srv01: restart 23:27:50 pid 1512, dd-java-agent.log non creato; proposto StdError Procrun in E:\TOMCAT9 per catturare stderr JVM/tracer): nessuna osservazione nuova; denials/failures: nessuno
