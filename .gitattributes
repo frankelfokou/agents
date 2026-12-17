@@ -10,3 +10,16 @@
 # Non si applica alle cancellazioni: se una riga viene tolta su un solo lato e
 # l'altro non la tocca, la cancellazione passa normalmente (non è un conflitto).
 memory/MEMORY.md merge=union
+
+# Stesso identico problema per i log di sessione di task-observations: sono
+# append-only da entrambe le macchine (checkpoint + session-start) e il 2026-12-16
+# il conflitto su questi file ha stallato git-sync-rs per una notte intera
+# (branch `git-sync/macbook-frankel-2026-12-16-185845` mai sbloccato).
+# "union" tiene le righe di entrambi i lati, in ordine.
+skill-observations/checkpoints.log merge=union
+skill-observations/session-starts.log merge=union
+
+# `.skill-load-last` è una cache per macchina (ultimo skill-load): unire i
+# contenuti non ha senso, `-merge` fa prevalere la versione locale ad ogni
+# merge; il file viene riscritto al prossimo skill-load comunque.
+skill-observations/.skill-load-last -merge
