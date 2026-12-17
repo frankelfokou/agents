@@ -184,3 +184,4 @@
 2026-12-17 12:44 [Default_Opencode_Project] checkpoint (esito login Softeria: 53003 CA block; pagina aggiornata; login bg fermato): no observations — rifiuto del tenant, non un denial di tool dell'harness
 2026-12-17 12:48 [Default_Opencode_Project] checkpoint (dettagli 53003 uguali al primo; avviato --auth-browser in attesa): no observations — blocco del tenant, nessuna correzione utente
 2026-12-17 12:49 [Default_Opencode_Project] checkpoint (auth-browser supera CA, fermo su consenso admin MS365; pagina aggiornata): no observations — passo previsto dal flusso tenant
+2026-12-17 13:03 [Default_Opencode_Project] checkpoint (pagina riscritta: valutazione soluzioni, client alternativi, scelta Rusty Teams + outlookcache): no observations — nessuna correzione utente
