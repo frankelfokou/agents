@@ -182,3 +182,4 @@
 2026-12-17 [poste_vita] checkpoint (analisi buchi metriche JMX 16/12 e tracce mancanti via Datadog v1 API; confermato stop/restart Tomcat da CHG0193076): nessuna osservazione nuova; denials/failures: nessuno
 2026-12-17 [poste_vita] checkpoint (causa confermata: Release SISWEB riscrive Java Options, via javaagent/-Ddd.*; aggiornati guida §9, AGENTS/README datadog-tomcat): nessuna osservazione nuova; denials/failures: nessuno
 2026-12-17 12:44 [Default_Opencode_Project] checkpoint (esito login Softeria: 53003 CA block; pagina aggiornata; login bg fermato): no observations — rifiuto del tenant, non un denial di tool dell'harness
+2026-12-17 12:48 [Default_Opencode_Project] checkpoint (dettagli 53003 uguali al primo; avviato --auth-browser in attesa): no observations — blocco del tenant, nessuna correzione utente
