@@ -183,3 +183,4 @@
 2026-12-17 [poste_vita] checkpoint (causa confermata: Release SISWEB riscrive Java Options, via javaagent/-Ddd.*; aggiornati guida §9, AGENTS/README datadog-tomcat): nessuna osservazione nuova; denials/failures: nessuno
 2026-12-17 12:44 [Default_Opencode_Project] checkpoint (esito login Softeria: 53003 CA block; pagina aggiornata; login bg fermato): no observations — rifiuto del tenant, non un denial di tool dell'harness
 2026-12-17 12:48 [Default_Opencode_Project] checkpoint (dettagli 53003 uguali al primo; avviato --auth-browser in attesa): no observations — blocco del tenant, nessuna correzione utente
+2026-12-17 12:49 [Default_Opencode_Project] checkpoint (auth-browser supera CA, fermo su consenso admin MS365; pagina aggiornata): no observations — passo previsto dal flusso tenant
