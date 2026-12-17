@@ -151,3 +151,11 @@
 2026-12-16 [poste_vita] checkpoint (cartella datadog-tomcat: entry point unico + 4 script + test Pester + README/AGENTS): nessuna osservazione nuova; denials/failures: nessuno
 2026-12-16 18:56 loaded task-observer — 0 open observations
 2026-12-16 18:56 [Default_Opencode_Project] session-start scan: files=8 parsed=8 principles=13
+2026-12-17 09:43 loaded task-observer — 0 open observations
+2026-12-17 09:43 [.agents] session-start scan: files=8 parsed=8 principles=13
+2026-12-17 [poste_vita] checkpoint (stato integrazioni Tomcat su 3 server sisweb via Datadog; creato AGENTS.md root con marker spec:2026-12-16 su richiesta audit): nessuna osservazione nuova; denials/failures: nessuno
+2026-12-17 09:56 [poste_vita] checkpoint (diagnosi dashboard Datadog [Insurance] DANNI 2.2 — grafico Sottoscrizioni): none logged — nessuna correzione utente, nessun incidente
+2026-12-17 10:02 [poste_vita] checkpoint (spiegazione semplice dashboard DANNI 2.2 / Sottoscrizioni): none logged — nessuna correzione utente, nessun incidente
+2026-12-17 10:08 [poste_vita] checkpoint (lettura messaggio collega sfasamento layout DANNI 2.2): none logged — nessuna correzione utente, nessun incidente
+2026-12-17 10:08 loaded task-observer — 0 open observations
+2026-12-17 10:09 [Default_Opencode_Project] session-start scan: files=8 parsed=8 principles=13
