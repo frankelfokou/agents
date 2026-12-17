@@ -192,3 +192,4 @@
 2026-12-17 [poste_vita] checkpoint (Q&A persistenza Options Tomcat dopo riavvio server): nessuna osservazione nuova; denials/failures: nessuno
 2026-12-17 21:46 loaded task-observer — 0 open observations
 2026-12-17 21:46 [Default_Opencode_Project] session-start scan: files=11 parsed=11 principles=13
+2026-12-17 21:53 [Default_Opencode_Project] none logged — 2 incidenti non-osservazione: (1) misread UTC→locale del log git-sync-rs: fatto su formato di un file di log, registrato in memoria L2 globale, non regola di skill generalizzabile; (2) slug adversarial-plan inventato invece di riusare git-sync-dns della famiglia: fatto su tool dell'utente, in memoria L2. Nessuna violazione di regola skill nella sessione.
