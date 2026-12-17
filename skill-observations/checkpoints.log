@@ -159,3 +159,18 @@
 2026-12-17 10:08 [poste_vita] checkpoint (lettura messaggio collega sfasamento layout DANNI 2.2): none logged — nessuna correzione utente, nessun incidente
 2026-12-17 10:08 loaded task-observer — 0 open observations
 2026-12-17 10:09 [Default_Opencode_Project] session-start scan: files=8 parsed=8 principles=13
+2026-12-16 18:58 loaded task-observer — 0 open observations
+2026-12-16 18:58 [Defaul_Opencode_Project] session-start scan: files=8 parsed=8 principles=13
+2026-12-16 19:05 loaded task-observer — 0 open observations
+2026-12-16 19:05 [Defaul_Opencode_Project] session-start scan: files=8 parsed=8 principles=13
+2026-12-16 19:05 loaded superproductivity — 0 open observations
+2026-12-16 19:08 [Defaul_Opencode_Project] checkpoint: no observations (consulenza su automazione tag Super Productivity, nessuna correzione utente)
+2026-12-16 19:24 loaded task-observer — 0 open observations
+2026-12-16 19:24 [Defaul_Opencode_Project] session-start scan: files=8 parsed=8 principles=13
+2026-12-16 19:26 [Defaul_Opencode_Project] checkpoint: no observations (fix colori podman via grc, nessuna correzione utente)
+2026-12-16 19:29 [Defaul_Opencode_Project] checkpoint: no observations (fix podman grc differito sul Mac offline, nessuna correzione utente)
+2026-12-16 19:29 [ses_d8002a49] checkpoint finale sessione sync-doctor 18:53:59: 1 osservazione loggata (0020 planner-brief-consegna-tmp-opencode: destinazione non scrivibile al planner, istruire consegna /tmp nel brief); incidenti timeout-kill 19:19:07 e DNS-burst 19:13-19:14 NON osservazioni (classi gia' in memoria L1/L2, carrier ESCALATION 15a/integrazione); nessuna correzione utente in-sessione; session start 4-5 appeso alle 18:58
+2026-12-16 19:43 loaded task-observer — 0 open observations
+2026-12-16 19:43 [Obsidian] session-start scan: files=9 parsed=9 principles=13
+2026-12-16 19:45 [Defaul_Opencode_Project] checkpoint: observation 0021 (plugin install: scheda Community + toggle enable), project memory sp-lavoro-autotag; nessuna correzione utente
+2026-12-16 19:51 [Obsidian] checkpoint: no observations — architettura backend documentata in AGENTS.md + plugin agents-md-audit consegnato e provato end-to-end (contratto {id,setup} appreso dal fallimento); Mac irraggiungibile (dorme): segnalato

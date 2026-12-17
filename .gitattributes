@@ -19,7 +19,10 @@ memory/MEMORY.md merge=union
 skill-observations/checkpoints.log merge=union
 skill-observations/session-starts.log merge=union
 
-# `.skill-load-last` è una cache per macchina (ultimo skill-load): unire i
-# contenuti non ha senso, `-merge` fa prevalere la versione locale ad ogni
-# merge; il file viene riscritto al prossimo skill-load comunque.
-skill-observations/.skill-load-last -merge
+# `.skill-load-last` è una cache per macchina (ultima skill-load): il parser
+# in skill-load.sh legge SOLO la prima riga (`read -r lp lt _`, riga 200) e la
+# riscrive intera alla prossima load (riga 257). "union" mette la riga locale
+# in testa e quella remota sotto: nessun conflitto, nessun effetto sul parser.
+# (`-merge` sarebbe stato la cura sbagliata: git lo tratta come binario e
+# confligge comunque, fermando git-sync-rs.)
+skill-observations/.skill-load-last merge=union

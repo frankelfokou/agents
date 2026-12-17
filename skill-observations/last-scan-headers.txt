@@ -166,3 +166,24 @@ next_actor:
 use_evidence:
 escalated:
 ---
+# 0020-planner-brief-consegna-tmp-opencode.md
+id: 20
+title: "Brief del planner: destinazione non scrivibile al subagent — istruire la consegna via /tmp/opencode nel brief"
+status: open
+type: internal
+skill: []
+proposes_skill: []
+target_file: ["/home/frankel/.config/opencode/AGENTS.md"]
+siblings_checked: "none — il target è un file di istruzioni (AGENTS.md user-scope, sorgente chezmoi), nessuna famiglia di skill coinvolta; osservazioni aperte 0018/0019 mirano allo stesso file ma ad aree diverse (script operativi su host di produzione) — verificate, non restatements"
+area: "protocollo avversariale / delega planner"
+date: 2026-12-16
+session_context: "sync-doctor round avversariale count=6, run 18:53:59 del 2026-12-16"
+parked_until:
+resolved:
+resolution:
+reference:
+commands_verified: "run: cp /tmp/opencode/PLAN-A-2026-12-16-mac-sleep-resume.md ~/.local/state/sync-doctor/PLAN-A-2026-12-16-mac-sleep-resume.md → 207 righe, esito ok; NOT RUN: scrittura diretta dello state dir da parte del subagent (permission denied, riportato dal planner nel suo PLAN-A §NOTA consegna)"
+next_actor:
+use_evidence:
+escalated:
+---
