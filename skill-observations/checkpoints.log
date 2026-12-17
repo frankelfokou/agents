@@ -198,3 +198,4 @@
 2026-12-17 [poste_vita] checkpoint (Tomcat srv01 riparte alle 23:19 dopo ~12 min; Options corrette (javaagent+dd.service+dd.env, Mode=jvm) ma trace-agent riceve ancora 0; prossimo passo: log tracer debug): nessuna osservazione nuova; denials/failures: nessuno
 2026-12-17 [poste_vita] checkpoint (srv01: restart 23:27:50 pid 1512, dd-java-agent.log non creato; proposto StdError Procrun in E:\TOMCAT9 per catturare stderr JVM/tracer): nessuna osservazione nuova; denials/failures: nessuno
 2026-12-18 [poste_vita] checkpoint (srv01: rimossa stringa vuota in Options; Procrun passa javaagent e tracer carica, receiver tracce >0; fix script Set-TomcatDatadogJvmOptions; doc aggiornata): nessuna osservazione nuova; denials/failures: nessuno
+2026-12-18 [poste_vita] checkpoint (srv01: span indicizzati env:produzione service:sisweb; fix diff script per elemento vuoto in coda dei REG_MULTI_SZ): nessuna osservazione nuova; denials/failures: nessuno
