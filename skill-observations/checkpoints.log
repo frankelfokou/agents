@@ -201,3 +201,4 @@
 2026-12-18 [poste_vita] checkpoint (srv01: span indicizzati env:produzione service:sisweb; fix diff script per elemento vuoto in coda dei REG_MULTI_SZ): nessuna osservazione nuova; denials/failures: nessuno
 2026-12-18 [poste_vita] checkpoint (srv01 verificato: Log ripristinato Level=Error, Options 18 voci senza vuoti; span server/HTTP indicizzati e traffico ok): nessuna osservazione nuova; denials/failures: nessuno
 2026-12-18 01:21 loaded task-observer — 0 open observations
+2026-12-18 01:21 [Default_Opencode_Project] session-start scan: files=11 parsed=11 principles=13
