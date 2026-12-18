@@ -29,6 +29,8 @@
 - **Attivazione skill ambientali su OpenCode: i tre tier sempre-caricati (AGENTS.md + plugin + payload npx)** — Attivazione skill ambientali su OpenCode — tier always-on: blocco in AGENTS.md user-scope + plugin auto-caricato in ~/.config/opencode/plugins (hook prompt + instructions.entry.put, senza registrazione); ogni adattamento locale vive FUORI dal payload npx, che l'update riscrive. <!-- mem:5699383f42d5cb5e -->
 - **Un file una responsabilità (max un orchestratore) + AGENTS.md di progetto sempre illustrato** — Mai file monolitici multi-scopo: un file una responsabilità, wiring in UN solo file/layer orchestratore, architettura modulare (regola 13 della costituzione, hard). L'AGENTS.md di progetto contiene SEMPRE l'albero delle cartelle + diagrammi (flusso, sequenza, architettura) e tutto ciò che è illustrabile: è la documentazione ingegneristica. <!-- mem:9e771f6207908f75 -->
 - **Test in test/ (singolare) sempre, per ogni progetto** — la cartella dei test è **sempre** `test/`, sotto-cartella del progetto, passati e futuri; la suite copre gli scenari di accettazione, gira con un comando unico, nessun lavoro si chiude con test rossi. Con OpenSpec la regola sta in `openspec/config.yaml` (`rules.tasks`). Dettagli in L2 (`2a2f6ae8c74a2911`). <!-- mem:2a2f6ae8c74a2911 -->
+- **Contenuti per email/Outlook: pagina HTML con pulsante Copia** — Testi da copiare/incollare in Outlook o email: creare pagina HTML nel workspace aperta nel browser con pulsante «Copia» e formattazione ricca (tabella colorata, elenchi, bold/italic, code monospace, link), poi l'utente incolla in Outlook con Ctrl/Cmd+V. <!-- mem:ebd6a911981b5213 -->
+
 
 ## Trappole note
 
