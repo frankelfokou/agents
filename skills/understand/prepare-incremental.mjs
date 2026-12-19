@@ -100,10 +100,13 @@ function isGeneratedArtifact(path) {
 
 function isImportResolverConfig(path) {
   const name = path.split('/').at(-1);
-  return name === 'tsconfig.json'
+  return /\.jsonc?$/.test(name)
+    || name.endsWith('.cs')
+    || name.endsWith('.csproj')
     || name === 'go.mod'
-    || name === 'composer.json'
-    || name === 'Package.swift';
+    || name === 'Package.swift'
+    || name === 'pnpm-workspace.yaml'
+    || name === 'pnpm-workspace.yml';
 }
 
 function readJson(path, fallback = null) {
@@ -308,7 +311,7 @@ async function buildCurrentFingerprints(projectRoot, paths, headCommit) {
     await treeSitter.init();
     const registry = new PluginRegistry();
     registry.register(treeSitter);
-    registerAllParsers(registry);
+    await registerAllParsers(registry);
     const structuralFingerprintLanguages = new Set(tsConfigs.map(config => config.id));
     return buildFingerprintStore(projectRoot, paths, registry, headCommit, {
       structuralFingerprintLanguages,
