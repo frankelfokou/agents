@@ -17,6 +17,7 @@ commands_verified: "run cat history.log -> 2 fix 15/12 + 1 fix 10/17 stessa fami
 reference:
 next_actor:
 use_evidence:
+  - 2026-12-19 used — run 15:59, terza sessione famiglia RED processo; recidiva letta da history.log/agent-output.log al 3o comando, marker sync-doctor notato 3/3 e protocollo avversario attivato prima dell'implementazione
 escalated:
 ---
 
