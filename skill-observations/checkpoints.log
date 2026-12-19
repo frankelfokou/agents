@@ -224,3 +224,4 @@
 2026-12-19 16:25 loaded task-observer — 0 open observations
 2026-12-19 16:30 [domanda DOCKER_HOST/context docker vs podman] checkpoint: none logged — domanda di configurazione ambiente, nessuna frizione skill
 2026-12-19 16:38 [Defaul_Opencode_Project] checkpoint: observation 0023 (plugin id con tag/ nel route fa crashare WorkContextService); planner Sp-Automations lanciato; nessuna correzione utente
+2026-12-19 16:52 [dual socket docker-compose] checkpoint: none logged — esito: shell sudo respinto dal layer permessi (atteso, non frizione skill); passi sudo lasciati all'utente
