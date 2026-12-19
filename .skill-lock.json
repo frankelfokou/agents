@@ -17,9 +17,9 @@
       "source": "archify.si",
       "sourceBaseUrl": "https://archify.si",
       "sourceType": "well-known",
-      "sourceUrl": "https://archify.si/.well-known/agent-skills/archify-pr.f3217ea7b1e1e46b5a12bc0439a25482a22b9e952e90a52ef85593fe6d3f5a3f.zip",
-      "updatedAt": "2026-12-12T23:20:19.716Z",
-      "wellKnownDigest": "sha256:f3217ea7b1e1e46b5a12bc0439a25482a22b9e952e90a52ef85593fe6d3f5a3f"
+      "sourceUrl": "https://archify.si/.well-known/agent-skills/archify-pr.ed54abcadd593165c95973a05f84c6a6eab048fd8e50d53221be36aed1c50686.zip",
+      "updatedAt": "2026-12-19T05:03:30.936Z",
+      "wellKnownDigest": "sha256:ed54abcadd593165c95973a05f84c6a6eab048fd8e50d53221be36aed1c50686"
     },
     "canvas-design": {
       "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
