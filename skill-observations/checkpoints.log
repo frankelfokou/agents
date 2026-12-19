@@ -149,6 +149,16 @@
 2026-12-16 [poste_vita] checkpoint (env da tag conf.yaml; analisi sisappsrv01): nessuna osservazione nuova — richiesta di design (rimozione legame -Dicg.env) e analisi output; nessuna violazione; denials/failures: nessuno
 2026-12-16 [poste_vita] checkpoint (nuovo script Get-JmxCredentials come step prima del check): nessuna osservazione nuova; doc §7 rinumerata 7.1-7.7; denials/failures: nessuno
 2026-12-16 [poste_vita] checkpoint (cartella datadog-tomcat: entry point unico + 4 script + test Pester + README/AGENTS): nessuna osservazione nuova; denials/failures: nessuno
+2026-12-16 18:56 loaded task-observer — 0 open observations
+2026-12-16 18:56 [Default_Opencode_Project] session-start scan: files=8 parsed=8 principles=13
+2026-12-17 09:43 loaded task-observer — 0 open observations
+2026-12-17 09:43 [.agents] session-start scan: files=8 parsed=8 principles=13
+2026-12-17 [poste_vita] checkpoint (stato integrazioni Tomcat su 3 server sisweb via Datadog; creato AGENTS.md root con marker spec:2026-12-16 su richiesta audit): nessuna osservazione nuova; denials/failures: nessuno
+2026-12-17 09:56 [poste_vita] checkpoint (diagnosi dashboard Datadog [Insurance] DANNI 2.2 — grafico Sottoscrizioni): none logged — nessuna correzione utente, nessun incidente
+2026-12-17 10:02 [poste_vita] checkpoint (spiegazione semplice dashboard DANNI 2.2 / Sottoscrizioni): none logged — nessuna correzione utente, nessun incidente
+2026-12-17 10:08 [poste_vita] checkpoint (lettura messaggio collega sfasamento layout DANNI 2.2): none logged — nessuna correzione utente, nessun incidente
+2026-12-17 10:08 loaded task-observer — 0 open observations
+2026-12-17 10:09 [Default_Opencode_Project] session-start scan: files=8 parsed=8 principles=13
 2026-12-16 18:58 loaded task-observer — 0 open observations
 2026-12-16 18:58 [Defaul_Opencode_Project] session-start scan: files=8 parsed=8 principles=13
 2026-12-16 19:05 loaded task-observer — 0 open observations
@@ -168,3 +178,37 @@
 2026-12-19 10:21 [Defaul_Opencode_Project] session-start scan: files=10 parsed=10 principles=13
 2026-12-19 16:00 loaded task-observer — 0 open observations
 2026-12-19 16:00 [Defaul_Opencode_Project] session-start scan: files=10 parsed=10 principles=13
+2026-12-17 10:16 [Default_Opencode_Project] checkpoint (sync-doctor recupero stallo git-sync/2026-12-16-185845): nessuna osservazione nuova — fix union su .gitattributes documentato al sorgente (commento con righe parser), addendum recupero in memoria L2; nessuna correzione utente; denials/failures: nessuno
+2026-12-17 11:05 loaded task-observer — 0 open observations
+2026-12-17 11:05 [Default_Opencode_Project] session-start scan: files=10 parsed=10 principles=13
+2026-12-17 11:06 [Default_Opencode_Project] checkpoint (consulenza MCP Teams/Outlook): no observations — domanda di progettazione, nessuna correzione utente, nessun denial
+2026-12-17 11:12 [Default_Opencode_Project] checkpoint (deliverable: pagina mcp-teams-outlook.html + login Softeria avviato): no observations — nessuna correzione utente, nessun denial; login in attesa del codice dispositivo
+2026-12-17 [poste_vita] checkpoint (analisi buchi metriche JMX 16/12 e tracce mancanti via Datadog v1 API; confermato stop/restart Tomcat da CHG0193076): nessuna osservazione nuova; denials/failures: nessuno
+2026-12-17 [poste_vita] checkpoint (causa confermata: Release SISWEB riscrive Java Options, via javaagent/-Ddd.*; aggiornati guida §9, AGENTS/README datadog-tomcat): nessuna osservazione nuova; denials/failures: nessuno
+2026-12-17 12:44 [Default_Opencode_Project] checkpoint (esito login Softeria: 53003 CA block; pagina aggiornata; login bg fermato): no observations — rifiuto del tenant, non un denial di tool dell'harness
+2026-12-17 12:48 [Default_Opencode_Project] checkpoint (dettagli 53003 uguali al primo; avviato --auth-browser in attesa): no observations — blocco del tenant, nessuna correzione utente
+2026-12-17 12:49 [Default_Opencode_Project] checkpoint (auth-browser supera CA, fermo su consenso admin MS365; pagina aggiornata): no observations — passo previsto dal flusso tenant
+2026-12-17 13:03 [Default_Opencode_Project] checkpoint (pagina riscritta: valutazione soluzioni, client alternativi, scelta Rusty Teams + outlookcache): no observations — nessuna correzione utente
+2026-12-17 13:08 [Default_Opencode_Project] checkpoint (progetto abbandonato: rimossi pagina, .archify, ~/.ms-365-mcp-server, cache npx 87MB, file temporanei; Teams/Outlook ufficiali non toccati): no observations — richiesta utente di pulizia
+2026-12-17 15:21 loaded task-observer — 0 open observations
+2026-12-17 15:21 [Default_Opencode_Project] session-start scan: files=10 parsed=10 principles=13
+2026-12-17 15:29 [Default_Opencode_Project] checkpoint (fine task): 1 osservazione scritta — 0022 "sync-doctor: la recidiva sta in history.log ma il prompt non la porta" (include la regola adversarial-plan-primo-comando onorata al 4o giro: recidiva invisibile al turno 1)
+2026-12-17 [poste_vita] checkpoint (Q&A persistenza Options Tomcat dopo riavvio server): nessuna osservazione nuova; denials/failures: nessuno
+2026-12-17 21:46 loaded task-observer — 0 open observations
+2026-12-17 21:46 [Default_Opencode_Project] session-start scan: files=11 parsed=11 principles=13
+2026-12-17 21:53 [Default_Opencode_Project] none logged — 2 incidenti non-osservazione: (1) misread UTC→locale del log git-sync-rs: fatto su formato di un file di log, registrato in memoria L2 globale, non regola di skill generalizzabile; (2) slug adversarial-plan inventato invece di riusare git-sync-dns della famiglia: fatto su tool dell'utente, in memoria L2. Nessuna violazione di regola skill nella sessione.
+2026-12-17 [poste_vita] checkpoint (fix prompt inutile: -PassThru + skip conferma/riavvio in options/check, all si ferma se OK; doc aggiornata): nessuna osservazione nuova; denials/failures: nessuno
+2026-12-17 [poste_vita] checkpoint (verifica APM srv01: smoke test javaagent 1.70 OK e 3 TCP su 8126 alle 23:01 local; Tomcat pid 1196 dalle 22:40:19 non si connette -> serve riavvio Tomcat): nessuna osservazione nuova; denials/failures: nessuno
+2026-12-17 [poste_vita] checkpoint (Tomcat srv01 riparte alle 23:19 dopo ~12 min; Options corrette (javaagent+dd.service+dd.env, Mode=jvm) ma trace-agent riceve ancora 0; prossimo passo: log tracer debug): nessuna osservazione nuova; denials/failures: nessuno
+2026-12-17 [poste_vita] checkpoint (srv01: restart 23:27:50 pid 1512, dd-java-agent.log non creato; proposto StdError Procrun in E:\TOMCAT9 per catturare stderr JVM/tracer): nessuna osservazione nuova; denials/failures: nessuno
+2026-12-18 [poste_vita] checkpoint (srv01: rimossa stringa vuota in Options; Procrun passa javaagent e tracer carica, receiver tracce >0; fix script Set-TomcatDatadogJvmOptions; doc aggiornata): nessuna osservazione nuova; denials/failures: nessuno
+2026-12-18 [poste_vita] checkpoint (srv01: span indicizzati env:produzione service:sisweb; fix diff script per elemento vuoto in coda dei REG_MULTI_SZ): nessuna osservazione nuova; denials/failures: nessuno
+2026-12-18 [poste_vita] checkpoint (srv01 verificato: Log ripristinato Level=Error, Options 18 voci senza vuoti; span server/HTTP indicizzati e traffico ok): nessuna osservazione nuova; denials/failures: nessuno
+2026-12-18 01:21 loaded task-observer — 0 open observations
+2026-12-18 01:21 [Default_Opencode_Project] session-start scan: files=11 parsed=11 principles=13
+2026-12-18 [Default_Opencode_Project] checkpoint (riduzione altezza tab iTerm2: causa = rich tab content attivo nel profilo con stile Minimal; risposta con percorso UI e avanzate): nessuna osservazione nuova; denials/failures: nessuno
+2026-12-18 15:53 loaded task-observer — 0 open observations
+2026-12-18 16:30 no observations — pulizia e aggiornamento documenti hub_comunicazioni (plan mode al giro precedente, nessuna scrittura)
+2026-12-19 16:00 loaded task-observer — 0 open observations
+2026-12-19 16:00 [Default_Opencode_Project] session-start scan: files=11 parsed=11 principles=13
+2026-12-19 16:04 loaded task-observer — 0 open observations
