@@ -43,13 +43,20 @@ REMOTE_HOST=macbook-frankel          # solo l'hub (Linux) lo usa
 STALE_MIN=45                          # orizzonte conteggio fallimenti nel log (min)
 ACTIVE_MIN=10                         # età max di un fallimento perché lo stallo sia "attivo" (min)
 STALE_FAILS=5                         # fallimenti fetch/push in STALE_MIN che fanno scattare il rosso
+GRACE_S=20                            # seconda chance dei check di processo (corsa di login, vedi alive_after_grace)
 # Orizzonti in ISO-8601 UTC, confronto lessicografico (formato fisso a
 # zero-padding). BSD date (-v) su Mac, GNU (-d) su Linux.
+# CUTOFF_ACTIVE_LOCAL e' in ORA LOCALE: le righe "git-sync-rs terminato" le
+# scrive il supervisor in bash `date` (locale), mentre le righe ERROR di
+# git-sync-rs sono UTC: i due orizzonti non vanno mescolati (1 h di scarto
+# in CET, 2 in CEST).
 case "$(uname -s)" in
   (Darwin) CUTOFF_STALE=$(date -u -v-"$STALE_MIN"M '+%Y-%m-%dT%H:%M:%S')
-            CUTOFF_ACTIVE=$(date -u -v-"$ACTIVE_MIN"M '+%Y-%m-%dT%H:%M:%S') ;;
+            CUTOFF_ACTIVE=$(date -u -v-"$ACTIVE_MIN"M '+%Y-%m-%dT%H:%M:%S')
+            CUTOFF_ACTIVE_LOCAL=$(date -v-"$ACTIVE_MIN"M '+%Y-%m-%dT%H:%M:%S') ;;
   (*)       CUTOFF_STALE=$(date -u -d "$STALE_MIN minutes ago" '+%Y-%m-%dT%H:%M:%S')
-            CUTOFF_ACTIVE=$(date -u -d "$ACTIVE_MIN minutes ago" '+%Y-%m-%dT%H:%M:%S') ;;
+            CUTOFF_ACTIVE=$(date -u -d "$ACTIVE_MIN minutes ago" '+%Y-%m-%dT%H:%M:%S')
+            CUTOFF_ACTIVE_LOCAL=$(date -d "$ACTIVE_MIN minutes ago" '+%Y-%m-%dT%H:%M:%S') ;;
 esac
 mkdir -p "$STATE_DIR"
 
@@ -67,14 +74,55 @@ log()   { printf '%s %s: %s\n' "$(date '+%F %T')" "$PROG" "$*" >>"$STATE_DIR/his
 red()   { RED_COUNT=$((RED_COUNT + 1)); printf 'RED  %s\n' "$*" | tee -a "$STATE_DIR/report.txt"; }
 green() { printf 'OK   %s\n' "$*" | tee -a "$STATE_DIR/report.txt"; }
 
+# Seconda chance per i check di processo: RunAtLoad fa scattare questo check
+# nella stessa onda launchd/systemd che avvia i servizi, e a un login post-
+# reboot il binario puo' comparire DOPO il primo pgrep (corsa misurata
+# 2026-12-19: check ~15:59:45, exec del binario 15:59:50, load 15.6, prima
+# riga di log del supervisor 13 s dopo il suo exec). Il sleep sta solo nel
+# ramo di fallimento: nel caso sano il costo e' zero. GRACE_USED=1 dice ai
+# chiamanti che il processo e' comparso al secondo sguardo (corsa superata:
+# NOTE di audit, non rosso).
+alive_after_grace() {
+  GRACE_USED=0
+  pgrep -f "$1" >/dev/null 2>&1 && return 0
+  sleep "${2:-$GRACE_S}"
+  if pgrep -f "$1" >/dev/null 2>&1; then GRACE_USED=1; return 0; fi
+  return 1
+}
+
 RED_COUNT=0
 : > "$STATE_DIR/report.txt"
 
 # --- 1. git-sync-rs ---------------------------------------------------------
-if pgrep -f 'git-sync-rs .*watch' >/dev/null 2>&1; then
-  green "git-sync-rs: processo vivo"
+# Post-grace il verdetto e' sempre RED, mai NOTE: un falso rosso costa una
+# run headless (con guardia), un rosso mancante e' lo stallo silenzioso (il
+# guasto storico di questo sistema). Il messaggio porta l'evidenza per la
+# prossima sessione: la coppia supervisore/"terminato" distingue la corsa di
+# login dal crash-loop vero. Il riavvio resta dell'operatore: qui si stampa
+# solo il comando, non si esegue.
+if alive_after_grace 'git-sync-rs .*watch'; then
+  if [ "$GRACE_USED" = 1 ]; then
+    printf 'NOTE %s\n' "git-sync-rs: partito durante il grace (${GRACE_S}s) — corsa di login superata, nessuna azione" | tee -a "$STATE_DIR/report.txt"
+  else
+    green "git-sync-rs: processo vivo"
+  fi
 else
-  red "git-sync-rs: processo NON in esecuzione (supervisore da riavviare)"
+  TERM_RECENT=$(tail -200 "$SYNC_LOG" 2>/dev/null | awk -v cut="$CUTOFF_ACTIVE_LOCAL" '
+    function ts() { if (match($0, /[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9]/)) return substr($0, RSTART, RLENGTH); return "" }
+    /git-sync-rs terminato/ { t = ts(); if (t != "" && t >= cut) n++ }
+    END { print n + 0 }')
+  if [ "$(uname -s)" = "Darwin" ]; then
+    RESTART_CMD="launchctl kickstart -k gui/$UID/com.user.git-sync-rs"
+  else
+    RESTART_CMD="systemctl --user restart git-sync-rs.service"
+  fi
+  if ! pgrep -f git-sync-rs-supervisor >/dev/null 2>&1; then
+    red "git-sync-rs: processo e supervisore assenti — launchd/systemd non lo tiene su. Riavvio a mano dell'operatore: $RESTART_CMD"
+  elif [ "${TERM_RECENT:-0}" -gt 0 ]; then
+    red "git-sync-rs: crash-loop (${TERM_RECENT} 'git-sync-rs terminato' negli ultimi ${ACTIVE_MIN} min, orario locale) — diagnosi dal log prima, poi riavvio a mano dell'operatore. Vedi $SYNC_LOG"
+  else
+    red "git-sync-rs: binario assente dopo ${GRACE_S}s, supervisore vivo, 0 'terminato' recenti — storm di login oltre ogni osservato o supervisore in fase install/sleep. Se adesso 'pgrep -f \"git-sync-rs .*watch\"' lo vede, era la corsa di login: nessuna azione; altrimenti riavvio a mano dell'operatore: $RESTART_CMD"
+  fi
 fi
 
 BRANCH=$(git -C "$AGENTS" branch --show-current 2>/dev/null || echo "?")
@@ -158,7 +206,12 @@ fi
 
 # --- 3. Syncthing (chezmoi-sync) --------------------------------------------
 SYNC_BIN=$(command -v syncthing || echo "/opt/homebrew/bin/syncthing")
-if pgrep -f syncthing >/dev/null 2>&1; then
+if alive_after_grace syncthing; then
+  # il pgrep resta PRIMA della chiamata cli: il figlio cli matcherebbe il
+  # pattern (self-match) e renderebbe il check sempre verde.
+  if [ "$GRACE_USED" = 1 ]; then
+    printf 'NOTE %s\n' "syncthing: partito durante il grace (${GRACE_S}s) — corsa di login superata, nessuna azione" | tee -a "$STATE_DIR/report.txt"
+  fi
   PAUSED=$("$SYNC_BIN" cli config folders chezmoi-sync paused get 2>/dev/null || echo "?")
   case $PAUSED in
     (false) green "syncthing: chezmoi-sync attiva" ;;
@@ -166,7 +219,11 @@ if pgrep -f syncthing >/dev/null 2>&1; then
     (*)     red "syncthing: risposta CLI inattesa ('$PAUSED')" ;;
   esac
 else
-  red "syncthing: processo assente"
+  if [ "$(uname -s)" = "Darwin" ]; then
+    red "syncthing: processo assente. Riavvio a mano dell'operatore: launchctl kickstart -k gui/$UID/sh.brew.syncthing"
+  else
+    red "syncthing: processo assente. Riavvio a mano dell'operatore (nome unit systemd dell'hub: verificare sul posto, non inventato qui)"
+  fi
 fi
 
 CONFLICTS=$(find "$HOME/.local/share/chezmoi" -name '*sync-conflict*' 2>/dev/null | head -3)
