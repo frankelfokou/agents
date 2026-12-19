@@ -92,3 +92,4 @@
 2026-12-19 16:07 [Defaul_Opencode_Project] session start: 1 storage=ok 2 scan=files 11 parsed 11 3 review=last 2026-12-14, marker completed 2026-12-14 6 staged=manifest 73 lines, 2 dirs 7 log=11 entries 4 stamp=not compared (no activation file named); 4-5 appended by the session
 2026-12-19 16:09 [Defaul_Opencode_Project] session start 4-5: activation=ok (blocco task-observer in AGENTS.md user-scope) concurrency=ok (una file per osservazione)
 2026-12-19 16:12 [Defaul_Opencode_Project] session start 4-5: activation=ok (blocco task-observer in ~/.config/opencode/AGENTS.md user-scope, contesto v3.15.4) concurrency=ok (osservazioni per-file, nessun log condiviso; sessione sync-doctor tool-ops, trappole in memoria non osservazioni)
+2026-12-19 16:38 [Defaul_Opencode_Project] session start 4-5: activation=ok (blocco task-observer in AGENTS.md user-scope) concurrency=ok (una file per osservazione)

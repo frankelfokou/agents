@@ -223,3 +223,4 @@
 2026-12-19 16:16 [sync-doctor run 15:59 Mac] checkpoint: none logged — nessuna frizione skill; recidiva famiglia RED gestita ri-usando l'osservazione 22 (use_evidence aggiunto in 0022, non nuovo file); trappola corsa RunAtLoad scritta come gotcha in memoria L2 globale (1a6819aa8732066c, linked a 8882d6ef2ec2ca84), non osservazione perche' il target e' il tool sync-doctor, non una skill
 2026-12-19 16:25 loaded task-observer — 0 open observations
 2026-12-19 16:30 [domanda DOCKER_HOST/context docker vs podman] checkpoint: none logged — domanda di configurazione ambiente, nessuna frizione skill
+2026-12-19 16:38 [Defaul_Opencode_Project] checkpoint: observation 0023 (plugin id con tag/ nel route fa crashare WorkContextService); planner Sp-Automations lanciato; nessuna correzione utente
