@@ -7,9 +7,9 @@
       "source": "archify.si",
       "sourceBaseUrl": "https://archify.si",
       "sourceType": "well-known",
-      "sourceUrl": "https://archify.si/.well-known/agent-skills/archify.4a17373c724aec1ee821e07f3516941d7c378639f82d75253091805aee0e1877.zip",
-      "updatedAt": "2026-12-11T19:56:46.219Z",
-      "wellKnownDigest": "sha256:4a17373c724aec1ee821e07f3516941d7c378639f82d75253091805aee0e1877"
+      "sourceUrl": "https://archify.si/.well-known/agent-skills/archify.556c969cc9fbf10e7a3197d1ce0591f9f627af3d2eb3a426b8f10b06e48b7ff3.zip",
+      "updatedAt": "2026-12-19T05:14:05.796Z",
+      "wellKnownDigest": "sha256:556c969cc9fbf10e7a3197d1ce0591f9f627af3d2eb3a426b8f10b06e48b7ff3"
     },
     "archify-pr": {
       "installedAt": "2026-12-11T19:56:46.223Z",
