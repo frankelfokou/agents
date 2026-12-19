@@ -219,3 +219,4 @@
 2026-12-19 16:07 [Defaul_Opencode_Project] session-start scan: files=11 parsed=11 principles=13
 2026-12-19 16:09 [Defaul_Opencode_Project] checkpoint: no observations (fix podman grc applicato sul Mac via ssh, nessuna correzione utente)
 2026-12-19 16:08 [Obsidian] checkpoint: no observations — Mac aggiornato via canali automatici, gap reale (3 symlink assoluti) trovato dalla suite e corretto (656f510), race push attesa e confermata
+2026-12-19 16:15 [sync-doctor run 16:00] checkpoint: none logged — nessuna frizione skill; trappola nuova (deferenza Merging non copre la finestra clean pre-merge: stop del servizio prima del checkout) scritta come gotcha in memoria L2 globale (c2f5b30bd0e6e1be, linked a 8bf877a992aaf82a e 96c623067b027ecc), non osservazione: il target è il tool sync-doctor, non una skill; DNS blip già coperto da 715510f9d89df423
