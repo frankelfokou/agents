@@ -33,14 +33,14 @@
       "updatedAt": "2026-12-11T19:07:22.747Z"
     },
     "diagram-design": {
-      "commit": "f2013f5efdaedc65706aaf4fecedce7687c1223e",
+      "commit": "ff5f21a83c6d9376c111024d0fa8f375c01627fd",
       "installedAt": "2026-12-08T04:51:23.560Z",
-      "skillFolderHash": "e310ac9ff4e3ebc4bbf9c3be9d974105df9e71ba",
+      "skillFolderHash": "777bc461ae5ca0162dd9e59c18132eef073acb95",
       "skillPath": "skills/diagram-design/SKILL.md",
       "source": "cathrynlavery/diagram-design",
       "sourceType": "github",
       "sourceUrl": "https://github.com/cathrynlavery/diagram-design.git",
-      "updatedAt": "2026-12-16T08:58:34.469Z"
+      "updatedAt": "2026-12-19T05:03:37.253Z"
     },
     "floorplan": {
       "commit": "94f81b463b7617e06d873ac71323ce71644c8399",
@@ -143,14 +143,14 @@
       "updatedAt": "2026-12-11T19:07:11.443Z"
     },
     "task-observer": {
-      "commit": "d74f1a71565cf3262cc6dd00e07242e1a93dbd19",
+      "commit": "bd8c7987728da405f5129de8c07b943f68155fc8",
       "installedAt": "2026-12-11T18:27:41.773Z",
-      "skillFolderHash": "11e264b84a6949fba2f1088e6c7b9e9d32af074b",
+      "skillFolderHash": "27df4dbe13c97591fdea6d10e228f0e91d3c3da3",
       "skillPath": "skills/task-observer/SKILL.md",
       "source": "rebelytics/one-skill-to-rule-them-all",
       "sourceType": "github",
       "sourceUrl": "https://github.com/rebelytics/one-skill-to-rule-them-all.git",
-      "updatedAt": "2026-12-15T03:46:09.474Z"
+      "updatedAt": "2026-12-19T05:03:37.287Z"
     },
     "test-driven-development": {
       "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
