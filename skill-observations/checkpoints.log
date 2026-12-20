@@ -253,3 +253,4 @@
 2026-12-20 16:52 [Defaul_Opencode_Project] no observations — domanda su fattibilita' dnf update con repo locale opzione B (alias update=upgrade in compatibility.conf, dnf5-automatic attivo, createrepo_c assente)
 2026-12-20 17:35 [Defaul_Opencode_Project] no observations — opzione B preparata nell'annesso automazioni-sistema (script mirror+createrepo_c+dnf upgrade, .repo, unit, annesso.tsv, AGENTS/README); sudo bloccato dal permesso shell, passi root in attesa utente; test 206/3 atteso rosso per deriva
 2026-12-20 17:40 [Defaul_Opencode_Project] no observations — opzione B verificata: opencode 2.6.6 da repo dnf opencode-desktop (history 756), test annesso pass=209 fail=0, sudo-ridotto registrato come gotcha globale
+2026-12-20 17:44 [Defaul_Opencode_Project] no observations — rimosso il residuo 2.6.4 (164M) in ~/.cache/@opencodedesktop-updater/pending; verificato 2.6.4-1 prima di rm sull'RPM puntuale
