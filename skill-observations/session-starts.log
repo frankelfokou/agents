@@ -112,3 +112,4 @@
 2026-12-20 18:56 [SuperProductivity-plugins] session start: 1 storage=ok 2 scan=files 13 parsed 13 3 review=last 2026-12-14, marker completed 2026-12-14 6 staged=manifest 78 lines, 2 dirs 7 log=13 entries 4 stamp=not compared (no activation file named); 4-5 appended by the session
 2026-12-20 18:57 [SuperProductivity-plugins] session start 4-5: activation=blocco AGENTS.md globale presente; nessun blocco task-observer nel progetto (root senza AGENTS.md) concurrency=none
 2026-12-20 19:09 [Defaul_Opencode_Project] session start: 1 storage=ok 2 scan=files 14 parsed 14 3 review=last 2026-12-14, marker completed 2026-12-14 6 staged=manifest 78 lines, 2 dirs 7 log=14 entries 4 stamp=not compared (no activation file named); 4-5 appended by the session
+2026-12-20 19:09 [Defaul_Opencode_Project] session start 4-5: activation=blocco task-observer in AGENTS.md globale (stamp v3.13.0); nessun blocco nel progetto concurrency=none (nessuna sessione parallela nota)
