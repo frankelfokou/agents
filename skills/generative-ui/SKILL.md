@@ -14,7 +14,7 @@ Due formati, una regola di instradamento.
 | Richiesta | Cosa scrivi | Dove |
 | --- | --- | --- |
 | Elemento dentro la risposta (stato, confronto, mini-flusso, chat) | blocco ```` ```ui ```` | nella risposta |
-| Pagina interattiva, dashboard, dataset, grafico, vista con stato | `genui_page` + blocco ```` ```openui ```` | artefatto + risposta |
+| Pagina interattiva, dashboard, dataset, grafico, vista con stato | `genui_page` con `title` e `spec` (OpenUI Lang) | artefatto |
 
 ## Blocchi ```ui (chat)
 
@@ -24,6 +24,6 @@ Due formati, una regola di instradamento.
 
 ## Pagine (artefatti)
 
-- Sequenza e stub: `references/artifact-openui.md`.
+- Sequenza e template: `references/artifact-openui.md`.
 - Sintassi OpenUI Lang: `references/openui-system-prompt.md` (84 componenti).
 - Nessun gateway, nessuna API key: la pagina rende il sorgente già scritto.

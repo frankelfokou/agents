@@ -5,16 +5,14 @@ con il bundle OpenUI condiviso. Nessun gateway, nessuna API key.
 
 ## Sequenza
 
-1. Chiama il tool `genui_page` con un titolo: crea l'artefatto (stub `index.html`, legato alla sessione) e
-   restituisce l'URL della pagina.
-2. Scrivi nella risposta un blocco ```` ```openui ```` con il sorgente OpenUI Lang (sintassi in
-   `openui-system-prompt.md`): se la pagina è aperta, si aggiorna in streaming mentre il blocco arriva;
-   a fine turno rilegge lo stato finale dal messaggio.
-3. Se la pagina deve restare senza dipendere dalla sessione, `artifact_update` con i file `index.html`
-   (stub qui sotto) e `spec.openui` (il sorgente), quando il tool artefatto è disponibile.
+1. Chiama il tool `genui_page` con `title` e `spec` (il sorgente OpenUI Lang, sintassi in
+   `openui-system-prompt.md`): crea l'artefatto con la spec incorporata e restituisce l'URL.
+2. La pagina è servita in sandbox (`sandbox allow-scripts`, origine opaca): non può chiamare
+   l'API né ricevere stream. Mostra la spec incorporata all'apertura; per cambiarla si crea o
+   aggiorna il file (un nuovo `genui_page` o `artifact_update` con `index.html`).
 
 Se i tool artefatto nativi (`artifact_create`/`artifact_update`) sono disponibili, il passo 1 si può fare
-con `artifact_create` e lo stub qui sotto al posto di `genui_page`.
+con `artifact_create` e il template qui sotto.
 
 ## Stub `index.html` (7 righe, generato da `genui_page`)
 
