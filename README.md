@@ -132,7 +132,7 @@ Cosa conta come conflitto in `check`:
 | menzione letterale | un doc o un config di `C1` cita il path di un file di `C2` |
 | pattern vuoto | il glob non risolve nessun file: errore `2`, non un contesto vuoto |
 
-Il file project list è `git ls-files -co --exclude-standard` quando la radice è la radice di un repo git; altrimenti `os.walk` saltando `.git`, `node_modules`, `__pycache__`, `.venv`.
+La lista dei file viene da `git ls-files -co --exclude-standard` quando la radice è la radice di un repo git; altrimenti `os.walk` saltando `.git`, `node_modules`, `__pycache__`, `.venv`.
 
 Regole d'uso in `builder` (profilo agente, `~/.config/opencode/agents/builder.md`): manifest + `check` prima di lanciare, un worker per partizione nello stesso messaggio; `verify` deve uscire `0` perché i risultati si usino come sono. Due esclusioni valgono anche col gate verde: partizione con path costruiti a runtime (`getenv`/`environ`, concatenazione di path) o con file generati condivisi → implementa il builder in serie. Se `verify` esce diverso da `0`, quella partizione non ritenta in parallelo. Per T3+ il manifest lo scrive `planner` in `partitions.tsv` accanto a `PLAN.md`; per T1-T2 lo scrive il builder.
 
