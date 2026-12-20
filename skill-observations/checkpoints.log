@@ -257,3 +257,4 @@
 2026-12-20 17:50 [Defaul_Opencode_Project] no observations — chiarito perche' dnf upgrade mostra solo opencode-desktop: metadata_expire=0 lo rende sempre scaduto; 13 repo abilitati, 'Nothing to do' perche' tutto aggiornato (history 754, opencode 2.6.6)
 2026-12-20 18:02 loaded task-observer — 0 open observations
 2026-12-20 18:02 [Defaul_Opencode_Project] session-start scan: files=12 parsed=12 principles=13
+2026-12-20 18:12 [Defaul_Opencode_Project] no observations — gh configurato Linux+Mac, MCP github in opencode, unit in chezmoi, repo automazioni-sistema creato
