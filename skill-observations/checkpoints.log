@@ -236,3 +236,4 @@
 2026-12-20 15:02 [Defaul_Opencode_Project] session-start scan: files=12 parsed=12 principles=13
 2026-12-20 15:07 [sync-doctor run 15:01:50: RED Mac ssh] none logged — nessuna correzione utente; recidiva letta da history.log al 1o batch di lavoro (0022 used, use_evidence appesa); trappola Tailscale-LastSeen-heartbeat registrata in memoria L2 globale, non nel log (nessuna skill coinvolta); incidenti di sonda (filtro awk su log UTC, Peer dict vs lista, syncthing http 307 poi https 200) one-off di esecuzione, non generalizzabili
 2026-12-20 15:12 loaded task-observer — 0 open observations
+2026-12-20 15:12 [Default_Opencode_Project] session-start scan: files=12 parsed=12 principles=13
