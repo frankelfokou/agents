@@ -276,3 +276,4 @@
 2026-12-20 19:09 [Defaul_Opencode_Project] session-start scan: files=14 parsed=14 principles=13
 2026-12-20 19:09 [Defaul_Opencode_Project] no observations — domanda fattuale sul meccanismo subagent (nessuna correzione utente, nessun workaround)
 2026-12-20 19:13 [Defaul_Opencode_Project] no observations — modifica regola Delega builder-worker (2 file chezmoi, test 22/22)
+2026-12-20 19:21 [Defaul_Opencode_Project] no observations — gate worker-partitions (tool + 20 test + 3 agent profiles + 4 check in tests/run_tests.sh)
