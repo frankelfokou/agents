@@ -284,27 +284,21 @@ def cmd_check(manifest: str, root: str) -> int:
                             f"pattern sovrapposti `{pa}` ({a}) e `{pb}` ({b})"
                         )
 
-    owned_by_other = {
-        f: {c for c in ctxs if c != ctx}
-        for f, ctxs in owner.items() for ctx in [min(ctxs)]
-    }
     all_owned = set(owner)
     for ctx in sorted(patterns_by_ctx):
         for f in sorted(owner):
             if ctx not in owner[f]:
                 continue
+            # fallback conservativo: anche una citazione testuale di un path
+            # scritto da un altro contesto e' un legame (doc, config, commenti)
             refs = extract_refs(f, root, files)
-            if os.path.splitext(f)[1].lower() == ".md" or f.endswith((".txt", ".yaml", ".yml", ".json", ".toml")):
-                refs |= substring_mentions(f, root, all_owned - {f})
-            elif not refs and f not in CODE_EXT:
-                refs |= substring_mentions(f, root, all_owned - {f})
+            refs |= substring_mentions(f, root, all_owned - {f})
             for target in sorted(refs):
                 for other in sorted(owner.get(target, set()) - {ctx}):
                     conflicts.append(
                         f"dipendenza `{ctx}` -> `{other}`: `{f}` riferisce "
                         f"`{target}`"
                     )
-    del owned_by_other
     if conflicts:
         for c in sorted(set(conflicts)):
             print(f"CONFLITTO: {c}", file=sys.stderr)
@@ -322,7 +316,9 @@ def cmd_verify(manifest: str, root: str, changed: list[str]) -> int:
         patterns_by_ctx.setdefault(ctx, []).append(pattern)
     problems: list[str] = []
     for raw in changed:
-        rel = raw.strip().replace("\\", "/").lstrip("./")
+        rel = raw.strip().replace("\\", "/")
+        while rel.startswith("./"):
+            rel = rel[2:]
         if not rel:
             continue
         hits = sorted(
