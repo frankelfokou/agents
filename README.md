@@ -17,7 +17,9 @@ Fonte unica, versionata su GitHub, degli elementi **cross-agent** delle mie macc
 ├── tools/
 │   ├── mem-sync         # esporta/importa lo specchio L2 e fonde
 │   ├── opencode-cred-guard  # compatta le credenziali opencode multi-linea
-│   └── tests/test_mem_sync.py   # test esaustivi della fusione
+│   ├── worker-partitions    # gate deterministico di indipendenza dei contesti worker
+│   ├── tests/test_mem_sync.py        # test esaustivi della fusione
+│   └── tests/test_worker_partitions.py  # test del gate worker
 └── skills/
     └── <id>/
         └── SKILL.md
@@ -95,8 +97,11 @@ inizializzare la memoria di progetto su un `.agents` symlinkato.
 ```bash
 python3 validate-skill.py
 python3 tools/tests/test_mem_sync.py -v   # 37 test: fusione L2, audit, merge union della L1
+python3 tools/tests/test_worker_partitions.py -v  # 20 test: gate di indipendenza dei worker
 ~/.agents/tools/mem-sync audit            # coerenza DB <-> specchi <-> L1, exit 1 se rotta
 ```
+
+`worker-partitions` è il gate con cui `builder` decide se può lanciare `builder-worker` in parallelo: `check <manifest.tsv>` esce 0 solo se i contesti hanno file disgiunti, pattern non sovrapposti e nessun riferimento statico fra contesti (exit 1 conflitto, 2 manifest o uso). `verify <manifest.tsv> --changed <path>...` (o da stdin) controlla che ogni file cambiato stia in una sola partizione. Il manifest sono righe `<contesto>\t<pattern>[\t<comando test>]`, con un contesto `builder` per i file scritti dal padre durante il lavoro dei worker.
 
 `validate-skill.py` controlla `SKILL.md`, frontmatter, coerenza `name`/cartella, link relativi e path di altre macchine.
 
