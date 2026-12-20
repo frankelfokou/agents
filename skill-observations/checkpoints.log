@@ -285,3 +285,4 @@
 2026-12-20 19:45 [Defaul_Opencode_Project] observation loggata: tool artefatto assenti / delta tool input non emessi; progetto opencode-generative-ui: 36 test unit verdi, TUI live ok, Mac sync ok
 2026-12-20 19:40 [SuperProductivity-plugins] no observations — plugin google-tasks-bridge: implementazione, review 2 round, fix; nessuna correzione utente
 2026-12-20 19:40 loaded browser — 0 open observations
+2026-12-20 20:00 [Defaul_Opencode_Project] opencode-generative-ui: e2e artefatto ok (genui_page + resa Chromium), sandbox/ORB documentata, permessi builder.md, Mac sincronizzato (41/41 test)
