@@ -95,3 +95,4 @@
 2026-12-19 16:38 [Defaul_Opencode_Project] session start 4-5: activation=ok (blocco task-observer in AGENTS.md user-scope) concurrency=ok (una file per osservazione)
 2026-12-20 13:53 [Defaul_Opencode_Project] session start: 1 storage=ok 2 scan=files 12 parsed 12 3 review=last 2026-12-14, marker completed 2026-12-14 6 staged=manifest 73 lines, 2 dirs 7 log=12 entries 4 stamp=not compared (no activation file named); 4-5 appended by the session
 2026-12-20 14:05 [Defaul_Opencode_Project] session start 4-5: activation=blocco presente in AGENTS.md globale (user-scope) concurrency=ok
+2026-12-20 14:04 [Defaul_Opencode_Project] session start: 1 storage=ok 2 scan=files 12 parsed 12 3 review=last 2026-12-14, marker completed 2026-12-14 6 staged=manifest 73 lines, 2 dirs 7 log=12 entries 4 stamp=not compared (no activation file named); 4-5 appended by the session
