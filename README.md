@@ -101,9 +101,7 @@ python3 tools/tests/test_worker_partitions.py -v  # 20 test: gate di indipendenz
 ~/.agents/tools/mem-sync audit            # coerenza DB <-> specchi <-> L1, exit 1 se rotta
 ```
 
-`worker-partitions` è il gate con cui `builder` decide se può lanciare `builder-worker` in parallelo: `check <manifest.tsv>` esce 0 solo se i contesti hanno file disgiunti, pattern non sovrapposti e nessun riferimento statico fra contesti (exit 1 conflitto, 2 manifest o uso). `verify <manifest.tsv> --changed <path>...` (o da stdin) controlla che ogni file cambiato stia in una sola partizione. Il manifest sono righe `<contesto>\t<pattern>[\t<comando test>]`, con un contesto `builder` per i file scritti dal padre durante il lavoro dei worker.
-
-`validate-skill.py` controlla `SKILL.md`, frontmatter, coerenza `name`/cartella, link relativi e path di altre macchine.
+`worker-partitions` ha la sua sezione qui sotto. `validate-skill.py` controlla `SKILL.md`, frontmatter, coerenza `name`/cartella, link relativi e path di altre macchine.
 
 `mem-sync audit` è il controllo di integrità delle due memorie. Esce `1` se trova **problemi**: fatto presente in uno specchio ma assente dal DB, marker `mem:<uid>` della L1 senza fatto o duplicato, divergenza di contenuto con lo stesso `updated_at` fra DB e `origin/main`. Gli **avvisi** (fatto da esportare o da importare, link che punta a un fatto assente) non fanno fallire il comando; `--strict` li promuove a problemi. `--storia` aggiunge la scansione di tutti gli specchi passati in git per trovare fatti spariti: legge i blob in un solo `git cat-file --batch`, quindi costa meno di un secondo anche con migliaia di commit. Se `mem-sync` è in esecuzione l'audit gira lo stesso, in sola lettura.
 
