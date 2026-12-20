@@ -119,7 +119,7 @@ class CheckTest(unittest.TestCase):
             "C1\tsrc/**\nC2\tsrc/b/**\n",
         )
         self.assertEqual(r.returncode, 1)
-        self.assertIn("pattern sovrapposti", r.stderr)
+        self.assertIn("file condiviso `src/b/y.py`", r.stderr)
 
     def test_python_relative_import_conflict(self):
         r = self.check(

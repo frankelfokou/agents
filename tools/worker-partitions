@@ -353,22 +353,25 @@ def main(argv: list[str]) -> int:
     rest = argv[3:]
     root = os.getcwd()
     changed: list[str] = []
+    from_stdin = False
     i = 0
     while i < len(rest):
-        if rest[i] == "--root" and i + 1 < len(rest):
+        tok = rest[i]
+        if tok == "--root" and i + 1 < len(rest):
             root = rest[i + 1]
             i += 2
             continue
-        if rest[i] == "--changed":
+        if tok == "--changed":
+            from_stdin = True
             i += 1
-            changed.extend(rest[i:])
-            break
+            continue
+        changed.append(tok)
         i += 1
     root = os.path.abspath(root)
     try:
         if mode == "check":
             return cmd_check(manifest, root)
-        if not changed and not sys.stdin.isatty():
+        if from_stdin and not changed and not sys.stdin.isatty():
             changed = [ln.strip() for ln in sys.stdin.read().splitlines() if ln.strip()]
         return cmd_verify(manifest, root, changed)
     except ManifestError as exc:
