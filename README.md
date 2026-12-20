@@ -109,6 +109,39 @@ Gira da solo una volta a settimana: `mem-sync-audit.timer` (systemd utente, lune
 
 `test_mem_sync.py` non tocca i dati veri: crea sandbox in directory temporanee con una copia di `tools/mem-sync` e lo schema copiato dal DB reale in sola lettura. Copre roundtrip, precedenze, commutatività (ordine di import irrilevante), cancellazioni, link, righe rotte, lettura di tutti gli specchi, l'audit (problemi e avvisi, `--strict`, `--storia`) e l'intero comportamento di `merge=union` (compreso un controllo negativo senza l'attributo).
 
+## Gate dei worker (worker-partitions)
+
+`tools/worker-partitions` decide con regole fisse se `builder` può lanciare `builder-worker` in parallelo. Un contesto dipendente richiederebbe un agente che allinei i risultati; il worker nasce e muore con un contesto chiuso il cui output si usa com'è, quindi l'indipendenza va provata prima dello spawn, non sperata.
+
+Il gate è in due tempi: `check` prima di lanciare i worker, `verify` sui file cambiati dopo.
+
+| Comando | Cosa fa | Exit |
+| --- | --- | --- |
+| `worker-partitions check <manifest.tsv> [--root DIR]` | risolve i pattern, cerca file condivisi, pattern sovrapposti e riferimenti statici fra contesti | `0` indipendenti; `1` conflitto; `2` manifest/uso |
+| `worker-partitions verify <manifest.tsv> --changed [FILE ...] [--root DIR]` | ogni path cambiato (argomenti o stdin) deve stare in una sola partizione | `0` ok; `1` fuori partizione o conteso |
+
+Il manifest sono righe `<contesto>\t<pattern>[\t<comando test>]`: commenti `#` e righe vuote ignorati, un contesto può comparire su più righe. Il contesto `builder` elenca i file che il padre scrive mentre i worker lavorano, così anche il padre entra nel controllo. I pattern sono relativi alla radice, con `*`, `?`, `[...]` e `**`; `src/a/**` copre `src/a` e tutto sotto.
+
+Cosa conta come conflitto in `check`:
+
+| Controllo | Esempio |
+| --- | --- |
+| file condiviso | `C1` e `C2` risolvono entrambi `src/a/x.py` |
+| pattern sovrapposti | `src/**` contro `src/b/**` |
+| dipendenza statica | `C1` importa `C2`: Python `from`/`import` (relativi e assoluti per suffisso), JS/TS relativi, `source` shell, `#include`, import Go, `mod`/`use` Rust |
+| menzione letterale | un doc o un config di `C1` cita il path di un file di `C2` |
+| pattern vuoto | il glob non risolve nessun file: errore `2`, non un contesto vuoto |
+
+Il file project list è `git ls-files -co --exclude-standard` quando la radice è la radice di un repo git; altrimenti `os.walk` saltando `.git`, `node_modules`, `__pycache__`, `.venv`.
+
+Regole d'uso in `builder` (profilo agente, `~/.config/opencode/agents/builder.md`): manifest + `check` prima di lanciare, un worker per partizione nello stesso messaggio; `verify` deve uscire `0` perché i risultati si usino come sono. Due esclusioni valgono anche col gate verde: partizione con path costruiti a runtime (`getenv`/`environ`, concatenazione di path) o con file generati condivisi → implementa il builder in serie. Se `verify` esce diverso da `0`, quella partizione non ritenta in parallelo. Per T3+ il manifest lo scrive `planner` in `partitions.tsv` accanto a `PLAN.md`; per T1-T2 lo scrive il builder.
+
+**Limite dichiarato**: `check` è statico e fallisce chiuso su ciò che legge. Non vede un accoppiamento che esiste solo a runtime (path costruito da una stringa, variabile d'ambiente, riga di DB): in quel caso può dire `0` e l'accoppiamento emerge solo da `verify`, cioè a danno avvenuto. Un worker, per giunta, gira con la shell dell'host: può scrivere fuori dal suo contesto per path assoluto.
+
+**Soluzione più forte valutata e rinviata**: un `git worktree` per partizione con applicazione dei patch verificata sui path. Chiude il buco (la collisione diventa impossibile nell'albero reale) ma costa due comandi nuovi, quattro passi di flusso, pulizia dei worktree e quattro classi di test, per un episodio mai osservato (`n=0`). Si costruisce se scatta uno dei trigger: `verify` esce 1 in un run reale; run paralleli ≥2 a settimana per un mese; un progetto con ≥10 file per partizione.
+
+20 test: `python3 tools/tests/test_worker_partitions.py -v` (sandbox in `/tmp/opencode`; copre manifest, indipendenza, conflitti, contesto `builder`, `verify` da argomenti e da stdin).
+
 ## Guardia credenziali opencode
 
 `tools/opencode-cred-guard` esiste per un guasto di OpenCode 2.4.5: la tabella `credential` di `~/.local/share/opencode/opencode.db` deve contenere `value` come JSON **su una riga**. Un valore indentato manda in 500 `/api/model`, `/api/provider` e `/api/integration`, nessun plugin provider si carica e `opencode models` risponde `UnexpectedStatus: 500` (visto il 2026-12-07 su macOS, scritto dal refresh OAuth del MCP datadog).
