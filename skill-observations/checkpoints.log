@@ -239,3 +239,4 @@
 2026-12-20 15:12 [Default_Opencode_Project] session-start scan: files=12 parsed=12 principles=13
 2026-12-20 15:15 loaded task-observer — 0 open observations
 2026-12-20 15:15 [Defaul_Opencode_Project] session-start scan: files=12 parsed=12 principles=13
+2026-12-20 15:26 [Defaul_Opencode_Project] no observations — correzioni automazioni: fix in file che nessuna skill possiede (unit systemd, script wait-network, chezmoi source)
