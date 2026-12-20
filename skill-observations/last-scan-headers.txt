@@ -229,6 +229,7 @@ next_actor:
 use_evidence:
   - 2026-12-19 used — run 15:59, terza sessione famiglia RED processo; recidiva letta da history.log/agent-output.log al 3o comando, marker sync-doctor notato 3/3 e protocollo avversario attivato prima dell'implementazione
   - 2026-12-20 used — run 15:01 RED Mac (3ª oggi), recidiva letta da history.log al 1o batch di lavoro e adversarial-plan note nello stesso batch (count 2/3, non triggered); diagnosi 13:53/14:04 riusata senza ri-scavare; prompt portava le trappole ma non la recidiva odierna
+  - 2026-12-20 used — run 18:02:06 RED pause-race: recidiva e famiglie chiuse lette al 1o batch di lavoro (history.log + ESCALATION.md prima delle sonde), diagnosi 13:53/14:04/17:02 riusata senza ri-scavare; nessun adversarial-plan (famiglia RED nuova, prima occorrenza)
 escalated:
 ---
 # 0023-plugin-id-tag-slash-crash.md
@@ -251,4 +252,25 @@ commands_verified: "route /plugins/sp-lavoro-autotag/index in app v20.4.0 → pa
 next_actor: ""
 use_evidence: ""
 escalated: ""
+---
+# 0024-sync-doctor-check-pause-senza-eta.md
+id: 24
+title: "sync-doctor: check pause rosso senza misura di eta, falso RED su sessione al lavoro"
+status: open
+type: internal
+skill: []
+proposes_skill: []
+target_file: ["~/.agents/tools/sync-doctor"]
+siblings_checked: "checked — registro famiglie (skill-families.md) letto: nessuna skill coinvolta (tool utente, non skill); same-target sibling obs 22 (recidiva nel prompt) esclusa: regola e difetto diversi (eta della pausa vs recidiva portata al turno)"
+area: "check pause syncthing del guardiano orario (riga 218)"
+date: 2026-12-20
+session_context: "run RED=1 delle 18:02:06, quinta sessione sync-doctor oggi; RED pause-race autorisolto, nessuna riparazione fisica"
+parked_until:
+resolved:
+resolution:
+commands_verified: "run journalctl --user -u syncthing -> Paused folder 18:01:40, Unpaused 18:03:09; run syncthing cli config folders chezmoi-sync paused get -> false (hub) e false (Mac via ssh, rc=0); run grep -n 'IN PAUSA' ~/.agents/tools/sync-doctor -> riga 218: case (true) red incondizionato su paused=true, nessuna lettura di eta"
+reference: "/home/frankel/.local/state/sync-doctor/ESCALATION.md (run 18:02:06, sezione check v4 con opzioni a-c)"
+next_actor:
+use_evidence:
+escalated:
 ---
