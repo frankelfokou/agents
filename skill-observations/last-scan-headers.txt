@@ -227,5 +227,27 @@ commands_verified: "run cat history.log -> 2 fix 15/12 + 1 fix 10/17 stessa fami
 reference:
 next_actor:
 use_evidence:
+  - 2026-12-19 used — run 15:59, terza sessione famiglia RED processo; recidiva letta da history.log/agent-output.log al 3o comando, marker sync-doctor notato 3/3 e protocollo avversario attivato prima dell'implementazione
 escalated:
+---
+# 0023-plugin-id-tag-slash-crash.md
+id: 23
+title: "Plugin id con 'tag/' nel route fa crashare WorkContextService (No tag <id>)"
+status: open
+type: open-source
+skill: [superproductivity]
+proposes_skill: []
+target_file: []
+siblings_checked: "nessuna famiglia in skill-families.md: superproductivity senza sibling"
+area: "creazione plugin / scelta dell'id e route /plugins/<id>/index"
+date: 2026-12-19
+session_context: "creazione plugin Super Productivity configurabile; app v20.4.0"
+parked_until: ""
+resolved: ""
+resolution: ""
+reference: ""
+commands_verified: "route /plugins/sp-lavoro-autotag/index in app v20.4.0 → pagina errore 'No tag sp-lavoro-autotag' in selectTagFeatureState (work-context.service.ts: regex /tag\\/.+/); route dashboard con id sp-dashboard → nessun errore; con id sp-lavoro-auto-tags → route senza 'tag/' e nessun crash"
+next_actor: ""
+use_evidence: ""
+escalated: ""
 ---
