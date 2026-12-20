@@ -77,3 +77,11 @@ sotto `skill-updates/` esisteva solo la staging di questa run
   cpython-315, non verificabili da Mac: artefatti gitignored + ssh Mac→Linux non
   configurato) la classe conta 4 skill. L'ask binaria parked copre ora tutta la
   classe; risposta sì = pulizia di tutte le istanze raggiungibili + validatore.
+
+## Riconciliazione session-start step 6 — 2026-12-20 14:12 (sessione sync-doctor, run 14:04:27)
+
+Nessun install eseguito in questa sessione; solo verifica anti-drift prima dell'annuncio. Entrambe le voci restano in attesa della review/decisione utente.
+
+- **diagrams 2026-12-11** — classificazione (c) RICONFERMATA: live fermo (ultimo commit 12-08 `919d99c`, working tree pulito, mtime 12-08); staged vs live = 2 soli hunks: riga 25 (il fix dichiarato del path qualificato) + riga 2 (`name: "diagrams"` vs `name: diagrams`, quoting NON dichiarato nel per-change, YAML-equivalente). Live non porta nulla che lo staged non abbia. Decisione binaria invariata (INSTALLA raccomandato / scarta).
+  - NOTA seed: `.seed/diagrams.sha256` (`d413bfc6`) NON combacia né col live (`4fd96eda`, fermo da prima della staging) né con lo staged finale (`2ed5bef4`): il seed di questa round non è un anchor affidabile; le prossime verifiche usino il diff di contenuto, non il seed.
+- **sync-doctor 2026-12-14 (patch PATH, osservazione 0013)** — live MUTATO dopo la staging (evoluzione check v4, ~12-17): sha256 registrata `842d3e88` → attuale `086197d5`. Il patch si applica ancora (dry-run: Hunk #1 at 190, offset +48, rc=0) MA gli anchor hash della voce (base registrata e expected `fe1ef869`) sono stantii: NON installabile come registrato. Alla prossima review: re-staging del fix su base live attuale (caso (d) del gate: merge con live come base).
