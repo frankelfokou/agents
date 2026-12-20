@@ -260,3 +260,4 @@
 2026-12-20 18:12 [Defaul_Opencode_Project] no observations — gh configurato Linux+Mac, MCP github in opencode, unit in chezmoi, repo automazioni-sistema creato
 2026-12-20 18:07 [Defaul_Opencode_Project] 0024 sync-doctor check-pause senza eta: rosso su stato presente, non su durata (open, ESCALATION.md check v4) + 0022 use_evidence aggiornata (usata: recidiva letta al 1o batch) — nessuna correzione utente, nessun workaround post-denial
 2026-12-20 18:28 [Defaul_Opencode_Project] no observations — rename 4 repo GitHub, About/topics su 9 repo, remote locali aggiornati
+2026-12-20 18:15 [Defaul_Opencode_Project] no observations — mappati MCP custom (memory, codebase, obsidian, già in chezmoi), rimosso __pycache__ dal sorgente
