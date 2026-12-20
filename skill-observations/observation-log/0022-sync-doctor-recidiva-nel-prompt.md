@@ -18,6 +18,7 @@ reference:
 next_actor:
 use_evidence:
   - 2026-12-19 used — run 15:59, terza sessione famiglia RED processo; recidiva letta da history.log/agent-output.log al 3o comando, marker sync-doctor notato 3/3 e protocollo avversario attivato prima dell'implementazione
+  - 2026-12-20 used — run 15:01 RED Mac (3ª oggi), recidiva letta da history.log al 1o batch di lavoro e adversarial-plan note nello stesso batch (count 2/3, non triggered); diagnosi 13:53/14:04 riusata senza ri-scavare; prompt portava le trappole ma non la recidiva odierna
 escalated:
 ---
 
