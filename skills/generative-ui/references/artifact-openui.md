@@ -1,20 +1,22 @@
 # Artefatti OpenUI Lang
 
-Una pagina interattiva è un artefatto OpenCode che rende il proprio sorgente `spec.openui`
+Una pagina interattiva è un artefatto OpenCode che rende il proprio sorgente OpenUI Lang
 con il bundle OpenUI condiviso. Nessun gateway, nessuna API key.
 
 ## Sequenza
 
-1. `artifact_create` — solo lo stub (file `index.html` qui sotto). L'artefatto esiste subito e la pagina è apribile.
-2. Scrivi il sorgente OpenUI Lang (sintassi in `openui-system-prompt.md`).
-3. `artifact_update` con **entrambi** i file: `index.html` (stub) e `spec.openui` (il sorgente).
+1. Chiama il tool `genui_page` con un titolo: crea l'artefatto (stub `index.html`, legato alla sessione) e
+   restituisce l'URL della pagina.
+2. Scrivi nella risposta un blocco ```` ```openui ```` con il sorgente OpenUI Lang (sintassi in
+   `openui-system-prompt.md`): se la pagina è aperta, si aggiorna in streaming mentre il blocco arriva;
+   a fine turno rilegge lo stato finale dal messaggio.
+3. Se la pagina deve restare senza dipendere dalla sessione, `artifact_update` con i file `index.html`
+   (stub qui sotto) e `spec.openui` (il sorgente), quando il tool artefatto è disponibile.
 
-`artifact_update` sostituisce la mappa dei file: il file non ripetuto sparisce.
+Se i tool artefatto nativi (`artifact_create`/`artifact_update`) sono disponibili, il passo 1 si può fare
+con `artifact_create` e lo stub qui sotto al posto di `genui_page`.
 
-Se la pagina è già aperta, si aggiorna in streaming durante il passo 3; alla chiusura del
-tool rilegge il contenuto persistito. Alla prima apertura mostra direttamente lo stato finale.
-
-## Stub `index.html` (7 righe)
+## Stub `index.html` (7 righe, generato da `genui_page`)
 
 ```html
 <!doctype html>
@@ -27,7 +29,7 @@ tool rilegge il contenuto persistito. Alla prima apertura mostra direttamente lo
 
 `art_294ab0bc3001uO6ABf17AATCo8` è l'id dell'artefatto runtime, creato da `tools/bootstrap-runtime-artifact.mjs`.
 
-## Regole per `spec.openui`
+## Regole per il sorgente OpenUI Lang
 
 - Solo OpenUI Lang: ogni riga `id = Espressione`, `root` è l'entry point.
 - Componenti: `openuiChatLibrary` (84 componenti), come elencato in `openui-system-prompt.md`.

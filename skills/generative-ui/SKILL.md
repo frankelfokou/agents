@@ -14,7 +14,7 @@ Due formati, una regola di instradamento.
 | Richiesta | Cosa scrivi | Dove |
 | --- | --- | --- |
 | Elemento dentro la risposta (stato, confronto, mini-flusso, chat) | blocco ```` ```ui ```` | nella risposta |
-| Pagina interattiva, dashboard, dataset, grafico, vista con stato | OpenUI Lang | artefatto: stub `artifact_create` → `artifact_update` con `spec.openui` |
+| Pagina interattiva, dashboard, dataset, grafico, vista con stato | `genui_page` + blocco ```` ```openui ```` | artefatto + risposta |
 
 ## Blocchi ```ui (chat)
 
@@ -22,7 +22,7 @@ Due formati, una regola di instradamento.
 - Budget: 120 righe, 4 frame annidati, 32 parole per riga.
 - Catalogo ed esempi: `references/outline.md`; testo upstream: `references/rune-ui-upstream.md`.
 
-## Artefatti (pagina interattiva)
+## Pagine (artefatti)
 
 - Sequenza e stub: `references/artifact-openui.md`.
 - Sintassi OpenUI Lang: `references/openui-system-prompt.md` (84 componenti).
