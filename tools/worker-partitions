@@ -129,7 +129,8 @@ def expand(root: str, files: list[str], pattern: str) -> list[str]:
 
 # --- estrazione dei riferimenti statici ------------------------------------
 
-PY_IMPORT = re.compile(r"^\s*(?:from\s+([.\w]+)\s+import|import\s+(.+))", re.M)
+PY_FROM = re.compile(r"^\s*from\s+([.\w]+)\s+import\s+\(?([^)\n]*)", re.M)
+PY_IMPORT = re.compile(r"^\s*import\s+(.+)$", re.M)
 JS_IMPORT = re.compile(
     r"""(?:from\s*|import\s*|require\s*\(\s*|import\s*\(\s*)['"]([^'"]+)['"]"""
 )
@@ -191,19 +192,25 @@ def extract_refs(rel: str, root: str, files: list[str]) -> set[str]:
     py_exts = (".py",)
     js_exts = (".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".json")
     if ext == ".py":
-        for mod_a, mod_b in PY_IMPORT.findall(text):
-            if mod_a:
-                m = re.match(r"^(\.+)(.*)$", mod_a)
-                if m:
-                    level = len(m.group(1))
-                    out |= candidates_py_module(m.group(2), rel, root, files, level)
-                else:
-                    out |= candidates_py_module(mod_a, rel, root, files)
-            else:
-                for item in mod_b.replace("(", "").split(","):
-                    name = item.strip().split(" as ")[0].strip()
-                    if name and re.match(r"^[A-Za-z_][\w.]*$", name):
-                        out |= candidates_py_module(name, rel, root, files)
+        for base_mod, names in PY_FROM.findall(text):
+            level = 0
+            module = base_mod
+            m = re.match(r"^(\.+)(.*)$", base_mod)
+            if m:
+                level = len(m.group(1))
+                module = m.group(2)
+            if module:
+                out |= candidates_py_module(module, rel, root, files, level)
+            for item in names.split(","):
+                name = item.strip().split(" as ")[0].strip()
+                if name and re.match(r"^[A-Za-z_]\w*$", name):
+                    full = f"{module}.{name}" if module else name
+                    out |= candidates_py_module(full, rel, root, files, level)
+        for names in PY_IMPORT.findall(text):
+            for item in names.replace("(", "").split(","):
+                name = item.strip().split(" as ")[0].strip()
+                if name and re.match(r"^[A-Za-z_][\w.]*$", name):
+                    out |= candidates_py_module(name, rel, root, files)
     if ext in (".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs"):
         for spec in JS_IMPORT.findall(text):
             if spec.startswith(("./", "../")):
