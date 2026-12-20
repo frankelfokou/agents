@@ -15,18 +15,22 @@ Se i tool artefatto nativi (`artifact_create`/`artifact_update`) sono disponibil
 con `artifact_create` e il template qui sotto.
 Per un aggiornamento manuale servono entrambi i file: `index.html` (con la spec incorporata in `#genui-spec`) e `spec.openui` (l fonte leggibile).
 
-## Stub `index.html` (7 righe, generato da `genui_page`)
+## File dell'artefatto (4 file, stessa cartella)
+
+`genui_page` li copia da solo (`index.html` con la spec in `#genui-spec`, `openui-bundle.min.js`,
+`openui-styles.css`, `genui-client.js`). La pagina è servita con `CSP sandbox allow-scripts`
+(origine opaca): carica solo file **relativi allo stesso artefatto**; le richieste cross-artifact
+sono bloccate dal browser (ORB).
 
 ```html
 <!doctype html>
 <meta charset="utf-8">
-<link rel="stylesheet" href="/api/experimental/artifacts/__RUNTIME__/view/openui-styles.css">
+<link rel="stylesheet" href="openui-styles.css">
 <div id="root" style="padding:16px">OpenUI…</div>
-<script src="/api/experimental/artifacts/__RUNTIME__/view/openui-bundle.min.js"></script>
-<script type="module" src="/api/experimental/artifacts/__RUNTIME__/view/genui-client.js"></script>
+<script id="genui-spec" type="text/plain">root = Card([])</script>
+<script src="openui-bundle.min.js"></script>
+<script src="genui-client.js"></script>
 ```
-
-`__RUNTIME__` è l'id dell'artefatto runtime, creato da `tools/bootstrap-runtime-artifact.mjs`.
 
 ## Regole per il sorgente OpenUI Lang
 
