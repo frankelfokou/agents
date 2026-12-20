@@ -247,3 +247,4 @@
 2026-12-20 16:33 [Defaul_Opencode_Project] session-start scan: files=12 parsed=12 principles=13
 2026-12-20 16:36 [Defaul_Opencode_Project] no observations — domanda su gestione pacchetto OpenCode Desktop Linux (RPM vendor + timer) e Mac (cask brew auto_updates)
 2026-12-20 16:45 [Defaul_Opencode_Project] no observations — valutazione se opencode desktop puo' essere gestito da dnf (Terra: solo CLI 2.5.1; desktop = solo RPM vendor/Flatpak)
+2026-12-20 17:02 loaded task-observer — 0 open observations
