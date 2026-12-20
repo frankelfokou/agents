@@ -1,0 +1,377 @@
+#!/usr/bin/env python3
+"""worker-partitions — gate deterministico di indipendenza dei contesti worker.
+
+Perche' esiste: `builder` puo' distribuire il lavoro a `builder-worker` solo se
+i contesti sono indipendenti fra loro e dal builder; un contesto dipendente
+richiederebbe un agente che allinei i risultati, mentre il worker nasce e muore
+con un contesto chiuso il cui output si usa com'e'. Questo strumento decide con
+regole fisse, non con il giudizio del modello, e fallisce chiuso: quello che
+non riesce a provare indipendente e' un conflitto.
+
+Uso:
+  worker-partitions check <manifest.tsv> [--root DIR]
+  worker-partitions verify <manifest.tsv> --changed [FILE ...] [--root DIR]
+                            (senza FILE legge i path cambiati da stdin)
+
+Manifest: righe `<contesto>\\t<pattern>\\t[comando test]`, commenti `#` e righe
+vuote ignorati. Un contesto puo' comparire su piu' righe; `builder` e' un
+contesto come gli altri (i file che scrivi tu durante il lavoro dei worker).
+I pattern sono path relativi alla root, con `*`, `?`, `[...]` e `**`.
+
+Exit: 0 indipendenti; 1 conflitto; 2 errore di uso o di manifest.
+"""
+from __future__ import annotations
+
+import fnmatch
+import os
+import re
+import subprocess
+import sys
+
+SKIP_DIRS = {".git", "node_modules", "__pycache__", ".venv", "venv", ".mypy_cache"}
+GLOB_CHARS = ("*", "?", "[")
+CODE_EXT = {
+    ".py", ".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs", ".sh", ".bash",
+    ".c", ".h", ".cc", ".cpp", ".hpp", ".go", ".rs",
+}
+
+
+class ManifestError(Exception):
+    pass
+
+
+def git_root(start: str) -> str | None:
+    try:
+        out = subprocess.run(
+            ["git", "-C", start, "rev-parse", "--show-toplevel"],
+            capture_output=True, text=True, timeout=10,
+        )
+        if out.returncode == 0:
+            return out.stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        pass
+    return None
+
+
+def list_files(root: str) -> list[str]:
+    """File del progetto, path relativi POSIX, ordine deterministico."""
+    top = git_root(root)
+    if top and os.path.realpath(top) == os.path.realpath(root):
+        res = subprocess.run(
+            ["git", "-C", root, "ls-files", "-co", "--exclude-standard"],
+            capture_output=True, text=True, timeout=30,
+        )
+        if res.returncode == 0:
+            return sorted({p for p in res.stdout.splitlines() if p})
+    files = []
+    for base, dirs, names in os.walk(root):
+        dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS)
+        for n in sorted(names):
+            rel = os.path.relpath(os.path.join(base, n), root)
+            files.append(rel.replace(os.sep, "/"))
+    return sorted(files)
+
+
+def parse_manifest(path: str) -> list[tuple[str, str, str]]:
+    """[(contesto, pattern, test)] — errori su righe malformate."""
+    rows = []
+    try:
+        with open(path, encoding="utf-8") as fh:
+            lines = fh.read().splitlines()
+    except OSError as exc:
+        raise ManifestError(f"manifest illeggibile: {path}: {exc}") from exc
+    for n, line in enumerate(lines, 1):
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        parts = line.split("\t")
+        if len(parts) not in (2, 3) or not parts[0].strip() or not parts[1].strip():
+            raise ManifestError(
+                f"{path}:{n}: attese 2-3 colonne TAB `<contesto>\\t<pattern>\\t[test]`"
+            )
+        test = parts[2].strip() if len(parts) == 3 else ""
+        rows.append((parts[0].strip(), parts[1].strip(), test))
+    if not rows:
+        raise ManifestError(f"{path}: manifest vuoto")
+    return rows
+
+
+def pattern_matches(pattern: str, rel: str) -> bool:
+    if pattern.endswith("/**"):
+        prefix = pattern[:-3]
+        return rel == prefix or rel.startswith(prefix + "/")
+    if pattern == "**":
+        return True
+    return fnmatch.fnmatchcase(rel, pattern)
+
+
+def patterns_overlap(a: str, b: str) -> bool:
+    """Sovrapposizione strutturale fra due pattern con glob."""
+    pa, pb = a.rstrip("/"), b.rstrip("/")
+    if pa == pb:
+        return True
+    for short, long_ in ((pa, pb), (pb, pa)):
+        base = short.replace("/**", "").rstrip("/")
+        if not base or base == short and not short.endswith("/**"):
+            base = short.split("*")[0].rstrip("/")
+        if long_.startswith(base + "/") or long_ == base:
+            return True
+    return False
+
+
+def expand(root: str, files: list[str], pattern: str) -> list[str]:
+    if any(c in pattern for c in GLOB_CHARS):
+        return [f for f in files if pattern_matches(pattern, f)]
+    path = pattern.replace("\\", "/")
+    if os.path.exists(os.path.join(root, path)):
+        return [path]
+    return []
+
+
+# --- estrazione dei riferimenti statici ------------------------------------
+
+PY_IMPORT = re.compile(r"^\s*(?:from\s+([.\w]+)\s+import|import\s+(.+))", re.M)
+JS_IMPORT = re.compile(
+    r"""(?:from\s*|import\s*|require\s*\(\s*|import\s*\(\s*)['"]([^'"]+)['"]"""
+)
+SH_SOURCE = re.compile(r"""^\s*(?:\.|source)\s+(["']?)([^\s"']+)\1""", re.M)
+C_INCLUDE = re.compile(r'#include\s+"([^"]+)"')
+GO_IMPORT = re.compile(r'import\s+(?:\(([^)]*)\)|"([^"]+)")', re.S)
+GO_STR = re.compile(r'"([^"]+)"')
+RS_MOD = re.compile(r"^\s*(?:mod\s+(\w+)\s*;|use\s+(?:crate|super|self)::([\w:]+))", re.M)
+
+
+def candidates_py_module(module: str, file_rel: str, root: str, files: list[str],
+                         level: int = 0) -> set[str]:
+    out: set[str] = set()
+    mod_path = module.replace(".", "/")
+    if level:
+        base = os.path.dirname(file_rel)
+        for _ in range(level - 1):
+            base = os.path.dirname(base)
+        stem = f"{base}/{mod_path}" if mod_path else base
+    else:
+        stem = mod_path
+    stem = stem.lstrip("/")
+    for cand in (f"{stem}.py", f"{stem}/__init__.py"):
+        if cand in files or os.path.exists(os.path.join(root, cand)):
+            out.add(cand)
+    # package non alla radice: match per suffisso di path
+    if not level:
+        want = (f"/{mod_path}.py", f"/{mod_path}/__init__.py")
+        for f in files:
+            if f.endswith(want[0]) or f.endswith(want[1]):
+                out.add(f)
+    return out
+
+
+def candidates_relative(spec: str, file_rel: str, root: str, files: list[str],
+                        exts: tuple[str, ...]) -> set[str]:
+    base = os.path.dirname(file_rel)
+    raw = os.path.normpath(os.path.join(base, spec)).replace(os.sep, "/")
+    out = {raw} if raw in files else set()
+    for ext in exts:
+        if f"{raw}{ext}" in files:
+            out.add(f"{raw}{ext}")
+    for ext in exts:
+        cand = f"{raw}/index{ext}"
+        if cand in files:
+            out.add(cand)
+    return out
+
+
+def extract_refs(rel: str, root: str, files: list[str]) -> set[str]:
+    """File del progetto riferiti staticamente da `rel` (conservativo)."""
+    try:
+        with open(os.path.join(root, rel), encoding="utf-8", errors="ignore") as fh:
+            text = fh.read()
+    except OSError:
+        return set()
+    ext = os.path.splitext(rel)[1].lower()
+    out: set[str] = set()
+    py_exts = (".py",)
+    js_exts = (".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".json")
+    if ext == ".py":
+        for mod_a, mod_b in PY_IMPORT.findall(text):
+            if mod_a:
+                m = re.match(r"^(\.+)(.*)$", mod_a)
+                if m:
+                    level = len(m.group(1))
+                    out |= candidates_py_module(m.group(2), rel, root, files, level)
+                else:
+                    out |= candidates_py_module(mod_a, rel, root, files)
+            else:
+                for item in mod_b.replace("(", "").split(","):
+                    name = item.strip().split(" as ")[0].strip()
+                    if name and re.match(r"^[A-Za-z_][\w.]*$", name):
+                        out |= candidates_py_module(name, rel, root, files)
+    if ext in (".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs"):
+        for spec in JS_IMPORT.findall(text):
+            if spec.startswith(("./", "../")):
+                out |= candidates_relative(spec, rel, root, files, js_exts)
+    if ext in (".sh", ".bash"):
+        for _, target in SH_SOURCE.findall(text):
+            if "$" not in target:
+                out |= candidates_relative(target, rel, root, files, ("",))
+    if ext in (".c", ".h", ".cc", ".cpp", ".hpp"):
+        for target in C_INCLUDE.findall(text):
+            if target in files:
+                out.add(target)
+            else:
+                out |= candidates_relative(target, rel, root, files, ("",))
+    if ext == ".go":
+        for block, single in GO_IMPORT.findall(text):
+            body = block or f'"{single}"'
+            for imp in GO_STR.findall(body):
+                for f in files:
+                    if f.endswith(f"/{imp}.go") or f.startswith(f"{imp}/") or f.endswith(f"/{imp}/"):
+                        out.add(f)
+    if ext == ".rs":
+        for modname, usepath in RS_MOD.findall(text):
+            if modname:
+                out |= candidates_relative(modname, rel, root, files, (".rs",))
+            elif usepath:
+                out |= candidates_relative(usepath.split("::", 1)[0], rel, root, files, (".rs",))
+    # fallback conservativo: menzione letterale del path relativo di un altro file
+    return {x for x in out if x != rel}
+
+
+def substring_mentions(rel: str, root: str, candidates: set[str]) -> set[str]:
+    """Path di altri file citati come testo dentro `rel` (es. doc, config)."""
+    try:
+        with open(os.path.join(root, rel), encoding="utf-8", errors="ignore") as fh:
+            text = fh.read()
+    except OSError:
+        return set()
+    hits = set()
+    for cand in candidates:
+        if cand != rel and cand in text:
+            hits.add(cand)
+    return hits
+
+
+# --- comandi ---------------------------------------------------------------
+
+def cmd_check(manifest: str, root: str) -> int:
+    rows = parse_manifest(manifest)
+    files = list_files(root)
+    owner: dict[str, set[str]] = {}
+    patterns_by_ctx: dict[str, list[str]] = {}
+    for ctx, pattern, _ in rows:
+        patterns_by_ctx.setdefault(ctx, []).append(pattern)
+        found = expand(root, files, pattern)
+        if not found:
+            print(f"ERRORE: il pattern `{pattern}` del contesto `{ctx}` non "
+                  f"corrisponde a nessun file in {root}", file=sys.stderr)
+            return 2
+        for f in found:
+            owner.setdefault(f, set()).add(ctx)
+
+    conflicts: list[str] = []
+    for f, ctxs in sorted(owner.items()):
+        if len(ctxs) > 1:
+            conflicts.append(
+                f"file condiviso `{f}`: scritto da {', '.join(sorted(ctxs))}"
+            )
+    ctxs_sorted = sorted(patterns_by_ctx)
+    for i, a in enumerate(ctxs_sorted):
+        for b in ctxs_sorted[i + 1:]:
+            if owner and any(a in s and b in s for s in owner.values()):
+                continue  # gia' segnalato come file condiviso
+            for pa in patterns_by_ctx[a]:
+                for pb in patterns_by_ctx[b]:
+                    if patterns_overlap(pa, pb):
+                        conflicts.append(
+                            f"pattern sovrapposti `{pa}` ({a}) e `{pb}` ({b})"
+                        )
+
+    owned_by_other = {
+        f: {c for c in ctxs if c != ctx}
+        for f, ctxs in owner.items() for ctx in [min(ctxs)]
+    }
+    all_owned = set(owner)
+    for ctx in sorted(patterns_by_ctx):
+        for f in sorted(owner):
+            if ctx not in owner[f]:
+                continue
+            refs = extract_refs(f, root, files)
+            if os.path.splitext(f)[1].lower() == ".md" or f.endswith((".txt", ".yaml", ".yml", ".json", ".toml")):
+                refs |= substring_mentions(f, root, all_owned - {f})
+            elif not refs and f not in CODE_EXT:
+                refs |= substring_mentions(f, root, all_owned - {f})
+            for target in sorted(refs):
+                for other in sorted(owner.get(target, set()) - {ctx}):
+                    conflicts.append(
+                        f"dipendenza `{ctx}` -> `{other}`: `{f}` riferisce "
+                        f"`{target}`"
+                    )
+    del owned_by_other
+    if conflicts:
+        for c in sorted(set(conflicts)):
+            print(f"CONFLITTO: {c}", file=sys.stderr)
+        print(f"non indipendenti: {len(set(conflicts))} conflitti",
+              file=sys.stderr)
+        return 1
+    print(f"ok indipendenti: {len(patterns_by_ctx)} contesti, {len(owner)} file")
+    return 0
+
+
+def cmd_verify(manifest: str, root: str, changed: list[str]) -> int:
+    rows = parse_manifest(manifest)
+    patterns_by_ctx: dict[str, list[str]] = {}
+    for ctx, pattern, _ in rows:
+        patterns_by_ctx.setdefault(ctx, []).append(pattern)
+    problems: list[str] = []
+    for raw in changed:
+        rel = raw.strip().replace("\\", "/").lstrip("./")
+        if not rel:
+            continue
+        hits = sorted(
+            ctx for ctx, pats in patterns_by_ctx.items()
+            if any(pattern_matches(p, rel) for p in pats)
+        )
+        if not hits:
+            problems.append(f"FUORI PARTIZIONE: `{rel}` non appartiene a nessun contesto")
+        elif len(hits) > 1:
+            problems.append(f"CONTESO: `{rel}` appartiene a {', '.join(hits)}")
+    if problems:
+        for p in sorted(set(problems)):
+            print(p, file=sys.stderr)
+        return 1
+    print(f"ok: {len([c for c in changed if c.strip()])} file cambiati, "
+          f"ciascuno dentro una sola partizione")
+    return 0
+
+
+def main(argv: list[str]) -> int:
+    if len(argv) < 3 or argv[1] not in ("check", "verify"):
+        print(__doc__.strip(), file=sys.stderr)
+        return 2
+    mode, manifest = argv[1], argv[2]
+    rest = argv[3:]
+    root = os.getcwd()
+    changed: list[str] = []
+    i = 0
+    while i < len(rest):
+        if rest[i] == "--root" and i + 1 < len(rest):
+            root = rest[i + 1]
+            i += 2
+            continue
+        if rest[i] == "--changed":
+            i += 1
+            changed.extend(rest[i:])
+            break
+        i += 1
+    root = os.path.abspath(root)
+    try:
+        if mode == "check":
+            return cmd_check(manifest, root)
+        if not changed and not sys.stdin.isatty():
+            changed = [ln.strip() for ln in sys.stdin.read().splitlines() if ln.strip()]
+        return cmd_verify(manifest, root, changed)
+    except ManifestError as exc:
+        print(f"ERRORE: {exc}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))
