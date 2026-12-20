@@ -249,3 +249,4 @@
 2026-12-20 16:45 [Defaul_Opencode_Project] no observations — valutazione se opencode desktop puo' essere gestito da dnf (Terra: solo CLI 2.5.1; desktop = solo RPM vendor/Flatpak)
 2026-12-20 17:02 loaded task-observer — 0 open observations
 2026-12-20 17:02 [Defaul_Opencode_Project] session-start scan: files=12 parsed=12 principles=13
+2026-12-20 17:09  [Defaul_Opencode_Project] no observations — memoria scritta (b792e284cfbf7da5: trappola marker doppio su promote; fatto di sistema per la memoria condivisa, non frizione di skill); nessuna correzione utente; splice python = applicazione della trappola già nota 26077335c340a39d, non workaround nuovo
