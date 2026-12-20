@@ -13,6 +13,7 @@ con il bundle OpenUI condiviso. Nessun gateway, nessuna API key.
 
 Se i tool artefatto nativi (`artifact_create`/`artifact_update`) sono disponibili, il passo 1 si può fare
 con `artifact_create` e il template qui sotto.
+Per un aggiornamento manuale servono entrambi i file: `index.html` (con la spec incorporata in `#genui-spec`) e `spec.openui` (l fonte leggibile).
 
 ## Stub `index.html` (7 righe, generato da `genui_page`)
 
