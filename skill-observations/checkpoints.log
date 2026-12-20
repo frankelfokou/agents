@@ -283,3 +283,4 @@
 2026-12-20 19:30 [Defaul_Opencode_Project] no observations — aggiunte 2 esclusioni alla regola worker in builder.md + 2 check in tests/run_tests.sh
 2026-12-20 19:31 [Defaul_Opencode_Project] no observations — documentazione gate worker in ~/.agents/README.md + AGENTS.md workspace
 2026-12-20 19:45 [Defaul_Opencode_Project] observation loggata: tool artefatto assenti / delta tool input non emessi; progetto opencode-generative-ui: 36 test unit verdi, TUI live ok, Mac sync ok
+2026-12-20 19:40 [SuperProductivity-plugins] no observations — plugin google-tasks-bridge: implementazione, review 2 round, fix; nessuna correzione utente
