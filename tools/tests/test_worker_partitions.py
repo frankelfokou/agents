@@ -37,11 +37,9 @@ class Sandbox:
             fh.write(text)
         return path
 
-    def run(self, *args: str, stdin: str | None = None,
-            manifest: str | None = None) -> subprocess.CompletedProcess:
-        cmd = [sys.executable, TOOL, *args]
-        if manifest is not None:
-            cmd.append(manifest)
+    def run(self, mode: str, manifest: str, *rest: str,
+            stdin: str | None = None) -> subprocess.CompletedProcess:
+        cmd = [sys.executable, TOOL, mode, manifest, *rest]
         return subprocess.run(
             cmd, cwd=self.root, capture_output=True, text=True, input=stdin,
             timeout=60,
@@ -62,7 +60,7 @@ class CheckTest(unittest.TestCase):
     def check(self, files: dict[str, str], manifest: str):
         self.sb = Sandbox(files)
         m = self.sb.manifest(manifest)
-        return self.sb.run("check", manifest=m)
+        return self.sb.run("check", m)
 
     # --- classi valide -----------------------------------------------------
 
@@ -141,13 +139,13 @@ class CheckTest(unittest.TestCase):
         self.assertEqual(r.returncode, 1)
         self.assertIn("dipendenza", r.stderr)
 
-    def test_ts_relative_import_conflict(self):
+    def test_ts_same_context_import_ok(self):
         r = self.check(
             {"a/x.ts": "import { y } from './y'\n",
-             "b/y.ts": "export const y = 1\n"},
-            "C1\ta/**\nC2\tb/**\n",
+             "a/y.ts": "export const y = 1\n"},
+            "C1\ta/**\n",
         )
-        self.assertEqual(r.returncode, 0, r.stderr)  # './y' interno al contesto
+        self.assertEqual(r.returncode, 0, r.stderr)
 
     def test_ts_cross_context_import_conflict(self):
         r = self.check(
@@ -195,7 +193,7 @@ class CheckTest(unittest.TestCase):
     def verify(self, files, manifest, changed: list[str]):
         self.sb = Sandbox(files)
         m = self.sb.manifest(manifest)
-        return self.sb.run("verify", "--changed", *changed, manifest=m)
+        return self.sb.run("verify", m, "--changed", *changed)
 
     def test_verify_paths_inside_one_partition(self):
         r = self.verify({"a/x.py": "", "b/y.py": ""}, "C1\ta/**\nC2\tb/**\n",
@@ -216,8 +214,8 @@ class CheckTest(unittest.TestCase):
     def test_verify_from_stdin(self):
         self.sb = Sandbox({"a/x.py": "", "b/y.py": ""})
         m = self.sb.manifest("C1\ta/**\nC2\tb/**\n")
-        r = self.sb.run("verify", "--changed", "--root", self.sb.root,
-                        manifest=m, stdin="a/x.py\nb/y.py\n")
+        r = self.sb.run("verify", m, "--changed", "--root", self.sb.root,
+                        stdin="a/x.py\nb/y.py\n")
         self.assertEqual(r.returncode, 0, r.stderr)
 
 
