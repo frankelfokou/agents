@@ -25,3 +25,5 @@ escalated:
 **Suggested improvement:** Nel profilo del planner, tra i fatti di contesto di un brief, richiedere che una capacità con cui si vuole far agire il modello sia verificata nel catalogo tool della sessione (non solo nell'API) e che un evento su cui si costruisce un canale di streaming sia visto in una cattura reale, prima di darlo per disponibile nel design.
 
 **Principle:** la disponibilità di un'API non implica che il modello abbia il tool: il catalogo della sessione e una cattura reale dell'evento sono le due prove minime prima di costruire sopra.
+
+**Aggiornamento 2026-12-20 (causa vera):** il tool non compariva perché la policy dell'agente `builder` è deny-all (`action: "*"` → deny): aggiungendo `action: <tool> resource: "*" effect: allow` nel sorgente chezmoi del profilo, il tool del plugin compare e viene chiamato. La verifica del catalogo tool resta utile, ma prima di concludere che il server non lo registra si controlla la policy di permessi dell'agente.
