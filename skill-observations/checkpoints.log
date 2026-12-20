@@ -255,3 +255,5 @@
 2026-12-20 17:40 [Defaul_Opencode_Project] no observations — opzione B verificata: opencode 2.6.6 da repo dnf opencode-desktop (history 756), test annesso pass=209 fail=0, sudo-ridotto registrato come gotcha globale
 2026-12-20 17:44 [Defaul_Opencode_Project] no observations — rimosso il residuo 2.6.4 (164M) in ~/.cache/@opencodedesktop-updater/pending; verificato 2.6.4-1 prima di rm sull'RPM puntuale
 2026-12-20 17:50 [Defaul_Opencode_Project] no observations — chiarito perche' dnf upgrade mostra solo opencode-desktop: metadata_expire=0 lo rende sempre scaduto; 13 repo abilitati, 'Nothing to do' perche' tutto aggiornato (history 754, opencode 2.6.6)
+2026-12-20 18:02 loaded task-observer — 0 open observations
+2026-12-20 18:02 [Defaul_Opencode_Project] session-start scan: files=12 parsed=12 principles=13
