@@ -9,31 +9,133 @@
 # modifiche van su copie staged, mai sui file live.
 # Guard portabile 45 min (niente timeout(1) su macOS); su Linux vince prima
 # il TimeoutStartSec dell'unità systemd.
+#
+# Contratto del marker: $STATE/weekly-skill-review.failure.json esiste
+# se e solo se l'ultima run e' fallita. Schema JSON con chiavi
+# ts, rc, reason, model, cause. Scrittore: questo script. Lettore: il plugin
+# task-observer-activation.ts. Nessun retry automatico: il retry e' la run
+# settimanale successiva o un ri-run manuale esplicito.
 set -u
 
 PROG=weekly-skill-review
 AGENTS="$HOME/.agents"
-PROMPT_FILE="$AGENTS/skill-observations/scheduled-task-draft.md"
-[ -f "$PROMPT_FILE" ] || { printf '%s: prompt assente (%s)\n' "$PROG" "$PROMPT_FILE"; exit 1; }
-PROMPT=$(cat "$PROMPT_FILE")
+STATE="${XDG_STATE_HOME:-$HOME/.local/state}"
+LOG="$STATE/weekly-skill-review.log"
+MARKER="$STATE/weekly-skill-review.failure.json"
+RUN_OUT="$STATE/weekly-skill-review.run.out"
+GUARD_FLAG="$STATE/weekly-skill-review.guard"
+OBS="$AGENTS/skill-observations"
+GUARD_SECONDS="${WEEKLY_REVIEW_GUARD_SECONDS:-2700}"
+MODEL=""
+REASON=ok
 
-MODEL=$(sed -n 's/^model:[[:space:]]*//p' "$HOME/.config/opencode/agents/planner.md" 2>/dev/null | head -1 | tr -d '[:space:]')
-[ -n "$MODEL" ] || { printf '%s: modello pro del giorno non risolvibile (planner.md)\n' "$PROG"; exit 1; }
+stamp() { date '+%F %T'; }
+iso() { date -u '+%Y-%m-%dT%H:%M:%SZ'; }
+
+die_state() {
+  printf '%s: stato non scrivibile: %s\n' "$PROG" "$STATE" >&2
+  printf '%s %s: stato non scrivibile: %s\n' "$(stamp)" "$PROG" "$STATE" >> "$LOG" 2>/dev/null || true
+  exit 1
+}
+
+if [ -e "$STATE" ] && [ ! -d "$STATE" ]; then die_state; fi
+mkdir -p "$STATE" 2>/dev/null || die_state
+if [ ! -w "$STATE" ]; then die_state; fi
+
+PROMPT_FILE="$OBS/scheduled-task-draft.md"
+[ -f "$PROMPT_FILE" ] || {
+  printf '%s: prompt assente (%s)\n' "$PROG" "$PROMPT_FILE" >&2
+  REASON=prompt-missing
+}
+PROMPT=""
+if [ "$REASON" = ok ]; then PROMPT=$(cat "$PROMPT_FILE"); fi
+
+if [ "$REASON" = ok ]; then
+  MODEL=$(sed -n 's/^model:[[:space:]]*//p' "$HOME/.config/opencode/agents/planner.md" 2>/dev/null | head -1 | tr -d '[:space:]')
+  [ -n "$MODEL" ] || {
+    printf '%s: modello pro del giorno non risolvibile (planner.md)\n' "$PROG" >&2
+    REASON=model-missing
+  }
+fi
 
 PROJECT="$HOME/Documents/Defaul_Opencode_Project"
 [ -d "$PROJECT" ] || PROJECT="$HOME/Documents/Default_Opencode_Project"
 cd "$PROJECT" 2>/dev/null || cd "$HOME"
 
-LOG="${XDG_STATE_HOME:-$HOME/.local/state}/weekly-skill-review.log"
-printf '%s %s: run schedulata (modello %s)\n' "$(date '+%F %T')" "$PROG" "$MODEL" >> "$LOG"
-opencode service start >/dev/null 2>&1 || true
+TS=$(iso)
+printf '%s %s: run schedulata (modello %s, guard %ss)\n' "$(stamp)" "$PROG" "$MODEL" "$GUARD_SECONDS" >> "$LOG"
 
-opencode run "$PROMPT" --model "$MODEL" --format json --auto --archived >> "$LOG" 2>&1 &
+notify_failure() {
+  local reason="$1" rc="$2" title="$PROG: review fallita ($reason, rc=$rc)"
+  if command -v notify-send >/dev/null 2>&1; then
+    if ! notify-send "$title" >> "$LOG" 2>&1; then
+      printf '%s %s: notifica notify-send non riuscita\n' "$(stamp)" "$PROG" >> "$LOG"
+    fi
+  elif command -v osascript >/dev/null 2>&1; then
+    if ! osascript -e "display notification \"$reason rc=$rc\" with title \"$PROG\"" >> "$LOG" 2>&1; then
+      printf '%s %s: notifica osascript non riuscita\n' "$(stamp)" "$PROG" >> "$LOG"
+    fi
+  else
+    printf '%s %s: notificatore assente\n' "$(stamp)" "$PROG" >> "$LOG"
+  fi
+}
+
+fail() {
+  local reason="$1" rc="$2" cause="${3:-null}"
+  REASON="$reason"
+  local tmp="$MARKER.tmp"
+  if ! printf '{"ts":"%s","rc":%d,"reason":"%s","model":"%s","cause":%s}\n' \
+      "$TS" "$rc" "$reason" "$MODEL" "$cause" > "$tmp" 2>>"$LOG"; then
+    rm -f "$tmp" 2>/dev/null || true
+    die_state
+  fi
+  if ! mv -f "$tmp" "$MARKER" 2>>"$LOG"; then
+    rm -f "$tmp" 2>/dev/null || true
+    die_state
+  fi
+  notify_failure "$reason" "$rc"
+  printf '%s %s: completata rc=%d reason=%s\n' "$(stamp)" "$PROG" "$rc" "$reason" >> "$LOG"
+  exit "$rc"
+}
+
+# I due rami di configurazione non lanciano alcun processo: non c'e' retry.
+if [ "$REASON" != ok ]; then fail "$REASON" 1; fi
+
+opencode service start >/dev/null 2>&1 || true
+rm -f "$GUARD_FLAG" "$RUN_OUT" 2>/dev/null || true
+opencode run "$PROMPT" --model "$MODEL" --format json --auto --archived > "$RUN_OUT" 2>&1 &
 AGENT_PID=$!
-( sleep 2700; kill "$AGENT_PID" 2>/dev/null ) &
+( sleep "$GUARD_SECONDS"; touch "$GUARD_FLAG" 2>/dev/null || true; kill "$AGENT_PID" 2>/dev/null || true ) &
 GUARD_PID=$!
 wait "$AGENT_PID"
 RC=$?
-kill "$GUARD_PID" 2>/dev/null
-printf '%s %s: completata rc=%d\n' "$(date '+%F %T')" "$PROG" "$RC" >> "$LOG"
-exit $RC
+kill "$GUARD_PID" 2>/dev/null || true
+cat "$RUN_OUT" >> "$LOG" 2>/dev/null || true
+
+if [ -f "$GUARD_FLAG" ]; then
+  rm -f "$GUARD_FLAG" 2>/dev/null || true
+  fail timeout 143
+fi
+
+if [ "$RC" -ne 0 ]; then
+  if grep -q 'usage limit' "$RUN_OUT" 2>/dev/null; then
+    fail run "$RC" '"quota"'
+  else
+    fail run "$RC" '"altro"'
+  fi
+fi
+
+# rc=0 non basta: la review deve aver chiuso il marker nella data del run.
+TODAY=$(date +%F)
+if ! grep -q "^completed $TODAY\$" "$OBS/review-started.txt" 2>/dev/null; then
+  fail agent-incomplete 0
+fi
+
+# Successo: stato coerente, marker rimosso, data autorevole aggiornata.
+rm -f "$MARKER" "$RUN_OUT" 2>/dev/null || true
+if ! printf '%s\n' "$TODAY" > "$OBS/last-review-date.txt" 2>>"$LOG"; then
+  printf '%s %s: last-review-date non scrivibile\n' "$(stamp)" "$PROG" >> "$LOG" 2>/dev/null || true
+  exit 1
+fi
+printf '%s %s: completata rc=0 reason=ok\n' "$(stamp)" "$PROG" >> "$LOG"
+exit 0
