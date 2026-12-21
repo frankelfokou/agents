@@ -31,7 +31,11 @@ import unittest
 import urllib.error
 
 TOOL = os.path.expanduser('~/.agents/tools/ddctl')
-ddctl = importlib.machinery.SourceFileLoader('ddctl', TOOL).load_module()
+_spec = importlib.util.spec_from_file_location(
+    'ddctl', TOOL, loader=importlib.machinery.SourceFileLoader('ddctl', TOOL)
+)
+ddctl = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(ddctl)
 
 
 class FakeResponse:
