@@ -1,0 +1,158 @@
+#!/usr/bin/env bash
+# Deterministic OpenSpec lifecycle gate: check / archive / resume.
+# No network, no LLM judgement: every decision is a measurable predicate.
+# Usage (from the project root):
+#   openspec-lifecycle check <slug>
+#   openspec-lifecycle archive <slug>       # archives only when check passes
+#   openspec-lifecycle resume <slug> [--dry-run]
+set -uo pipefail
+
+cmd="${1:-}"
+slug="${2:-}"
+dry_run=0
+[ "${3:-}" = "--dry-run" ] && dry_run=1
+
+root="$(openspec context --json 2>/dev/null | python3 -c 'import sys,json; d=json.load(sys.stdin); print(d["root"]["path"])' 2>/dev/null)"
+if [ -z "$root" ]; then
+  echo 'FAIL root: no OpenSpec root resolved from cwd' >&2
+  exit 2
+fi
+change_dir="$root/openspec/changes/$slug"
+
+fail=0
+emit() { printf '%s %s | %s\n' "$1" "$2" "$3"; }
+is_archive_task() { printf '%s' "$1" | grep -Eiq 'archive|archivia|converge'; }
+
+check_gate() {
+  if [ -z "$slug" ] || [ ! -d "$change_dir" ]; then
+    emit FAIL change "missing active change: $change_dir"
+    return 1
+  fi
+
+  local out rc
+  out="$(cd "$root" && openspec validate "$slug" --strict 2>&1)"; rc=$?
+  if [ "$rc" -eq 0 ] && printf '%s' "$out" | grep -q 'is valid'; then
+    emit PASS validate 'openspec validate --strict: valid'
+  else
+    emit FAIL validate "$(printf '%s' "$out" | tr '\n' ' ' | cut -c1-200)"; fail=1
+  fi
+
+  out="$(cd "$root" && openspec status --change "$slug" --json 2>/dev/null | python3 -c 'import sys,json; print("yes" if json.load(sys.stdin).get("isPlanningComplete") else "no")' 2>/dev/null)"
+  if [ "$out" = "yes" ]; then
+    emit PASS planning 'isPlanningComplete: true'
+  else
+    emit FAIL planning "isPlanningComplete: $out"; fail=1
+  fi
+
+  local open_tasks=() line
+  if [ -f "$change_dir/tasks.md" ]; then
+    while IFS= read -r line; do
+      case "$line" in
+        '- [ ]'*) is_archive_task "$line" || open_tasks+=("$line") ;;
+      esac
+    done < "$change_dir/tasks.md"
+  else
+    emit FAIL tasks 'tasks.md missing'; fail=1
+  fi
+  if [ "${#open_tasks[@]}" -eq 0 ] && [ -f "$change_dir/tasks.md" ]; then
+    emit PASS tasks 'no open non-archive tasks'
+  else
+    emit FAIL tasks "$(printf '%s; ' "${open_tasks[@]}" | cut -c1-200)"; fail=1
+  fi
+
+  local suite=''
+  if [ -x "$root/test/run_tests.sh" ]; then suite='./test/run_tests.sh'
+  elif [ -f "$root/package.json" ] && grep -q '"test"' "$root/package.json"; then suite='npm test'
+  elif [ -f "$root/Makefile" ] && grep -q '^test:' "$root/Makefile"; then suite='make test'
+  fi
+  if [ -n "$suite" ]; then
+    out="$(cd "$root" && eval "$suite" 2>&1)"; rc=$?
+    if [ "$rc" -eq 0 ] && ! printf '%s' "$out" | grep -Eq '[1-9][0-9]* (failed|failures|FAIL)'; then
+      emit PASS suite "$suite: exit 0, zero failures"
+    else
+      emit FAIL suite "$suite: exit $rc $(printf '%s' "$out" | tail -n 3 | tr '\n' ' ' | cut -c1-160)"; fail=1
+    fi
+  else
+    emit FAIL suite 'no deterministic test command found'; fail=1
+  fi
+
+  if command -v lizard >/dev/null 2>&1 && [ -d "$root/src/host" ]; then
+    out="$(cd "$root" && lizard src/host -C 10 -w 2>&1)"
+    local warns
+    warns="$(printf '%s' "$out" | grep -c 'warning:' || true)"
+    if [ "$warns" = "0" ]; then
+      emit PASS lint 'lizard src/host -C 10: 0 warnings'
+    else
+      emit FAIL lint "$warns complexity warnings"; fail=1
+    fi
+  else
+    emit PASS lint 'not applicable (no lizard/src/host)'
+  fi
+
+  local scenarios tests
+  scenarios="$(grep -rh '^#### Scenario:' "$change_dir/specs" 2>/dev/null | wc -l | tr -d ' ')"
+  tests="$(grep -rh 't\.test(' "$root/test" 2>/dev/null | wc -l | tr -d ' ')"
+  if [ "${scenarios:-0}" -gt 0 ] && [ "${tests:-0}" -ge "$scenarios" ]; then
+    emit PASS converge "scenarios=${scenarios} tests=${tests} (tests >= scenarios)"
+  else
+    emit FAIL converge "scenarios=${scenarios:-0} tests=${tests:-0}"; fail=1
+  fi
+
+  return "$fail"
+}
+
+do_archive() {
+  check_gate || { echo "ARCHIVE SKIPPED: gate failed" >&2; return 1; }
+  # The converge/archive task is the last one and is satisfied by this command.
+  if [ -f "$change_dir/tasks.md" ]; then
+    python3 - "$change_dir/tasks.md" <<'PY'
+import re, sys
+p = sys.argv[1]
+s = open(p, encoding='utf-8').read()
+s = re.sub(r'^- \[ \] (?=.*(?:archive|archivia|converge))(.*)$', r'- [x] \1', s, flags=re.M | re.I)
+open(p, 'w', encoding='utf-8').write(s)
+PY
+  fi
+  (cd "$root" && openspec archive "$slug" --yes >/dev/null 2>&1) || {
+    echo 'FAIL archive: openspec archive exited non-zero' >&2; return 1;
+  }
+  local active archived
+  active="$(cd "$root" && openspec list --json 2>/dev/null | python3 -c 'import sys,json; print(any(c["name"]==sys.argv[1] for c in json.load(sys.stdin)["changes"]))' "$slug" 2>/dev/null)"
+  archived="$(find "$root/openspec/changes/archive" -maxdepth 1 -type d -name "*-$slug" 2>/dev/null | wc -l | tr -d ' ')"
+  if [ "$active" = "False" ] && [ "${archived:-0}" -ge 1 ]; then
+    emit PASS archive "slug=$slug active=false archived_dirs=$archived"
+    return 0
+  fi
+  emit FAIL archive "active=$active archived_dirs=$archived"; return 1
+}
+
+do_resume() {
+  local matches target
+  matches="$(find "$root/openspec/changes/archive" -maxdepth 1 -type d -name "*-$slug" 2>/dev/null)"
+  local count
+  count="$(printf '%s\n' "$matches" | grep -c . || true)"
+  if [ "${count:-0}" -ne 1 ]; then
+    emit FAIL resume "expected 1 archived dir for '$slug', found ${count:-0}"; return 1
+  fi
+  target="$root/openspec/changes/$slug"
+  if [ -e "$target" ]; then
+    emit FAIL resume "active change already exists: $target"; return 1
+  fi
+  if [ "$dry_run" -eq 1 ]; then
+    emit PASS resume "dry-run: $matches -> $target"
+    return 0
+  fi
+  cp -a "$matches" "$target" || { emit FAIL resume 'copy failed'; return 1; }
+  if [ -f "$target/proposal.md" ]; then
+    emit PASS resume "$target"
+    return 0
+  fi
+  emit FAIL resume 'restored change lacks proposal.md'; return 1
+}
+
+case "$cmd" in
+  check) check_gate ;;
+  archive) do_archive ;;
+  resume) do_resume ;;
+  *) echo 'usage: openspec-lifecycle {check|archive|resume} <slug> [--dry-run]' >&2; exit 2 ;;
+esac
