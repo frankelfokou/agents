@@ -62,6 +62,23 @@ sotto `skill-updates/` esisteva solo la staging di questa run
   Syncthing necessaria, l'auto-commit git-sync rende visibile l'applicazione.
   La prossima sessione interattiva con l'utente presente puo applicarla come
   atto della review se l'hash live combacia ancora.
+## Round 2026-12-21 — 14 osservazioni staged, nessun install
+
+- **Producer:** review interattiva 2026-12-21 (approvazione «Approva tutte»),
+  record `skill-observations/reviews/2026-12-21/REVIEW.md`.
+- **Contenuto:** 3 bundle skill (`datadog`, `superproductivity`, `dashboards`),
+  5 patch `_target-files/` (AGENTS.md, builder.md, planner.md, sync-doctor,
+  opencode-model-autoswitch). Dettagli e comandi di verifica in
+  `2026-12-21/ROUND.md`.
+- **Stato osservazioni:** 0014–0028 actioned con `resolution` che punta al
+  percorso staged; 0029 già actioned da un'altra sessione, non ri-applicata.
+  Nessun file live modificato da questa review.
+- **sync-doctor 2026-12-14 — SUPERSEDATO:** la patch PATH del 12-14 non va più
+  installata (live mutato a sha256 `086197d5`). Il fix è ri-staged dentro
+  `2026-12-21/_target-files/sync-doctor.patch` su base live attuale.
+- **0024:** staged opzione (b) raccomandata, ma la scelta umana a/b/c resta aperta.
+- **diagrams 2026-12-11:** invariata, ancora (c), decisione installa/scarta aperta.
+
 ## Decisioni pendenti (review 2026-12-14, Mac)
 
 - **diagrams 2026-12-11** — stato (c) alla SECONDA review un-installed: live fermo
