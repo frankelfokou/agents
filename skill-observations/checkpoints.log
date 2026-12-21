@@ -360,3 +360,4 @@
 2026-12-21 22:32 [Defaul_Opencode_Project] session-start scan: files=18 parsed=18 principles=13
 2026-12-21	none logged — 0 open observations; domanda su rendering CSS di una risposta (wrap del testo), non metodologia di skill
 2026-12-21	none logged — nessuna azione: utente attende il fix upstream (issue #53382), nessuna correzione o incidente di metodologia
+2026-12-21	none logged — 0 open observations; due correzioni utente (prompt esplicito prima di cancellare un task Google dal lato SP; nessun provider Google Tasks Bridge nel pannello laterale) sono requisiti funzionali del plugin, non observation di metodologia skill; incidente: delete silenzioso nel motore ha cancellato 125 task Google, risolto con consenso esplicito e 27 task originali ripristinati da backup
