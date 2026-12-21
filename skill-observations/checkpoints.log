@@ -302,3 +302,4 @@
 2026-12-21 13:18 [Default_Opencode_Project] session-start scan: files=16 parsed=16 principles=13
 2026-12-21 13:28 [Default_Opencode_Project] Q&A soglia MIN_PRO_INPUT: nessuna nuova osservazione (obs 0028 già registrata prima); nessuna correzione né incidente
 2026-12-21 13:30 [Default_Opencode_Project] Q&A "i due esclusi sono pro?": nessuna nuova osservazione (chiarito che tiers.pro del fallback = assenza di token flash, non giudizio capacità); nessuna correzione né incidente
+2026-12-21 13:34 [Default_Opencode_Project] Q&A definizione "pro" (capacità flagship + economico in Go): verificato via vendor/docs che MiniMax-M3 è flagship di giugno 2026 (superato da M4 il 2026-12-03) mentre Muse Ember 1.1 è il tier execution/efficiente di Meta (flagship: Wonder/Spark). Nessuna nuova osservazione, nessuna correzione né incidente
