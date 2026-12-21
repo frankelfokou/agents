@@ -112,6 +112,7 @@ La fonte aggiornata è `poste_vita/hub_comunicazioni/STATO_MIGRAZIONE.md`.
 | Downtime senza monitor    | `scope:["*"]` e `monitor_id:null` silenzia **tutto**: `ddctl` annulla da solo se `monitorId` non viene applicato |
 | Check `process`           | soglie `.inf` supportate solo da process 5.5.x; su 5.2.0 vanno omesse                                            |
 | `windows_service`         | dipende dalla versione dell'Agent e dal nome del servizio, non dal Display Name                                  |
+| `http_check` dietro proxy | con `proxy:` globale in `datadog.yaml` ogni check passa dal proxy; un URL interno fallisce con `Tunnel connection failed: 303`. Firma: `can_connect=0` **senza** `response_time` e **senza** `days_left`. Fix: `skip_proxy: true` nell'istanza, o `no_proxy` in `datadog.yaml` per tutti i check |
 
 ## Cosa non fare
 

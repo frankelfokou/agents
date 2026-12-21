@@ -31,6 +31,10 @@ condizioni è vera:
 ## 2. Regole comuni a tutti i livelli
 
 - **fonte in cima alla pagina**: URL o path, data di generazione, `n` righe
+- **nessun pannello senza fonte verificata**: prima di proporre un pannello di monitoraggio,
+  eseguire la query reale sulla fonte e classificarla in tre colonne — alimentabile ora da
+  telemetria esistente / richiede strumentazione (tag, log o metrica da emettere) / richiede
+  export o DB. Un requisito funzionale dice cosa misurare, non che il dato esista.
 - **nessuna rete a runtime**: i dati si scaricano una volta e si mettono in cache
   locale; la pagina legge la cache
 - **KPI con Δ**: ogni numero grande ha accanto il confronto (anno prima, soglia,

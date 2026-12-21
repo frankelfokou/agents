@@ -136,12 +136,21 @@ python3 ~/.agents/skills/superproductivity/sp-plugin-install.py <plugin>.zip
 
 Poi chiudi e riapri **senza** il flag: non serve tenere aperta una porta di debug su ogni avvio.
 
+- La sotto-scheda **Community** (non Features, che è la default) deve essere attiva prima di lanciare
+  lo script: senza di essa `input[type=file][accept=".zip"]` non esiste e lo script va in `TimeoutError`.
+- **Installato ≠ abilitato**: dopo l'upload il plugin sta in `SUPPluginCache.plugins` ma non in
+  `state.pluginMetadata`; gli hook non scattano finché non si sposta il toggle della riga
+  `li[data-plugin-id="<id>"]` (`aria-checked` → `true`). Verificare la presenza in `state.pluginMetadata`.
+
 - L'installazione **non si sincronizza** fra i device: va ripetuta su ogni macchina.
 - I plugin si aggiornano reinstallando lo stesso `id`; il dialog di rischio compare a ogni
   upload e sul Mac puo' metterci ~5 s a comparire (lo script aspetta fino a 20 s).
 - La voce di menu e' "Plugins" in inglese ma "Plugin" (singolare) in italiano.
+- Evitare id che finiscono in `tag`: il route `/plugins/<id>/index` contiene allora la sequenza
+  `tag/` e `WorkContextService` (`urlAfterRedirects.match(/tag\/.+/)`) tratta la vista come contesto
+  tag, con crash `No tag <id>`. Verificare nel test del manifest che `id + '/index'` non contenga `tag/`.
 - Verifica senza GUI: IndexedDB **`SUPPluginCache`**, store `plugins`, con `manifest` salvato
-  come **stringa JSON**. A app chiusa, `grep -ac <plugin-id>` sui file `.ldb`/`.log` in
+  come **stringa JSON**. A app chiusa, `grep -ac <plugin-id>` sui file `*.log` **e** `*.ldb` in
   `~/.var/app/com.super_productivity.SuperProductivity/config/superProductivity/IndexedDB/file__0.indexeddb.leveldb`
   (Linux) o `~/Library/Application Support/superProductivity/IndexedDB/file__0.indexeddb.leveldb` (Mac).
 
