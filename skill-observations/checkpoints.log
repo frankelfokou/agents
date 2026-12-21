@@ -363,3 +363,4 @@
 2026-12-21	none logged — 0 open observations; due correzioni utente (prompt esplicito prima di cancellare un task Google dal lato SP; nessun provider Google Tasks Bridge nel pannello laterale) sono requisiti funzionali del plugin, non observation di metodologia skill; incidente: delete silenzioso nel motore ha cancellato 125 task Google, risolto con consenso esplicito e 27 task originali ripristinati da backup
 2026-12-21 23:12 loaded task-observer — 0 open observations
 2026-12-21 23:12 [SuperProductivity-plugins] session-start scan: files=18 parsed=18 principles=13
+2026-12-21 [SuperProductivity-plugins] checkpoint: none logged — finding su globalShowHide/Wayland e andato in memoria L2 (8114e9443e72e691), non e una correzione di skill
