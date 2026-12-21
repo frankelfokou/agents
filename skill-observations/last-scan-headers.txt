@@ -336,3 +336,24 @@ commands_verified: "run: ~/.agents/tools/ddctl call get_datadog_dashboard {dashb
 next_actor: ""
 use_evidence: ""
 ---
+# 0028-autoswitch-errore-llm-generico.md
+id: 28
+title: "Diagnosi automazione headless: la sola ultima riga di stderr confonde quota, agente e rete"
+status: open
+type: internal
+skill: []
+proposes_skill: []
+target_file: ["~/.local/share/chezmoi/dot_local/bin/private_executable_opencode-model-autoswitch"]
+siblings_checked: "none — no skill family applies (finding on an operational script, not a skill)"
+area: "logging degli errori del passo LLM"
+date: 2026-12-21
+session_context: "diagnosi funzionamento opencode-model-autoswitch e verifica sconti modelli"
+parked_until:
+resolved:
+resolution:
+reference:
+commands_verified: "run: grep -E 'classificazione LLM fallita' ~/Library/Logs/opencode-model-autoswitch/autoswitch.log -> 5 cause diverse in 4 giorni (ENOTFOUND, timeout WebSocket, JSON invalido, 'Agent not found: classifier'); run: opencode run --agent classifier -> stessa risposta oggi: 'OpenCode Go monthly usage limit reached' (dopo 45+ min di attesa, esito letto come 'Agent not found'); run: opencode run --agent classifier da / con env -i -> agente risolto (solo quota)"
+next_actor:
+use_evidence:
+escalated:
+---
