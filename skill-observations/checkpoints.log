@@ -351,3 +351,4 @@
 2026-12-21 22:17:57 checkpoint: 14 osservazioni preesistenti (0014-0028: contatore-riepilogo, simbolo-morto, http-check-proxy, riavvi-servizi, produzione-conservare-config, planner-brief-tmp, community-tab-toggle, sync-doctor-recidiva, plugin-id-tag, pause-senza-eta, versioni-da-comando, api-presente-tool, dashboard-fonte, autoswitch-stderr) chiuse actioned con staging in skill-updates/2026-12-21 (3 bundle + 5 patch, validate e dry-run verdi); nessuna osservazione nuova creata; correzione utente: approvazione 'Approva tutte' (nessuna modifica live); incidente: 0029 già actioned da altra sessione con fix e 89 test, quindi non ri-applicata -- non è una nuova osservazione ma un file mutato durante la review, rilevato dal re-scan
 2026-12-21 22:19 loaded task-observer — 0 open observations
 2026-12-21 22:19 loaded task-observer — 0 open observations
+2026-12-21 22:19 [Defaul_Opencode_Project] session-start scan: files=18 parsed=18 principles=13

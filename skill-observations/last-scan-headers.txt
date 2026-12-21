@@ -43,7 +43,7 @@ escalated: "- 2026-12-11 scelta binaria (cluster con 0011) — ripulire i __pyca
 # 0014-contatore-riepilogo-non-e-struttura.md
 id: 14
 title: "Un contatore di riepilogo non è evidenza della struttura del dato"
-status: open
+status: actioned
 type: internal
 skill: []
 proposes_skill: []
@@ -53,8 +53,8 @@ area: "iron laws / evidence before assertions"
 date: 2026-12-14
 session_context: "diagnosi APM Datadog su Tomcat: span DB invisibili nelle trace"
 parked_until:
-resolved:
-resolution:
+resolved: 2026-12-21
+resolution: "Applied to staged copy skill-updates/2026-12-21/_target-files/AGENTS.md.patch (interactive review 2026-12-21); not installed"
 reference:
 commands_verified: "none"
 next_actor:
@@ -64,7 +64,7 @@ escalated:
 # 0015-simbolo-morto-ricerca-troncata.md
 id: 15
 title: "Simbolo dichiarato morto da una ricerca troncata: usare rg su tutto l'albero o vulture"
-status: open
+status: actioned
 type: internal
 skill: []
 proposes_skill: []
@@ -74,8 +74,8 @@ area: "refactor: rimozione di codice morto"
 date: 2026-12-14
 session_context: "allineamento di devel/report alle linee guida (split del monolite in pvreport/)"
 parked_until:
-resolved:
-resolution:
+resolved: 2026-12-21
+resolution: "Applied to staged copy skill-updates/2026-12-21/_target-files/builder.md.patch (interactive review 2026-12-21); not installed"
 reference:
 commands_verified: "grep -rn kpi_caption pvreport | head -5 -> solo __init__, conclusione errata; rm delle due funzioni -> test da 98 a 70, ImportError in document.py"
 next_actor:
@@ -106,7 +106,7 @@ escalated:
 # 0017-http-check-proxy.md
 id: 17
 title: "http_check dietro proxy globale dell'Agent: ProxyError 303, la trappola manca nella tabella"
-status: open
+status: actioned
 type: open-source
 skill: [datadog]
 proposes_skill: []
@@ -116,8 +116,8 @@ area: "Trappole — http_check e proxy dell'Agent"
 date: 2026-12-14
 session_context: "Migrazione alert HUB Comunicazioni: http_check su RMPV-LHUBVGP01 riportava can_connect=0 senza response_time"
 parked_until:
-resolved:
-resolution:
+resolved: 2026-12-21
+resolution: "datadog: applied, staged at skill-updates/2026-12-21/datadog (interactive review 2026-12-21); not installed"
 reference:
 commands_verified: 'run `sudo -u dd-agent datadog-agent check http_check` → message: ProxyError(''Unable to connect to proxy'', OSError(''Tunnel connection failed: 303 See Other'')), http.ssl_cert status 3 GeneralProxyError(); run `sudo grep -nE "^proxy:|^ *http:|^ *https:|^ *no_proxy:" /etc/datadog-agent/datadog.yaml` → righe 58-60 con proxy http/https = http://10.63.96.100:8080; run `curl -k -sS` dalla stessa shell → 200 in 146 ms; NON RUN: il fix `skip_proxy: true`'
 next_actor:
@@ -127,7 +127,7 @@ escalated:
 # 0018-riavvi-servizi-mai-da-script.md
 id: 18
 title: "Script operativi: mai riavviare servizi, il riavvio è dell'operatore"
-status: open
+status: actioned
 type: internal
 skill: []
 proposes_skill: []
@@ -137,8 +137,8 @@ area: "script produzione / operazioni sui servizi"
 date: 2026-12-15
 session_context: "runbook Datadog-Tomcat: script PowerShell di configurazione per Tomcat e Datadog Agent"
 parked_until:
-resolved:
-resolution:
+resolved: 2026-12-21
+resolution: "Applied to staged copy skill-updates/2026-12-21/_target-files/AGENTS.md.patch (interactive review 2026-12-21); not installed"
 reference:
 commands_verified: "none"
 next_actor:
@@ -148,7 +148,7 @@ escalated:
 # 0019-produzione-conservare-config-esistente.md
 id: 19
 title: "Su host di produzione si conserva la configurazione preesistente, si aggiunge solo il necessario"
-status: open
+status: actioned
 type: internal
 skill: []
 proposes_skill: []
@@ -158,8 +158,8 @@ area: "script di provisioning / host di produzione"
 date: 2026-12-15
 session_context: "runbook Datadog-Tomcat: script JVM options su un host con JMX già attivo su 8199 e authenticate=true"
 parked_until:
-resolved:
-resolution:
+resolved: 2026-12-21
+resolution: "Applied to staged copy skill-updates/2026-12-21/_target-files/AGENTS.md.patch (interactive review 2026-12-21); not installed"
 reference:
 commands_verified: "none"
 next_actor:
@@ -169,7 +169,7 @@ escalated:
 # 0020-planner-brief-consegna-tmp-opencode.md
 id: 20
 title: "Brief del planner: destinazione non scrivibile al subagent — istruire la consegna via /tmp/opencode nel brief"
-status: open
+status: actioned
 type: internal
 skill: []
 proposes_skill: []
@@ -179,8 +179,8 @@ area: "protocollo avversariale / delega planner"
 date: 2026-12-16
 session_context: "sync-doctor round avversariale count=6, run 18:53:59 del 2026-12-16"
 parked_until:
-resolved:
-resolution:
+resolved: 2026-12-21
+resolution: "Applied to staged copy skill-updates/2026-12-21/_target-files/AGENTS.md.patch (interactive review 2026-12-21); not installed"
 reference:
 commands_verified: "run: cp /tmp/opencode/PLAN-A-2026-12-16-mac-sleep-resume.md ~/.local/state/sync-doctor/PLAN-A-2026-12-16-mac-sleep-resume.md → 207 righe, esito ok; NOT RUN: scrittura diretta dello state dir da parte del subagent (permission denied, riportato dal planner nel suo PLAN-A §NOTA consegna)"
 next_actor:
@@ -190,7 +190,7 @@ escalated:
 # 0021-plugin-install-community-tab-toggle.md
 id: 21
 title: "Install plugin: servono la sotto-scheda Community e il toggle di abilitazione"
-status: open
+status: actioned
 type: open-source
 skill: [superproductivity]
 proposes_skill: []
@@ -200,8 +200,8 @@ area: "sp-plugin-install.py / procedura di installazione plugin (SKILL.md §Plug
 date: 2026-12-16
 session_context: "automazione tag lavoro con plugin custom sp-lavoro-autotag su Super Productivity 20.3.2"
 parked_until: ""
-resolved: ""
-resolution: ""
+resolved: 2026-12-21
+resolution: "superproductivity: applied, staged at skill-updates/2026-12-21/superproductivity (interactive review 2026-12-21); not installed"
 reference: ""
 commands_verified: "sp-plugin-install.py <zip> con sotto-scheda attiva Features → TimeoutError plugin file input (20s); click Community → input[type=file][accept=.zip] presente; dopo upload il plugin è in SUPPluginCache.plugins ma non in state.pluginMetadata; click sul toggle mat-slide-toggle → aria-checked true e taskCreated scatta; grep sp-lavoro-autotag su *.ldb = 0, su *.log = 4"
 next_actor: ""
@@ -211,7 +211,7 @@ escalated: ""
 # 0022-sync-doctor-recidiva-nel-prompt.md
 id: 22
 title: "sync-doctor: la recidiva sta in history.log ma il prompt non la porta al turno"
-status: open
+status: actioned
 type: internal
 skill: []
 proposes_skill: []
@@ -221,8 +221,8 @@ area: "prompt di invocazione e report del guardiano orario"
 date: 2026-12-17
 session_context: "run RED=1 del 2026-12-17 15:16 (burst DNS autorisolto), terza sessione sulla famiglia fetch-RED"
 parked_until:
-resolved:
-resolution:
+resolved: 2026-12-21
+resolution: "Applied to staged copy skill-updates/2026-12-21/_target-files/sync-doctor.patch (interactive review 2026-12-21); not installed"
 commands_verified: "run cat history.log -> 2 fix 15/12 + 1 fix 10/17 stessa famiglia, letti solo al 3o giro di comandi; run adversarial-plan note git-sync-dns -> triggered=false count=1/3, chiamato al 4o comando invece che al 1o (regola AGENTS.md 'primo comando' non eseguibile al turno 1: recidiva invisibile); run scutil --dns -> resolver 10.140.251.21 via cavo, uplink diverso dall'escalation 15/12 letta solo dopo la diagnosi"
 reference:
 next_actor:
@@ -235,7 +235,7 @@ escalated:
 # 0023-plugin-id-tag-slash-crash.md
 id: 23
 title: "Plugin id con 'tag/' nel route fa crashare WorkContextService (No tag <id>)"
-status: open
+status: actioned
 type: open-source
 skill: [superproductivity]
 proposes_skill: []
@@ -245,8 +245,8 @@ area: "creazione plugin / scelta dell'id e route /plugins/<id>/index"
 date: 2026-12-19
 session_context: "creazione plugin Super Productivity configurabile; app v20.4.0"
 parked_until: ""
-resolved: ""
-resolution: ""
+resolved: 2026-12-21
+resolution: "superproductivity: applied, staged at skill-updates/2026-12-21/superproductivity (interactive review 2026-12-21); not installed"
 reference: ""
 commands_verified: "route /plugins/sp-lavoro-autotag/index in app v20.4.0 → pagina errore 'No tag sp-lavoro-autotag' in selectTagFeatureState (work-context.service.ts: regex /tag\\/.+/); route dashboard con id sp-dashboard → nessun errore; con id sp-lavoro-auto-tags → route senza 'tag/' e nessun crash"
 next_actor: ""
@@ -256,7 +256,7 @@ escalated: ""
 # 0024-sync-doctor-check-pause-senza-eta.md
 id: 24
 title: "sync-doctor: check pause rosso senza misura di eta, falso RED su sessione al lavoro"
-status: open
+status: actioned
 type: internal
 skill: []
 proposes_skill: []
@@ -266,8 +266,8 @@ area: "check pause syncthing del guardiano orario (riga 218)"
 date: 2026-12-20
 session_context: "run RED=1 delle 18:02:06, quinta sessione sync-doctor oggi; RED pause-race autorisolto, nessuna riparazione fisica"
 parked_until:
-resolved:
-resolution:
+resolved: 2026-12-21
+resolution: "Applied to staged copy skill-updates/2026-12-21/_target-files/sync-doctor.patch (interactive review 2026-12-21); not installed; staged recommended option (b), human decision still open"
 commands_verified: "run journalctl --user -u syncthing -> Paused folder 18:01:40, Unpaused 18:03:09; run syncthing cli config folders chezmoi-sync paused get -> false (hub) e false (Mac via ssh, rc=0); run grep -n 'IN PAUSA' ~/.agents/tools/sync-doctor -> riga 218: case (true) red incondizionato su paused=true, nessuna lettura di eta"
 reference: "/home/frankel/.local/state/sync-doctor/ESCALATION.md (run 18:02:06, sezione check v4 con opzioni a-c)"
 next_actor:
@@ -277,7 +277,7 @@ escalated:
 # 0025-brief-planner-versioni-da-comando-etichettato.md
 id: 25
 title: "Brief al planner: numeri di versione solo da comando etichettato — un dump shell ha attribuito a bun la versione di npm"
-status: open
+status: actioned
 type: internal
 skill: []
 proposes_skill: []
@@ -287,8 +287,8 @@ area: "delega planner / fatti d'ambiente nel brief"
 date: 2026-12-20
 session_context: "piano UI generata in streaming (PLAN-streaming-ui.md), sessione 2026-12-20"
 parked_until:
-resolved:
-resolution:
+resolved: 2026-12-21
+resolution: "Applied to staged copy skill-updates/2026-12-21/_target-files/builder.md.patch (interactive review 2026-12-21); not installed"
 reference:
 commands_verified: "run: which bun → exit 1 'bun not found'; run: npm --version → 10.9.9; run: node --version → v22.23.4; run: node --test /tmp/opencode/tsprobe/x.ts → TAP version 13; NOT RUN: bun (assente)"
 next_actor:
@@ -298,7 +298,7 @@ escalated:
 # 0026-api-presente-tool-non-esposto-al-modello.md
 id: 26
 title: "API presente non vuol dire tool esposto al modello: verificare il catalogo tool della sessione prima di costruire su una chiamata"
-status: open
+status: actioned
 type: internal
 skill: []
 proposes_skill: []
@@ -308,8 +308,8 @@ area: "brief del planner / probe di fattibilità"
 date: 2026-12-20
 session_context: "implementazione opencode-generative-ui (PLAN-streaming-ui v3), 2026-12-20"
 parked_until:
-resolved:
-resolution:
+resolved: 2026-12-21
+resolution: "Applied to staged copy skill-updates/2026-12-21/_target-files/planner.md.patch (interactive review 2026-12-21); not installed"
 reference:
 commands_verified: "run: GET /api/session/{id}/context → nessun artifact_create/artifact_update; run: GET /api/experimental/flag → elenco flag senza artifacts; run: risposta del modello in ses_d6b46473bffeuY85kkdJfPMoHI → 'artifact_create e artifact_update non sono tra i tool disponibili'; run: cattura /api/event (762 e 398 righe) → 0 eventi session.tool.input.delta"
 next_actor:
@@ -319,7 +319,7 @@ escalated:
 # 0027-dashboard-pannello-solo-con-fonte-verificata.md
 id: 27
 title: "Dashboard: proporre un pannello solo con la fonte dati verificata a monte"
-status: open
+status: actioned
 type: internal
 skill: [dashboards]
 proposes_skill: []
@@ -329,8 +329,8 @@ area: "analisi documentazione -> proposta pannelli"
 date: 2026-12-21
 session_context: "Analisi documenti iniziativa 145806 per eventuali pannelli Grafana/Datadog sul monitoraggio rinnovi online"
 parked_until: ""
-resolved: ""
-resolution: ""
+resolved: 2026-12-21
+resolution: "dashboards: applied, staged at skill-updates/2026-12-21/dashboards (interactive review 2026-12-21); not installed"
 reference: ""
 commands_verified: "run: ~/.agents/tools/ddctl call get_datadog_dashboard {dashboard_id: m84-xji-j5j} -> dashboard con 9 gruppi, query data_source spans e metrics; run: ~/.agents/tools/ddctl call search_datadog_spans {query: @RINNOVO_WEB:*, from: now-7d} -> count 0; run: ~/.agents/tools/ddctl call get_datadog_metric_context custom.adx.polizze -> tag type, sezione senza canale"
 next_actor: ""
@@ -339,7 +339,7 @@ use_evidence: ""
 # 0028-autoswitch-errore-llm-generico.md
 id: 28
 title: "Diagnosi automazione headless: la sola ultima riga di stderr confonde quota, agente e rete"
-status: open
+status: actioned
 type: internal
 skill: []
 proposes_skill: []
@@ -349,10 +349,31 @@ area: "logging degli errori del passo LLM"
 date: 2026-12-21
 session_context: "diagnosi funzionamento opencode-model-autoswitch e verifica sconti modelli"
 parked_until:
-resolved:
-resolution:
+resolved: 2026-12-21
+resolution: "Applied to staged copy skill-updates/2026-12-21/_target-files/opencode-model-autoswitch.patch (interactive review 2026-12-21); not installed"
 reference:
 commands_verified: "run: grep -E 'classificazione LLM fallita' ~/Library/Logs/opencode-model-autoswitch/autoswitch.log -> 5 cause diverse in 4 giorni (ENOTFOUND, timeout WebSocket, JSON invalido, 'Agent not found: classifier'); run: opencode run --agent classifier -> stessa risposta oggi: 'OpenCode Go monthly usage limit reached' (dopo 45+ min di attesa, esito letto come 'Agent not found'); run: opencode run --agent classifier da / con env -i -> agente risolto (solo quota)"
+next_actor:
+use_evidence:
+escalated:
+---
+# 0029-weekly-review-stale-after-quota.md
+id: 29
+title: "Review schedulata: un run fallito lascia last-review-date vecchio e nessun allarme"
+status: actioned
+type: internal
+skill: []
+proposes_skill: []
+target_file: ["~/.agents/tools/weekly-skill-review"]
+siblings_checked: "none — no skill family applies (finding on an operational wrapper, not a skill)"
+area: "esito del run schedulato e marker di completamento"
+date: 2026-12-21
+session_context: "analisi del sistema di autoapprendimento di Hermes confrontato con task-observer"
+parked_until:
+resolved: 2026-12-21
+resolution: "Fix applicato: weekly-skill-review scrive il marker weekly-skill-review.failure.json con ts/rc/reason/model/cause, nessun retry automatico; task-observer-activation.ts mostra il fallimento nel contesto; suite 89 test verdi in 3,791 s. target_file ~/.agents/tools/weekly-skill-review: applied."
+reference:
+commands_verified: "run: tail -30 ~/.local/state/weekly-skill-review.log -> 2026-12-21 12:19:07 completata rc=1, provider.go-limit GoUsageLimitError (reset 4d 1h); run: cat skill-observations/last-review-date.txt -> 2026-12-14; run: cat skill-observations/review-started.txt -> completed 2026-12-14; run: systemctl --user list-timers -> weekly-skill-review.timer last fire 2026-12-21 09:28:17, next 2026-12-28"
 next_actor:
 use_evidence:
 escalated:
