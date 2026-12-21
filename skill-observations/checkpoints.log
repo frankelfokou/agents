@@ -346,3 +346,4 @@
 2026-12-21 21:49 checkpoint: none logged — ricerca comparativa su Hermes, nessuna correzione utente né incidente metodologico; fonti: docs ufficiali memory/curator e SOUL.md, verifica locale su opencode.json e filesystem
 2026-12-21 21:56 checkpoint: explore aggiustato — rimossa variante #low in private_explore.md; builder.md aggiornato; verifica con subagent reale: 48 SKILL.md, archify/archify-pr/canvas-design
 2026-12-21 22:01 checkpoint: change opencode-hermes-self-improvement creato; accordo scientifico con planner: solo A1+C-fallimento, A2/B/D/E/F scartati o rimandati; artefatti validi
+2026-12-21 22:07 checkpoint: piano planner accettato (nessun retry automatico, marker JSON, plugin esistente); incognite chiuse: agent-incomplete incluso con verifica data, copertura TS solo contratto
