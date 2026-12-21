@@ -179,7 +179,9 @@ class WeeklyReviewCase(unittest.TestCase):
         )
         self.run_wrapper(SIM_RC="1")
         self.assertEqual(counter.read_text().count("x"), 1)
-        self.assertEqual(self.marker()["rc"], 1)
+        m = self.marker()
+        self.assertIsNotNone(m)
+        self.assertEqual(m["rc"], 1)
 
     # S8
     def test_success_clears_failure(self) -> None:
