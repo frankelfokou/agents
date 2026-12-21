@@ -315,3 +315,4 @@
 2026-12-21 15:10 [Default_Opencode_Project] checkpoint: none logged (sync-doctor pause-diagnosis; known trap already in L1/observations 22,24; no user correction, no memory write, no workaround)
 2026-12-21 15:14 loaded task-observer — 0 open observations
 2026-12-21 15:22 [Default_Opencode_Project] checkpoint: none logged (chiusura change autoswitch: 21/21 test, review, archive, apply Mac/Linux, LaunchAgent bootstrap, memoria L2); no user correction, no workaround
+2026-12-21 15:43 loaded task-observer — 0 open observations
