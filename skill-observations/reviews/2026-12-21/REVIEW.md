@@ -56,3 +56,24 @@ Chezmoi rule: pause `chezmoi-sync` on BOTH machines before editing `~/.local/sha
 - Full validator sweep over the live skill set, family drift audit, starter-principles reconciliation, inbox/run-output drain and keep-two prune were NOT run in this pass — they are recorded as skipped, not silently assumed.
 - Session-start scan ran; I cut its printed output with `tail`, contrary to the skill's "read it whole" rule (the findings were also saved to `last-scan-findings.txt`).
 - No new skills proposed; no observations were marked actioned in this pass.
+
+## Esecuzione dopo l'approvazione (22:18, esito)
+
+L'utente ha scelto **Approva tutte**. Nulla è stato installato o modificato nei
+file live: sono state preparate le copie staged.
+
+| Azione | Esito verificato |
+| --- | --- |
+| 3 bundle skill staged (`datadog`, `superproductivity`, `dashboards`) | `validate-skill-bundle.py ... --live ... --pack ...` exit 0 per tutti; round-trip byte-identico (1/4/12 membri) |
+| 5 patch `_target-files/` (AGENTS.md, builder.md, planner.md, sync-doctor, autoswitch) | `stage-patch.sh` STAGED per tutte; `patch --dry-run -u` senza errori |
+| 14 osservazioni 0014–0028 | `set-fields.sh --check`: 42 operazioni, 14 file; scrittura e rilettura riuscite; `open count: 0` |
+| Review 2026-12-14 patch sync-doctor | SUPERSEDATA dal ri-stage su base live attuale (`086197d5`) dentro `sync-doctor.patch` |
+| 0029 | già actioned da altra sessione (fix + 89 test verdi), non ri-applicata |
+| Re-scan Step 6 | nessun file arrivato o sparito rispetto alla coda iniziale; 0 duplicati di id |
+
+Dettagli completi, comandi e istruzioni di install:
+`skill-updates/2026-12-21/ROUND.md`; manifest aggiornato in `skill-updates/PENDING.md`.
+
+Resta aperto: la decisione umana a/b/c per 0024 (staged l'opzione (b)
+raccomandata), la decisione installa/scarta per il bundle `diagrams` del
+12-11, e il grant di cancellazione per la classe `__pycache__` parcheggiata.
