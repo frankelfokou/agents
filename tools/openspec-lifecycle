@@ -91,7 +91,9 @@ check_gate() {
 
   local scenarios tests
   scenarios="$(grep -rh '^#### Scenario:' "$change_dir/specs" 2>/dev/null | wc -l | tr -d ' ')"
-  tests="$(grep -rh 't\.test(' "$root/test" 2>/dev/null | wc -l | tr -d ' ')"
+  # Counts both explicit t.test(...) registrations and unittest def test_ methods;
+  # system-level changes keep their suite in ~/.agents/tools/tests, not root/test.
+  tests="$(grep -rhE 't\.test\(|def test_' "$root/test" "$HOME/.agents/tools/tests" 2>/dev/null | wc -l | tr -d ' ')"
   if [ "${scenarios:-0}" -gt 0 ] && [ "${tests:-0}" -ge "$scenarios" ]; then
     emit PASS converge "scenarios=${scenarios} tests=${tests} (tests >= scenarios)"
   else
