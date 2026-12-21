@@ -63,7 +63,7 @@ PROJECT="$HOME/Documents/Defaul_Opencode_Project"
 cd "$PROJECT" 2>/dev/null || cd "$HOME"
 
 TS=$(iso)
-# Il modello arriva da un file di config: una virgolette romperebbe il JSON.
+# Il modello arriva da un file di config: una virgoletta romperebbe il JSON.
 MODEL_JSON=${MODEL//\"/\\\"}
 printf '%s %s: run schedulata (modello %s, guard %ss)\n' "$(stamp)" "$PROG" "$MODEL" "$GUARD_SECONDS" >> "$LOG"
 
