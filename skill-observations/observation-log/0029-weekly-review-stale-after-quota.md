@@ -1,7 +1,7 @@
 ---
 id: 29
 title: "Review schedulata: un run fallito lascia last-review-date vecchio e nessun allarme"
-status: open
+status: actioned
 type: internal
 skill: []
 proposes_skill: []
@@ -11,8 +11,8 @@ area: "esito del run schedulato e marker di completamento"
 date: 2026-12-21
 session_context: "analisi del sistema di autoapprendimento di Hermes confrontato con task-observer"
 parked_until:
-resolved:
-resolution:
+resolved: 2026-12-21
+resolution: "Fix applicato: weekly-skill-review scrive il marker weekly-skill-review.failure.json con ts/rc/reason/model/cause, nessun retry automatico; task-observer-activation.ts mostra il fallimento nel contesto; suite 89 test verdi in 3,791 s. target_file ~/.agents/tools/weekly-skill-review: applied."
 reference:
 commands_verified: "run: tail -30 ~/.local/state/weekly-skill-review.log -> 2026-12-21 12:19:07 completata rc=1, provider.go-limit GoUsageLimitError (reset 4d 1h); run: cat skill-observations/last-review-date.txt -> 2026-12-14; run: cat skill-observations/review-started.txt -> completed 2026-12-14; run: systemctl --user list-timers -> weekly-skill-review.timer last fire 2026-12-21 09:28:17, next 2026-12-28"
 next_actor:

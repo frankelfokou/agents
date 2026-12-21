@@ -347,3 +347,4 @@
 2026-12-21 21:56 checkpoint: explore aggiustato — rimossa variante #low in private_explore.md; builder.md aggiornato; verifica con subagent reale: 48 SKILL.md, archify/archify-pr/canvas-design
 2026-12-21 22:01 checkpoint: change opencode-hermes-self-improvement creato; accordo scientifico con planner: solo A1+C-fallimento, A2/B/D/E/F scartati o rimandati; artefatti validi
 2026-12-21 22:07 checkpoint: piano planner accettato (nessun retry automatico, marker JSON, plugin esistente); incognite chiuse: agent-incomplete incluso con verifica data, copertura TS solo contratto
+2026-12-21 22:14 checkpoint: osservazione 0029 chiusa come actioned; change opencode-hermes-self-improvement implementato e verificato (89 test verdi, 3,791 s), planner e review completati
