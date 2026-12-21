@@ -198,6 +198,7 @@ class WeeklyReviewCase(unittest.TestCase):
         self.state.write_text("non una directory\n")
         r = self.run_wrapper(SIM_RC="1")
         self.assertNotEqual(r.returncode, 0, "uno stato non scrivibile non puo' essere un successo")
+        self.assertIn("stato non scrivibile", r.stdout + r.stderr)
 
     # S10 — contratto del lettore TS, non esercizio del runtime opencode
     def test_plugin_contract(self) -> None:
