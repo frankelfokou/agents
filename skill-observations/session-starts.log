@@ -135,3 +135,4 @@
 2026-12-21 [19:53:27] session start 4-5: activation=skill-loaded concurrency=no-shared-log
 2026-12-21 20:12 [Default_Opencode_Project] session start: 1 storage=ok 2 scan=files 17 parsed 17 3 review=last 2026-12-14, marker completed 2026-12-14 6 staged=manifest 78 lines, 2 dirs 7 log=17 entries 4 stamp=not compared (no activation file named); 4-5 appended by the session
 2026-12-21 21:37 [Defaul_Opencode_Project] session start: 1 storage=ok 2 scan=files 17 parsed 17 3 review=last 2026-12-14, marker completed 2026-12-14 6 staged=manifest 78 lines, 2 dirs 7 log=17 entries 4 stamp=not compared (no activation file named); 4-5 appended by the session
+2026-12-21 21:39 [frankel] session start: 1 storage=ok 2 scan=files 17 parsed 17 3 review=last 2026-12-14, marker completed 2026-12-14 6 staged=manifest 78 lines, 2 dirs 7 log=17 entries 4 stamp=not compared (no activation file named); 4-5 appended by the session
