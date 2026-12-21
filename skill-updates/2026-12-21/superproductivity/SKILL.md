@@ -1,5 +1,5 @@
 ---
-name: superproductivity
+name: "superproductivity"
 description: >-
   Task di Super Productivity via Local REST API (`sp-api`): task di oggi,
   ricerca, creazione, completamento, archiviazione, tempo tracciato, progetti,

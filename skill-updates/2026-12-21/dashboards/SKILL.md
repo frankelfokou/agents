@@ -1,5 +1,5 @@
 ---
-name: dashboards
+name: "dashboards"
 description: >-
   Dashboard e simulazioni da dati locali o esterni: pagina HTML statica,
   DuckDB+JSON, marimo per what-if, Streamlit con filtri e KPI. Verifica con
