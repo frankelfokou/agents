@@ -342,3 +342,4 @@
 2026-12-21 21:41 [Defaul_Opencode_Project] checkpoint: none logged — nessuna correzione utente né incidente metodologico generalizzabile; trappole note gia' in memoria (DNS 715510f9d89df423, Mac-sleep b21a0a71f830b2f4), nessuna nuova osservazione
 2026-12-21 21:42 loaded task-observer — 0 open observations
 2026-12-21 21:42 [Defaul_Opencode_Project] session-start scan: files=17 parsed=17 principles=13
+2026-12-21 21:45 checkpoint: osservazione 0029 registrata (review schedulata 2026-12-21 rc=1 go-limit, last-review-date fermo al 2026-12-14) — estesa non duplicata: problema distinto da 0028, che riguarda il log dell autoswitch
