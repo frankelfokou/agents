@@ -87,7 +87,7 @@ fail() {
   REASON="$reason"
   local tmp="$MARKER.tmp"
   if ! printf '{"ts":"%s","rc":%d,"reason":"%s","model":"%s","cause":%s}\n' \
-      "$TS" "$rc" "$reason" "$MODEL" "$cause" > "$tmp" 2>>"$LOG"; then
+      "$TS" "$rc" "$reason" "$MODEL_JSON" "$cause" > "$tmp" 2>>"$LOG"; then
     rm -f "$tmp" 2>/dev/null || true
     die_state
   fi
