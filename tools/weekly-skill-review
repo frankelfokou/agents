@@ -81,7 +81,7 @@ notify_failure() {
 }
 
 fail() {
-  local reason="$1" rc="$2" cause="${3:-null}"
+  local reason="$1" rc="$2" cause="${3:-null}" xrc="${4:-$2}"
   REASON="$reason"
   local tmp="$MARKER.tmp"
   if ! printf '{"ts":"%s","rc":%d,"reason":"%s","model":"%s","cause":%s}\n' \
