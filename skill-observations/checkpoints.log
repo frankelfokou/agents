@@ -356,3 +356,4 @@
 2026-12-21 22:24 loaded task-observer — 0 open observations
 2026-12-21 22:26 [Defaul_Opencode_Project] checkpoint: review schedulata no-outcome — 0 open, 3 parked (condizioni unmet), staged 2026-12-21 + diagrams 12-11 tutte (c) non installate; nessuna osservazione nuova, nessuna correzione utente
 2026-12-21 22:28 checkpoint: timer reale rc=0 reason=ok (7min30s), suite 89 test verdi in 4,930 s, gate openspec-lifecycle tutto PASS, change archiviato; memoria bb6b5c5b227c87c9 scritta
+2026-12-21 22:32 loaded task-observer — 0 open observations
