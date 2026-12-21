@@ -1,7 +1,7 @@
 ---
 id: 28
 title: "Diagnosi automazione headless: la sola ultima riga di stderr confonde quota, agente e rete"
-status: open
+status: actioned
 type: internal
 skill: []
 proposes_skill: []
@@ -11,8 +11,8 @@ area: "logging degli errori del passo LLM"
 date: 2026-12-21
 session_context: "diagnosi funzionamento opencode-model-autoswitch e verifica sconti modelli"
 parked_until:
-resolved:
-resolution:
+resolved: 2026-12-21
+resolution: "Applied to staged copy skill-updates/2026-12-21/_target-files/opencode-model-autoswitch.patch (interactive review 2026-12-21); not installed"
 reference:
 commands_verified: "run: grep -E 'classificazione LLM fallita' ~/Library/Logs/opencode-model-autoswitch/autoswitch.log -> 5 cause diverse in 4 giorni (ENOTFOUND, timeout WebSocket, JSON invalido, 'Agent not found: classifier'); run: opencode run --agent classifier -> stessa risposta oggi: 'OpenCode Go monthly usage limit reached' (dopo 45+ min di attesa, esito letto come 'Agent not found'); run: opencode run --agent classifier da / con env -i -> agente risolto (solo quota)"
 next_actor:

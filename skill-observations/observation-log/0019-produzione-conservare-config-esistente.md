@@ -1,7 +1,7 @@
 ---
 id: 19
 title: "Su host di produzione si conserva la configurazione preesistente, si aggiunge solo il necessario"
-status: open
+status: actioned
 type: internal
 skill: []
 proposes_skill: []
@@ -11,8 +11,8 @@ area: "script di provisioning / host di produzione"
 date: 2026-12-15
 session_context: "runbook Datadog-Tomcat: script JVM options su un host con JMX già attivo su 8199 e authenticate=true"
 parked_until:
-resolved:
-resolution:
+resolved: 2026-12-21
+resolution: "Applied to staged copy skill-updates/2026-12-21/_target-files/AGENTS.md.patch (interactive review 2026-12-21); not installed"
 reference:
 commands_verified: "none"
 next_actor:

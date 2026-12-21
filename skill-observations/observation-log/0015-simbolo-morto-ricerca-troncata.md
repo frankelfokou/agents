@@ -1,7 +1,7 @@
 ---
 id: 15
 title: "Simbolo dichiarato morto da una ricerca troncata: usare rg su tutto l'albero o vulture"
-status: open
+status: actioned
 type: internal
 skill: []
 proposes_skill: []
@@ -11,8 +11,8 @@ area: "refactor: rimozione di codice morto"
 date: 2026-12-14
 session_context: "allineamento di devel/report alle linee guida (split del monolite in pvreport/)"
 parked_until:
-resolved:
-resolution:
+resolved: 2026-12-21
+resolution: "Applied to staged copy skill-updates/2026-12-21/_target-files/builder.md.patch (interactive review 2026-12-21); not installed"
 reference:
 commands_verified: "grep -rn kpi_caption pvreport | head -5 -> solo __init__, conclusione errata; rm delle due funzioni -> test da 98 a 70, ImportError in document.py"
 next_actor:

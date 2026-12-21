@@ -1,7 +1,7 @@
 ---
 id: 18
 title: "Script operativi: mai riavviare servizi, il riavvio è dell'operatore"
-status: open
+status: actioned
 type: internal
 skill: []
 proposes_skill: []
@@ -11,8 +11,8 @@ area: "script produzione / operazioni sui servizi"
 date: 2026-12-15
 session_context: "runbook Datadog-Tomcat: script PowerShell di configurazione per Tomcat e Datadog Agent"
 parked_until:
-resolved:
-resolution:
+resolved: 2026-12-21
+resolution: "Applied to staged copy skill-updates/2026-12-21/_target-files/AGENTS.md.patch (interactive review 2026-12-21); not installed"
 reference:
 commands_verified: "none"
 next_actor:

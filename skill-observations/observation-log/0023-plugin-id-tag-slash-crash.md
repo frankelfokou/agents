@@ -1,7 +1,7 @@
 ---
 id: 23
 title: "Plugin id con 'tag/' nel route fa crashare WorkContextService (No tag <id>)"
-status: open
+status: actioned
 type: open-source
 skill: [superproductivity]
 proposes_skill: []
@@ -11,8 +11,8 @@ area: "creazione plugin / scelta dell'id e route /plugins/<id>/index"
 date: 2026-12-19
 session_context: "creazione plugin Super Productivity configurabile; app v20.4.0"
 parked_until: ""
-resolved: ""
-resolution: ""
+resolved: 2026-12-21
+resolution: "superproductivity: applied, staged at skill-updates/2026-12-21/superproductivity (interactive review 2026-12-21); not installed"
 reference: ""
 commands_verified: "route /plugins/sp-lavoro-autotag/index in app v20.4.0 → pagina errore 'No tag sp-lavoro-autotag' in selectTagFeatureState (work-context.service.ts: regex /tag\\/.+/); route dashboard con id sp-dashboard → nessun errore; con id sp-lavoro-auto-tags → route senza 'tag/' e nessun crash"
 next_actor: ""

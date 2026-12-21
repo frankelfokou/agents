@@ -1,7 +1,7 @@
 ---
 id: 25
 title: "Brief al planner: numeri di versione solo da comando etichettato — un dump shell ha attribuito a bun la versione di npm"
-status: open
+status: actioned
 type: internal
 skill: []
 proposes_skill: []
@@ -11,8 +11,8 @@ area: "delega planner / fatti d'ambiente nel brief"
 date: 2026-12-20
 session_context: "piano UI generata in streaming (PLAN-streaming-ui.md), sessione 2026-12-20"
 parked_until:
-resolved:
-resolution:
+resolved: 2026-12-21
+resolution: "Applied to staged copy skill-updates/2026-12-21/_target-files/builder.md.patch (interactive review 2026-12-21); not installed"
 reference:
 commands_verified: "run: which bun → exit 1 'bun not found'; run: npm --version → 10.9.9; run: node --version → v22.23.4; run: node --test /tmp/opencode/tsprobe/x.ts → TAP version 13; NOT RUN: bun (assente)"
 next_actor:

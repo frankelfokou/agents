@@ -1,7 +1,7 @@
 ---
 id: 22
 title: "sync-doctor: la recidiva sta in history.log ma il prompt non la porta al turno"
-status: open
+status: actioned
 type: internal
 skill: []
 proposes_skill: []
@@ -11,8 +11,8 @@ area: "prompt di invocazione e report del guardiano orario"
 date: 2026-12-17
 session_context: "run RED=1 del 2026-12-17 15:16 (burst DNS autorisolto), terza sessione sulla famiglia fetch-RED"
 parked_until:
-resolved:
-resolution:
+resolved: 2026-12-21
+resolution: "Applied to staged copy skill-updates/2026-12-21/_target-files/sync-doctor.patch (interactive review 2026-12-21); not installed"
 commands_verified: "run cat history.log -> 2 fix 15/12 + 1 fix 10/17 stessa famiglia, letti solo al 3o giro di comandi; run adversarial-plan note git-sync-dns -> triggered=false count=1/3, chiamato al 4o comando invece che al 1o (regola AGENTS.md 'primo comando' non eseguibile al turno 1: recidiva invisibile); run scutil --dns -> resolver 10.140.251.21 via cavo, uplink diverso dall'escalation 15/12 letta solo dopo la diagnosi"
 reference:
 next_actor:

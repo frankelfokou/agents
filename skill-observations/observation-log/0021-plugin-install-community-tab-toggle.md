@@ -1,7 +1,7 @@
 ---
 id: 21
 title: "Install plugin: servono la sotto-scheda Community e il toggle di abilitazione"
-status: open
+status: actioned
 type: open-source
 skill: [superproductivity]
 proposes_skill: []
@@ -11,8 +11,8 @@ area: "sp-plugin-install.py / procedura di installazione plugin (SKILL.md §Plug
 date: 2026-12-16
 session_context: "automazione tag lavoro con plugin custom sp-lavoro-autotag su Super Productivity 20.3.2"
 parked_until: ""
-resolved: ""
-resolution: ""
+resolved: 2026-12-21
+resolution: "superproductivity: applied, staged at skill-updates/2026-12-21/superproductivity (interactive review 2026-12-21); not installed"
 reference: ""
 commands_verified: "sp-plugin-install.py <zip> con sotto-scheda attiva Features → TimeoutError plugin file input (20s); click Community → input[type=file][accept=.zip] presente; dopo upload il plugin è in SUPPluginCache.plugins ma non in state.pluginMetadata; click sul toggle mat-slide-toggle → aria-checked true e taskCreated scatta; grep sp-lavoro-autotag su *.ldb = 0, su *.log = 4"
 next_actor: ""

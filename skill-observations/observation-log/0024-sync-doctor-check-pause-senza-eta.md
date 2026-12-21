@@ -1,7 +1,7 @@
 ---
 id: 24
 title: "sync-doctor: check pause rosso senza misura di eta, falso RED su sessione al lavoro"
-status: open
+status: actioned
 type: internal
 skill: []
 proposes_skill: []
@@ -11,8 +11,8 @@ area: "check pause syncthing del guardiano orario (riga 218)"
 date: 2026-12-20
 session_context: "run RED=1 delle 18:02:06, quinta sessione sync-doctor oggi; RED pause-race autorisolto, nessuna riparazione fisica"
 parked_until:
-resolved:
-resolution:
+resolved: 2026-12-21
+resolution: "Applied to staged copy skill-updates/2026-12-21/_target-files/sync-doctor.patch (interactive review 2026-12-21); not installed; staged recommended option (b), human decision still open"
 commands_verified: "run journalctl --user -u syncthing -> Paused folder 18:01:40, Unpaused 18:03:09; run syncthing cli config folders chezmoi-sync paused get -> false (hub) e false (Mac via ssh, rc=0); run grep -n 'IN PAUSA' ~/.agents/tools/sync-doctor -> riga 218: case (true) red incondizionato su paused=true, nessuna lettura di eta"
 reference: "/home/frankel/.local/state/sync-doctor/ESCALATION.md (run 18:02:06, sezione check v4 con opzioni a-c)"
 next_actor:

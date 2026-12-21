@@ -1,7 +1,7 @@
 ---
 id: 14
 title: "Un contatore di riepilogo non è evidenza della struttura del dato"
-status: open
+status: actioned
 type: internal
 skill: []
 proposes_skill: []
@@ -11,8 +11,8 @@ area: "iron laws / evidence before assertions"
 date: 2026-12-14
 session_context: "diagnosi APM Datadog su Tomcat: span DB invisibili nelle trace"
 parked_until:
-resolved:
-resolution:
+resolved: 2026-12-21
+resolution: "Applied to staged copy skill-updates/2026-12-21/_target-files/AGENTS.md.patch (interactive review 2026-12-21); not installed"
 reference:
 commands_verified: "none"
 next_actor:

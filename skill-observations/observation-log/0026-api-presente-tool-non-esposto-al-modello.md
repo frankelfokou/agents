@@ -1,7 +1,7 @@
 ---
 id: 26
 title: "API presente non vuol dire tool esposto al modello: verificare il catalogo tool della sessione prima di costruire su una chiamata"
-status: open
+status: actioned
 type: internal
 skill: []
 proposes_skill: []
@@ -11,8 +11,8 @@ area: "brief del planner / probe di fattibilità"
 date: 2026-12-20
 session_context: "implementazione opencode-generative-ui (PLAN-streaming-ui v3), 2026-12-20"
 parked_until:
-resolved:
-resolution:
+resolved: 2026-12-21
+resolution: "Applied to staged copy skill-updates/2026-12-21/_target-files/planner.md.patch (interactive review 2026-12-21); not installed"
 reference:
 commands_verified: "run: GET /api/session/{id}/context → nessun artifact_create/artifact_update; run: GET /api/experimental/flag → elenco flag senza artifacts; run: risposta del modello in ses_d6b46473bffeuY85kkdJfPMoHI → 'artifact_create e artifact_update non sono tra i tool disponibili'; run: cattura /api/event (762 e 398 righe) → 0 eventi session.tool.input.delta"
 next_actor:

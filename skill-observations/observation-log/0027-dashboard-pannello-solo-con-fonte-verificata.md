@@ -1,7 +1,7 @@
 ---
 id: 27
 title: "Dashboard: proporre un pannello solo con la fonte dati verificata a monte"
-status: open
+status: actioned
 type: internal
 skill: [dashboards]
 proposes_skill: []
@@ -11,8 +11,8 @@ area: "analisi documentazione -> proposta pannelli"
 date: 2026-12-21
 session_context: "Analisi documenti iniziativa 145806 per eventuali pannelli Grafana/Datadog sul monitoraggio rinnovi online"
 parked_until: ""
-resolved: ""
-resolution: ""
+resolved: 2026-12-21
+resolution: "dashboards: applied, staged at skill-updates/2026-12-21/dashboards (interactive review 2026-12-21); not installed"
 reference: ""
 commands_verified: "run: ~/.agents/tools/ddctl call get_datadog_dashboard {dashboard_id: m84-xji-j5j} -> dashboard con 9 gruppi, query data_source spans e metrics; run: ~/.agents/tools/ddctl call search_datadog_spans {query: @RINNOVO_WEB:*, from: now-7d} -> count 0; run: ~/.agents/tools/ddctl call get_datadog_metric_context custom.adx.polizze -> tag type, sezione senza canale"
 next_actor: ""

@@ -1,7 +1,7 @@
 ---
 id: 20
 title: "Brief del planner: destinazione non scrivibile al subagent — istruire la consegna via /tmp/opencode nel brief"
-status: open
+status: actioned
 type: internal
 skill: []
 proposes_skill: []
@@ -11,8 +11,8 @@ area: "protocollo avversariale / delega planner"
 date: 2026-12-16
 session_context: "sync-doctor round avversariale count=6, run 18:53:59 del 2026-12-16"
 parked_until:
-resolved:
-resolution:
+resolved: 2026-12-21
+resolution: "Applied to staged copy skill-updates/2026-12-21/_target-files/AGENTS.md.patch (interactive review 2026-12-21); not installed"
 reference:
 commands_verified: "run: cp /tmp/opencode/PLAN-A-2026-12-16-mac-sleep-resume.md ~/.local/state/sync-doctor/PLAN-A-2026-12-16-mac-sleep-resume.md → 207 righe, esito ok; NOT RUN: scrittura diretta dello state dir da parte del subagent (permission denied, riportato dal planner nel suo PLAN-A §NOTA consegna)"
 next_actor:
