@@ -1,0 +1,11 @@
+--- /home/frankel/.local/share/chezmoi/dot_config/opencode/agents/private_planner.md	2026-12-21 15:25:37.938777150 +0100
++++ /home/frankel/.agents/skill-updates/2026-12-21/_target-files/planner.md.changed	2026-12-21 22:16:06.545903502 +0100
+@@ -213,3 +213,8 @@
+ - Se un passaggio è incerto, scrivilo: un piano onesto con due incognite è
+   meglio di un piano che sembra completo e fallisce al terzo passo.
+ - Niente piani generici: ogni voce cita un file reale del repo.
++- Prima di costruire il piano su una capacita' (tool, evento di streaming),
++  verificala nel catalogo tool della sessione e in una cattura reale
++  dell'evento: l'esistenza dell'API non implica che il modello abbia il tool.
++  Se il tool manca, controlla anche la policy di permessi dell'agente prima di
++  concludere che il server non lo registra.

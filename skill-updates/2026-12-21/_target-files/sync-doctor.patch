@@ -1,0 +1,42 @@
+--- /home/frankel/.agents/tools/sync-doctor	2026-12-19 16:13:15.358006012 +0100
++++ /home/frankel/.agents/skill-updates/2026-12-21/_target-files/sync-doctor.changed	2026-12-21 22:16:06.546671537 +0100
+@@ -190,7 +190,7 @@
+ # --- 2. Mac via ssh (solo dall'hub Linux) -----------------------------------
+ if [ "$(uname -s)" = "Linux" ]; then
+   REMOTE_OUT=$(ssh -o RemoteCommand=none -o ConnectTimeout=8 -o BatchMode=yes "$REMOTE_HOST" \
+-    'printf "%s|%s\n" "$(git -C ~/.agents branch --show-current 2>/dev/null)" "$(git -C ~/.agents rev-list --count HEAD..origin/main 2>/dev/null)"' 2>/dev/null)
++    'export PATH="/opt/homebrew/bin:/opt/homebrew/sbin:$PATH"; printf "%s|%s\n" "$(git -C ~/.agents branch --show-current 2>/dev/null)" "$(git -C ~/.agents rev-list --count HEAD..origin/main 2>/dev/null)"' 2>/dev/null)
+   REMOTE_RC=$?
+   if [ $REMOTE_RC -ne 0 ] || [ -z "$REMOTE_OUT" ]; then
+     red "Mac: non raggiungibile via ssh (BatchMode) — verifica a mano"
+@@ -213,9 +213,16 @@
+     printf 'NOTE %s\n' "syncthing: partito durante il grace (${GRACE_S}s) — corsa di login superata, nessuna azione" | tee -a "$STATE_DIR/report.txt"
+   fi
+   PAUSED=$("$SYNC_BIN" cli config folders chezmoi-sync paused get 2>/dev/null || echo "?")
++  PREV_PAUSED=$(cat "$STATE_DIR/paused-prev.txt" 2>/dev/null || echo "false")
++  printf '%s\n' "$PAUSED" > "$STATE_DIR/paused-prev.txt"
+   case $PAUSED in
+     (false) green "syncthing: chezmoi-sync attiva" ;;
+-    (true)  red "syncthing: chezmoi-sync IN PAUSA da troppo tempo (chi l'ha lasciata?)" ;;
++    (true)
++      if [ "$PREV_PAUSED" = "true" ]; then
++        red "syncthing: chezmoi-sync IN PAUSA da oltre un giro orario (chi l'ha lasciata?)"
++      else
++        printf 'NOTE %s\n' "syncthing: chezmoi-sync appena messa in pausa — finestra transitoria di sessione, nessun RED" | tee -a "$STATE_DIR/report.txt"
++      fi ;;
+     (*)     red "syncthing: risposta CLI inattesa ('$PAUSED')" ;;
+   esac
+ else
+@@ -277,7 +284,11 @@
+ [ -d "$PROJECT" ] || PROJECT="$HOME/Documents/Default_Opencode_Project"
+ cd "$PROJECT" || cd "$HOME"
+ 
+-PROMPT="Sei sync-doctor, il guardiano della sincronizzazione fra le due macchine (Linux hub + Mac). Il report deterministico di oggi è in $STATE_DIR/report.txt (rossi marcati RED). I processi coinvolti: git-sync-rs su ~/.agents (log: $SYNC_LOG), Syncthing cartella chezmoi-sync su ~/.local/share/chezmoi, mem-sync (audit fallito = memoria incoerente). Le trappole note sono nella memoria L1 (gitleaks blocca le commit sui payload skill: rigenera ~/.agents/.gitleaksignore; branch git-sync/* attivo = stallo silenzioso: merge esplicito di origin/main, MAI reset --hard né force-push). Analizza ogni voce RED, diagnostica con i comandi che la trappola indica e ripara con gli strumenti esistenti. Se un fix richiede una decisione umana o credenziali che non hai, scrivi $STATE_DIR/ESCALATION.md con la diagnosi e fermati lì. Alla fine appendi una riga a $STATE_DIR/history.log nel formato: '<data> fix <problema> -> <azione> <esito>'. Non riscrivere la memoria: aggiungi solo se trovi una trappola nuova."
++PROMPT="Sei sync-doctor, il guardiano della sincronizzazione fra le due macchine (Linux hub + Mac). Il report deterministico di oggi è in $STATE_DIR/report.txt (rossi marcati RED). I processi coinvolti: git-sync-rs su ~/.agents (log: $SYNC_LOG), Syncthing cartella chezmoi-sync su ~/.local/share/chezmoi, mem-sync (audit fallito = memoria incoerente). Le trappole note sono nella memoria L1 (gitleaks blocca le commit sui payload skill: rigenera ~/.agents/.gitleaksignore; branch git-sync/* attivo = stallo silenzioso: merge esplicito di origin/main, MAI reset --hard né force-push). Analizza ogni voce RED, diagnostica con i comandi che la trappola indica e ripara con gli strumenti esistenti. Se un fix richiede una decisione umana o credenziali che non hai, scrivi $STATE_DIR/ESCALATION.md con la diagnosi e fermati lì. Alla fine appendi una riga a $STATE_DIR/history.log nel formato: '<data> fix <problema> -> <azione> <esito>'. Non riscrivere la memoria: aggiungi solo se trovi una trappola nuova. Prima di
++concludere, cerca in $STATE_DIR/history.log le righe 'fix' con lo stesso
++problema: se la famiglia RED e' gia' classificata, apri il turno con una riga
++'RED identico a <data> (<n>a volta): vedi history.log/ESCALATION.md' e riusa la
++diagnosi esistente invece di ri-derivarla dal log grezzo."
+ 
+ log "rossi=$RED_COUNT: invoco sessione headless (modello $MODEL)"
+ # bound portabile (niente `timeout` su macOS): guardia che uccide dopo 25 min,

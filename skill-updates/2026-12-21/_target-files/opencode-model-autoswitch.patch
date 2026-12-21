@@ -1,0 +1,16 @@
+--- /home/frankel/.local/share/chezmoi/dot_local/bin/private_executable_opencode-model-autoswitch	2026-12-21 16:05:56.014416121 +0100
++++ /home/frankel/.agents/skill-updates/2026-12-21/_target-files/opencode-model-autoswitch.changed	2026-12-21 22:16:06.546994408 +0100
+@@ -566,7 +566,12 @@
+             "$(cat "$TMP/prompt.txt")" >"$TMP/llm.out" 2>"$TMP/llm.err"; then
+             LLM_OK=1
+         else
+-            log "classificazione LLM fallita: $(tail -n 1 "$TMP/llm.err" 2>/dev/null)"
++            RC_LLM=$?
++            log "classificazione LLM fallita rc=$RC_LLM ore=$(date '+%F %T')"
++            log "classificazione LLM stderr (ultime 3 righe): $(tail -n 3 "$TMP/llm.err" 2>/dev/null | tr '\n' '|')"
++            if grep -qi 'usage limit' "$TMP/llm.err" 2>/dev/null; then
++              log "classificazione LLM: causa QUOTA (usage limit) — non e' un guasto dell'agente"
++            fi
+         fi
+     else
+         log "classificazione LLM saltata: opencode non trovato"

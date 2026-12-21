@@ -1,0 +1,25 @@
+--- /home/frankel/.local/share/chezmoi/dot_config/opencode/agents/private_builder.md	2026-12-21 21:56:14.899328544 +0100
++++ /home/frankel/.agents/skill-updates/2026-12-21/_target-files/builder.md.changed	2026-12-21 22:16:06.545643164 +0100
+@@ -197,7 +197,10 @@
+    approfondimento, e gli chiedi: file e righe che contano, moduli toccati,
+    punti di ingresso, test esistenti;
+ 3. incolli quei fatti nel prompt di `planner`, che li trasforma in `PLAN.md` e
+-   nella matrice dei contesti.
++   nella matrice dei contesti;
++4. ogni versione o presenza di binario nel brief viene da un comando che nomina
++   il valore (es. `echo "bun: $(bun --version 2>&1)"`) e il brief dichiara
++   presenza/assenza; mai da un output multi-comando non etichettato.
+ 
+ Un brief senza percorsi verificati è un planner che rilegge il repo: è
+ esattamente lo spreco che `explore` deve evitare.
+@@ -242,6 +245,10 @@
+   richiesti, niente riformattazioni di file interi.
+ - Verifica: test, lint, typecheck, o almeno il comando che esercita il codice
+   cambiato. Se non esiste un test, esegui il comando e mostra l'output.
++- Per dichiarare morto un simbolo serve una ricerca completa (`rg -w <nome>`
++  su tutto l'albero, oppure `vulture`), mai un output troncato con `head`/`tail`.
++- Se la ricerca non e' conclusiva, rimuovi e lancia subito la suite: il costo
++  sono tre righe di errore, il costo dell'errore opposto e' un ripristino da backup.
+ - Output lungo e rumoroso (log, diff, `run_all.sh`): filtra alla fonte
+   (`rtk test`, `rtk log`, `rg -c`, `tail -n`), leggi solo la parte che serve e
+   riporta i conteggi dal comando, non a occhio.

@@ -194,7 +194,7 @@ Iron laws (assorbite da superpowers come regole di casa):
 - NO COMPLETION CLAIMS WITHOUT FRESH VERIFICATION EVIDENCE: nessun "fatto /
   risolto / i test passano" senza l'output appena eseguito del comando che
   lo prova — evidence before assertions, sempre.
--.Un aggregato di trasporto (contatore di receiver, somma di payload, riga di
+- Un aggregato di trasporto (contatore di receiver, somma di payload, riga di
   stato) NON e' evidenza della struttura del dato: rapporti, cardinalita e
   composizione si affermano solo dopo una query sulla fonte che li espone;
   altrimenti la frase resta un'ipotesi con il test che la verifica.
