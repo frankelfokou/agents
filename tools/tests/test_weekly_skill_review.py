@@ -187,10 +187,11 @@ class WeeklyReviewCase(unittest.TestCase):
     def test_success_clears_failure(self) -> None:
         self.run_wrapper(SIM_RC="1")
         self.assertIsNotNone(self.marker())
+        before = self.notifications()
         self.run_wrapper(SIM_RC="0", SIM_COMPLETE="1")
         self.assertIsNone(self.marker(), "un successo deve rimuovere il marker")
         self.assertNotEqual(self.last_review(), "")
-        self.assertEqual(self.notifications(), 0)
+        self.assertEqual(self.notifications(), before, "un successo non notifica")
 
     # S9
     def test_unwritable_state_fails_visibly(self) -> None:
