@@ -139,7 +139,9 @@ class WeeklyReviewCase(unittest.TestCase):
         (self.home / ".agents/skill-observations/scheduled-task-draft.md").unlink()
         r = self.run_wrapper()
         self.assertEqual(r.returncode, 1)
-        self.assertEqual(self.marker()["reason"], "prompt-missing")
+        m = self.marker()
+        self.assertIsNotNone(m)
+        self.assertEqual(m["reason"], "prompt-missing")
         self.assertEqual(self.notifications(), 1)
 
     # S4
