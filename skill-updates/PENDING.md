@@ -102,3 +102,12 @@ Nessun install eseguito in questa sessione; solo verifica anti-drift prima dell'
 - **diagrams 2026-12-11** — classificazione (c) RICONFERMATA: live fermo (ultimo commit 12-08 `919d99c`, working tree pulito, mtime 12-08); staged vs live = 2 soli hunks: riga 25 (il fix dichiarato del path qualificato) + riga 2 (`name: "diagrams"` vs `name: diagrams`, quoting NON dichiarato nel per-change, YAML-equivalente). Live non porta nulla che lo staged non abbia. Decisione binaria invariata (INSTALLA raccomandato / scarta).
   - NOTA seed: `.seed/diagrams.sha256` (`d413bfc6`) NON combacia né col live (`4fd96eda`, fermo da prima della staging) né con lo staged finale (`2ed5bef4`): il seed di questa round non è un anchor affidabile; le prossime verifiche usino il diff di contenuto, non il seed.
 - **sync-doctor 2026-12-14 (patch PATH, osservazione 0013)** — live MUTATO dopo la staging (evoluzione check v4, ~12-17): sha256 registrata `842d3e88` → attuale `086197d5`. Il patch si applica ancora (dry-run: Hunk #1 at 190, offset +48, rc=0) MA gli anchor hash della voce (base registrata e expected `fe1ef869`) sono stantii: NON installabile come registrato. Alla prossima review: re-staging del fix su base live attuale (caso (d) del gate: merge con live come base).
+
+## Riconciliazione review schedulata — 2026-12-21 22:26 (scheduled-autonomous, record `reviews/2026-12-21-scheduled/REVIEW.md`)
+
+Nessun install eseguito; 0 osservazioni OPEN (le 14 dell'interactive 12-21 restano `actioned`). Gate: tutte le 4 copie skill e le 6 patch restano stato (c) — live non porta alcun fix staged. Nessuna voce di manifest rimossa (nessuna (a)/(b)), nessuna directory staging senza voce.
+
+- **diagrams 2026-12-11** — (c) confermata, TERZA review un-installed: live fermo (ultimo commit 12-08 `919d99c`), staged porta solo la riga 25 (path qualificato `diagram-design/references/...`) + quoting `name:`. Decisione binaria INSTALLA/scarta ormai oltre la seconda review — da chiudere.
+- **dashboards / datadog / superproductivity 2026-12-21** — (c) confermate: fix 0027 / 0017 / 0021+0023 assenti da live.
+- **sync-doctor 2026-12-21 patch** — live sha256 `086197d5e427e126` ancora pari alla base del patch: applicabile. La patch 12-14 resta SUPERSEDATA.
+- **Classe `__pycache__` (0011/0012/0016)** — parked, condizione (risposta utente sì/no) unmet in run autonoma; classe allargata a docx/xlsx (tree Mac, run 12-14).
