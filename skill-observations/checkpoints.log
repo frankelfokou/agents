@@ -345,3 +345,4 @@
 2026-12-21 21:45 checkpoint: osservazione 0029 registrata (review schedulata 2026-12-21 rc=1 go-limit, last-review-date fermo al 2026-12-14) — estesa non duplicata: problema distinto da 0028, che riguarda il log dell autoswitch
 2026-12-21 21:49 checkpoint: none logged — ricerca comparativa su Hermes, nessuna correzione utente né incidente metodologico; fonti: docs ufficiali memory/curator e SOUL.md, verifica locale su opencode.json e filesystem
 2026-12-21 21:56 checkpoint: explore aggiustato — rimossa variante #low in private_explore.md; builder.md aggiornato; verifica con subagent reale: 48 SKILL.md, archify/archify-pr/canvas-design
+2026-12-21 22:01 checkpoint: change opencode-hermes-self-improvement creato; accordo scientifico con planner: solo A1+C-fallimento, A2/B/D/E/F scartati o rimandati; artefatti validi
