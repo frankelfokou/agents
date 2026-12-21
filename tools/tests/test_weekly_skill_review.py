@@ -201,6 +201,14 @@ class WeeklyReviewCase(unittest.TestCase):
         self.assertNotEqual(r.returncode, 0, "uno stato non scrivibile non puo' essere un successo")
         self.assertIn("stato non scrivibile", r.stdout + r.stderr)
 
+    # S11 — il modello con virgolette non rompe il JSON del marker
+    def test_model_with_quote_is_escaped(self) -> None:
+        (self.home / ".config/opencode/agents/planner.md").write_text('model: opencode-go/test"model\n')
+        self.run_wrapper(SIM_RC="1")
+        m = self.marker()
+        self.assertIsNotNone(m)
+        self.assertEqual(m["model"], 'opencode-go/test"model')
+
     # S10 — contratto del lettore TS, non esercizio del runtime opencode
     def test_plugin_contract(self) -> None:
         src = PLUGIN.read_text()
