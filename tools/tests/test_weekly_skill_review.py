@@ -149,7 +149,9 @@ class WeeklyReviewCase(unittest.TestCase):
         (self.home / ".config/opencode/agents/planner.md").write_text("niente qui\n")
         r = self.run_wrapper()
         self.assertEqual(r.returncode, 1)
-        self.assertEqual(self.marker()["reason"], "model-missing")
+        m = self.marker()
+        self.assertIsNotNone(m)
+        self.assertEqual(m["reason"], "model-missing")
         self.assertEqual(self.notifications(), 1)
 
     # S5
