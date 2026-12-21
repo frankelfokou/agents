@@ -317,3 +317,4 @@
 2026-12-21 15:22 [Default_Opencode_Project] checkpoint: none logged (chiusura change autoswitch: 21/21 test, review, archive, apply Mac/Linux, LaunchAgent bootstrap, memoria L2); no user correction, no workaround
 2026-12-21 15:43 loaded task-observer — 0 open observations
 2026-12-21 15:48 loaded task-observer — 0 open observations
+2026-12-21 15:48 [grafana] session-start scan: files=17 parsed=17 principles=13
