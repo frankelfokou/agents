@@ -1,3 +1,15 @@
 0011-dashboards-validator-pycache.md
 0012-math-pdf-pycache-artifact.md
-0013-ssh-mac-probe-path.md
+0014-contatore-riepilogo-non-e-struttura.md
+0015-simbolo-morto-ricerca-troncata.md
+0016-presentation-skill-pycache-artifact.md
+0017-http-check-proxy.md
+0018-riavvi-servizi-mai-da-script.md
+0019-produzione-conservare-config-esistente.md
+0020-planner-brief-consegna-tmp-opencode.md
+0021-plugin-install-community-tab-toggle.md
+0022-sync-doctor-recidiva-nel-prompt.md
+0023-plugin-id-tag-slash-crash.md
+0024-sync-doctor-check-pause-senza-eta.md
+0025-brief-planner-versioni-da-comando-etichettato.md
+0026-api-presente-tool-non-esposto-al-modello.md
