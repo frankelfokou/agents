@@ -319,3 +319,4 @@
 2026-12-21 15:48 loaded task-observer — 0 open observations
 2026-12-21 15:48 [grafana] session-start scan: files=17 parsed=17 principles=13
 2026-12-21 16:01 [grafana] checkpoint: none logged (riorganizzazione dashboard PV Digital: 14 righe preservate, 3 tab, 106 pannelli con unità e descrizioni, validata con grafana-tool e Grafana 13.4.0; nessuna correzione utente)
+2026-12-21 16:05 loaded task-observer — 0 open observations
