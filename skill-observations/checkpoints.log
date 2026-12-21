@@ -324,3 +324,4 @@
 2026-12-21 16:15:25 [sync-doctor run 16:05] none logged — pausa chezmoi-sync 26 min autorisolta = riformulazione dell'osservazione 24 (check pause senza eta), non nuova; nessuna correzione utente, nessun incidente nuovo
 2026-12-21 16:20 [grafana] checkpoint: none logged (import UI fallito su wrapper v2 risolto con classic t7EDn3DWs; tool aggiornato a f69bdb3)
 2026-12-21 16:55 [grafana] checkpoint: none logged (conferma utente: import via Edit as code con dashbaord-pv-digital_v2-spec.json riuscito in aziendale; wizard Import resta ko)
+2026-12-21 18:48 loaded task-observer — 0 open observations
