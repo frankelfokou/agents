@@ -325,3 +325,4 @@
 2026-12-21 16:20 [grafana] checkpoint: none logged (import UI fallito su wrapper v2 risolto con classic t7EDn3DWs; tool aggiornato a f69bdb3)
 2026-12-21 16:55 [grafana] checkpoint: none logged (conferma utente: import via Edit as code con dashbaord-pv-digital_v2-spec.json riuscito in aziendale; wizard Import resta ko)
 2026-12-21 18:48 loaded task-observer — 0 open observations
+2026-12-21 18:49 [Defaul_Opencode_Project] session-start scan: files=17 parsed=17 principles=13
