@@ -1,5 +1,5 @@
 ---
-id: 0
+id: 28
 title: "Diagnosi automazione headless: la sola ultima riga di stderr confonde quota, agente e rete"
 status: open
 type: internal
