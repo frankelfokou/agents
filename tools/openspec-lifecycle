@@ -115,9 +115,24 @@ s = re.sub(r'^- \[ \] (?=.*(?:archive|archivia|converge))(.*)$', r'- [x] \1', s,
 open(p, 'w', encoding='utf-8').write(s)
 PY
   fi
-  (cd "$root" && openspec archive "$slug" --yes >/dev/null 2>&1) || {
-    echo 'FAIL archive: openspec archive exited non-zero' >&2; return 1;
-  }
+  # A resumed change keeps the same date slug. OpenSpec refuses to overwrite an
+  # existing archive dir, so move the previous one aside (recoverable) first.
+  local existing backup
+  existing="$(find "$root/openspec/changes/archive" -maxdepth 1 -type d -name "*-$slug" 2>/dev/null | head -1)"
+  if [ -n "$existing" ]; then
+    backup="/tmp/opencode/openspec-archive-backup/$(basename "$existing")-$(date +%s)"
+    mkdir -p "$(dirname "$backup")"
+    if ! mv "$existing" "$backup"; then
+      emit FAIL archive 'could not move previous archive dir aside'; return 1
+    fi
+    emit INFO archive "previous archive moved to $backup"
+  fi
+  local archive_out
+  archive_out="$(cd "$root" && openspec archive "$slug" --yes 2>&1)"
+  if [ $? -ne 0 ]; then
+    emit FAIL archive "$(printf '%s' "$archive_out" | tail -n 3 | tr '\n' ' ' | cut -c1-200)"
+    return 1
+  fi
   local active archived
   active="$(cd "$root" && openspec list --json 2>/dev/null | python3 -c 'import sys,json; print(any(c["name"]==sys.argv[1] for c in json.load(sys.stdin)["changes"]))' "$slug" 2>/dev/null)"
   archived="$(find "$root/openspec/changes/archive" -maxdepth 1 -type d -name "*-$slug" 2>/dev/null | wc -l | tr -d ' ')"
