@@ -94,8 +94,8 @@ fail() {
     die_state
   fi
   notify_failure "$reason" "$rc"
-  printf '%s %s: completata rc=%d reason=%s\n' "$(stamp)" "$PROG" "$rc" "$reason" >> "$LOG"
-  exit "$rc"
+  printf '%s %s: completata rc=%d reason=%s (exit %d)\n' "$(stamp)" "$PROG" "$rc" "$reason" "$xrc" >> "$LOG"
+  exit "$xrc"
 }
 
 # I due rami di configurazione non lanciano alcun processo: non c'e' retry.
