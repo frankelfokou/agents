@@ -114,10 +114,13 @@ RC=$?
 kill "$GUARD_PID" 2>/dev/null || true
 cat "$RUN_OUT" >> "$LOG" 2>/dev/null || true
 
-if [ -f "$GUARD_FLAG" ]; then
+# Il flag puo' essere toccato dal guard dopo che il processo e' gia' uscito:
+# senza RC!=0 si trasformerebbe un successo in timeout.
+if [ -f "$GUARD_FLAG" ] && [ "$RC" -ne 0 ]; then
   rm -f "$GUARD_FLAG" 2>/dev/null || true
   fail timeout 143
 fi
+rm -f "$GUARD_FLAG" 2>/dev/null || true
 
 if [ "$RC" -ne 0 ]; then
   if grep -q 'usage limit' "$RUN_OUT" 2>/dev/null; then
