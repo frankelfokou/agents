@@ -1,5 +1,5 @@
 ---
-name: datadog
+name: "datadog"
 description: >-
   Datadog dal terminale con `~/.agents/tools/ddctl`: elenco e dettaglio dei
   monitor, creazione e aggiornamento da payload JSON, mute e downtime, query
