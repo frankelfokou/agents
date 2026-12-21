@@ -128,7 +128,7 @@ fi
 # rc=0 non basta: la review deve aver chiuso il marker nella data del run.
 TODAY=$(date +%F)
 if ! grep -q "^completed $TODAY\$" "$OBS/review-started.txt" 2>/dev/null; then
-  fail agent-incomplete 0
+  fail agent-incomplete 0 null 1
 fi
 
 # Successo: stato coerente, marker rimosso, data autorevole aggiornata.
