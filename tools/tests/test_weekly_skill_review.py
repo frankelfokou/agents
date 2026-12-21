@@ -188,7 +188,7 @@ class WeeklyReviewCase(unittest.TestCase):
 
     # S9
     def test_unwritable_state_fails_visibly(self) -> None:
-        self.state.unlink()
+        shutil.rmtree(self.state)
         self.state.write_text("non una directory\n")
         r = self.run_wrapper(SIM_RC="1")
         self.assertNotEqual(r.returncode, 0, "uno stato non scrivibile non puo' essere un successo")
