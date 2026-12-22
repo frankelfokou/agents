@@ -1,9 +1,18 @@
 ---
 name: shadcn
-description: Manages shadcn components and projects — adding, searching, fixing, debugging, styling, and composing UI, including chat interfaces. Provides project context, component docs, and usage examples. Applies when working with shadcn/ui, component registries, presets, --preset codes, or any project with a components.json file. Also triggers for "shadcn init", "create an app with --preset", "switch to --preset", and for building a design system or applying a DESIGN.md or brand spec to shadcn/ui, including with UI SDK (`--base ui-sdk`).
+description: Manages shadcn components and projects — adding, searching, fixing, debugging, styling, and composing UI, including chat interfaces. Provides project context, component docs, and usage examples. Applies when working with shadcn/ui, component registries, presets, --preset codes, or any project with a components.json file. Also triggers for "shadcn init", "create an app with --preset", "switch to --preset", and for building a design system or applying a DESIGN.md or brand spec to shadcn/ui, including with UI SDK (`--base ui-sdk`). Never combine with Astryx in the same project; tool interni HTML restano a `ui`/`dashboards`.
 user-invocable: false
 allowed-tools: Bash(npx shadcn@latest *), Bash(pnpm dlx shadcn@latest *), Bash(bunx --bun shadcn@latest *)
+metadata:
+  requires: "binary:node>=20.18.1"
 ---
+
+<!-- adattamento-opencode: `allowed-tools` è sintassi Claude Code e in OpenCode non vincola i permessi; la riga dinamica `!`npx shadcn@latest info --json`` qui sotto va eseguita come comando esplicito nella root del progetto, non come interpolazione automatica. Nel flusso «Design Systems from DESIGN.md» usare come contratto di casa `~/.agents/ui-kit/DESIGN.md` (Stitch, 9 sezioni) e `~/.agents/ui-kit/tokens/tokens.tailwind.css` come ponte Tailwind; non coesistere con `astryx` nello stesso progetto. -->
+<!-- provenienza: shadcn-ui/ui @ b37b8de86abf8da35698ac8a0249118959330ed6, skills/shadcn, MIT (LICENSE.md incluso). -->
+
+## Dipendenze
+
+- Node ≥20.18.1 (presente: v22.23.4 su Linux) e CLI `npx shadcn@latest` eseguita nella root del progetto con `components.json`; **non installata** in autonomia: chiedere consenso prima di `npx shadcn@latest init`.
 
 # shadcn/ui
 
