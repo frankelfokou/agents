@@ -150,7 +150,9 @@ class SyncDoctorCase(unittest.TestCase):
 
     def write_sync_log(self, minutes_ago: int, message: str) -> None:
         stamp = time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime(time.time() - minutes_ago * 60))
-        (self.state / "git-sync-rs.log").write_text(f"{stamp}Z {message}\n")
+        (self.state / "git-sync-rs.log").write_text(
+            f"{stamp}Z ERROR git_sync_rs::watch: Sync failed; will retry error={message}\n"
+        )
 
     def age_marker(self, minutes: int) -> None:
         p = self.state / "sync-doctor/paused.since"
