@@ -387,3 +387,4 @@
 2026-12-22 09:35	none logged — audit estensioni/tool VSCodium: fix ruff.path array, go.enableCodeLens oggetto, tombi al posto di even-better-toml, dprint 0.67.2; difetti di configurazione, non metodologia di skill
 2026-12-22 nessuna osservazione: installazione puppeteer-core sul Mac e verifica sloplint --render con Chrome standard
 2026-12-22 nessuna osservazione: CLI shadcn/astryx globali su entrambe le macchine, guida agente astryx disattivata per preservare il routing
+2026-12-22 nessuna osservazione: workflow UI deterministico implementato e reviewato, major mmdcheck risolto
