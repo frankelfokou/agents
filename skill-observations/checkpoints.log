@@ -383,3 +383,4 @@
 2026-12-22 nessuna osservazione: valutazione di 4 skill esterne, nessuna correzione né attrito metodologico
 2026-12-22 nessuna osservazione: orchestrazione UI implementata e reviewata senza correzioni metodologiche
 2026-12-22 nessuna osservazione: installazione puppeteer-core con prefix utente e CHROME_PATH, verificata con sloplint --render
+2026-12-22 nessuna osservazione: smoke test CLI shadcn/astryx in progetti temporanei e probe Node/Chrome sul Mac
