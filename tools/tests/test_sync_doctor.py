@@ -117,6 +117,7 @@ class SyncDoctorCase(unittest.TestCase):
             env[k] = v
         return subprocess.run(
             ["bash", str(SCRIPT), "--no-agent"],
+            check=False,
             env=env,
             capture_output=True,
             text=True,
