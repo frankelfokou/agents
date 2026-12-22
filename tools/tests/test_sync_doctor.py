@@ -9,7 +9,6 @@ B1/B2; i test di regressione tutelano i comportamenti già corretti (AC4, paused
 from __future__ import annotations
 
 import os
-import shutil
 import subprocess
 import tempfile
 import time
