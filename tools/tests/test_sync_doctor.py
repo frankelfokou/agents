@@ -80,6 +80,7 @@ class SyncDoctorCase(unittest.TestCase):
         self.bin = self.base / "bin"
         for d in (
             self.home / ".agents",
+            self.home / ".agents/tools",
             self.home / ".local/share/chezmoi",
             self.home / "Documents/Defaul_Opencode_Project",
             self.home / ".config/opencode/agents",
