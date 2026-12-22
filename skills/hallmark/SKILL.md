@@ -15,7 +15,9 @@ metadata:
 ## Dipendenze
 
 - Node ≥18 (presente: v22.23.4 su Linux).
-- `sloplint.mjs --render` e gli screenshot richiedono `npm i -g puppeteer-core` e Chrome: **non installati** in questa macchina; finché mancano valgono i soli check statici e `--url` su un dev server attivo. L'installazione va chiesta all'utente prima di eseguirla.
+- `sloplint.mjs --render` e gli screenshot richiedono `puppeteer-core` e Chrome/Chromium. `puppeteer-core@26.3.0` è installato con `npm config set --user prefix "$HOME/.local"` + `npm i -g puppeteer-core`, perché `/usr/local/lib/node_modules` non è scrivibile senza sudo; il loader di `sloplint-render.mjs` e `capture.mjs` lo trova via `npm root -g` (`~/.local/lib/node_modules`).
+- Su Linux non esiste Chrome/Chromium nei path standard di hallmark: impostare `CHROME_PATH=/home/frankel/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome` (verificato: `sloplint.mjs --render` produce 5 screenshot a 1280×800, 1440×900, 1920×1080 e 1440/375 full page). Sul Mac Chrome è nei path standard.
+- `sloplint` legge anche `.jsx`, `.tsx`, `.vue`, `.svelte`, `.astro` (classi Tailwind, `cn`/`clsx`/`cva`) e `--url <dev-server>` per progetti framework.
 - Opzionali, non richiesti dal Floor statico: `TOGETHER_API_KEY` (comp, signal 9) e Inspo MCP (`mcp__inspo__*`, signal 8); se assenti non usare quei segnali.
 
 # Hallmark
