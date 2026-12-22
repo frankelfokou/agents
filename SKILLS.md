@@ -50,7 +50,7 @@ Stato al 2026-12-22: **51 skill** in `skills/`, più 4 di sistema fornite dall'a
 | --- | --- | --- |
 | Nuova pagina pubblica o landing | `hallmark` | mai su tool interni/dashboard né su design esistente se non invocata per nome (`/hallmark redesign\|audit`) |
 | Rifinitura (redline) di una schermata esistente | `unslop` | HTML, React, Next, Tailwind, interna o pubblica; non ricostruisce da zero |
-| Nuovo progetto React/Next/Tailwind | `shadcn` | default con `components.json`; ponte con `ui-kit/DESIGN.md` e `tokens/tokens.tailwind.css`; mai con `astryx` nello stesso progetto |
+| Nuovo progetto React/Next/Tailwind | `shadcn` | default con `components.json`; ponte con `ui-kit/DESIGN.md` e `tokens/tokens.tailwind.css`; mai con `astryx`, mai per tool interni/dashboard anche se hanno `components.json` |
 | Tool interno, dashboard, tabella o form | `ui` / `dashboards` | contratto `ui-kit/DESIGN.md`; `hallmark` escluso |
 | Grafici, diagrammi, leggibilità visiva | `visuals`, `diagram-design`, `mermaid`, `drawio` | palette e contrasto da `visuals` |
 | Artifact HTML multi-componente | `web-artifacts-builder` | React 18 + Tailwind + shadcn/ui in un solo artifact |
