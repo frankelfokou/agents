@@ -12,7 +12,7 @@ metadata:
 
 ## Dipendenze
 
-- Node ≥20.18.1 (presente: v22.23.4 su Linux) e CLI `npx shadcn@latest` eseguita nella root del progetto con `components.json`; **non installata** in autonomia: chiedere consenso prima di `npx shadcn@latest init`.
+- Node ≥20.18.1 (presente: v22.23.4 su Linux, v26.15.1 su Mac) e CLI `shadcn@4.24.1` installata globalmente su entrambe le macchine (`~/.local/bin/shadcn` su Linux, `/opt/homebrew/bin/shadcn` su Mac); eseguirla nella root del progetto con `components.json`. `npx shadcn@latest init` verificato su Vite/React/Tailwind/Base UI (2026-12-22).
 
 # shadcn/ui
 
