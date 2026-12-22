@@ -91,6 +91,9 @@ class SyncDoctorCase(unittest.TestCase):
         (self.home / ".config/opencode/agents/planner.md").write_text(
             "model: opencode-go/test-model\n"
         )
+        # sync-doctor invoca mem-sync per path assoluto ($HOME/.agents/tools/mem-sync)
+        (self.home / ".agents/tools/mem-sync").write_text(MEMSYNC_SHIM)
+        (self.home / ".agents/tools/mem-sync").chmod(0o755)
         for name, body in (
             ("pgrep", PGREP_SHIM),
             ("git", GIT_SHIM),
