@@ -375,3 +375,4 @@
 2026-12-22 08:34 loaded task-observer — 0 open observations
 2026-12-22 08:34 [Defaul_Opencode_Project] session-start scan: files=18 parsed=18 principles=13
 2026-12-22 08:40	none logged — correzione utente 'risposta senza output visibile': lacuna di emissione testo dopo un edit riuscito, non metodologia di skill; file di bus private_<host>.json e fix indice Jsonc registrati nel change archiviato
+2026-12-22 08:53	none logged — analisi UC + fix sync-doctor con test, nessuna correzione utente ne incidente di skill
