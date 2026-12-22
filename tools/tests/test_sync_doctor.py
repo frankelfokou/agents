@@ -136,6 +136,7 @@ class SyncDoctorCase(unittest.TestCase):
         # --force-agent entra nel ramo headless anche senza RED deterministici
         return subprocess.run(
             ["bash", str(SCRIPT), "--force-agent"],
+            check=False,
             env=env,
             capture_output=True,
             text=True,
