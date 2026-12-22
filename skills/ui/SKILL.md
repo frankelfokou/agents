@@ -3,7 +3,9 @@ name: ui
 description: >-
   UI per tool interni: dashboard, tabelle di stato, form, viste di log;
   scheletri CSS Pico, Tabler, Franken UI, brand aziendale, contrasto misurato.
-  Non per siti pubblici o landing page.
+  Non per siti pubblici o landing page: li costruisce `hallmark`; per rifinire
+  schermate esistenti usare `unslop`; per progetti React/Next/Tailwind con
+  `components.json` usare `shadcn` (ponte con `ui-kit/DESIGN.md`).
 ---
 
 # ui — interfacce per tool interni
