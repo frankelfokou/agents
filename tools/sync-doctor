@@ -316,7 +316,9 @@ wait "$AGENT_PID"
 RC=$?
 kill "$GUARD_PID" 2>/dev/null
 rm -f "$LOCK"
-if [ $RC -eq 0 ]; then
+if [ "$RC" -eq 1 ] && grep -Eq '429|usage limit reached|go-limit' "$STATE_DIR/agent-output.log" 2>/dev/null; then
+  log "quota provider esaurita (go-limit), si riconcilia al prossimo tick; rc=$RC (vedi agent-output.log)"
+elif [ $RC -eq 0 ]; then
   log "sessione headless completata (rc=0); esito in history.log/ESCALATION.md"
 else
   log "sessione headless FALLENCITA rc=$RC (vedi agent-output.log)"
