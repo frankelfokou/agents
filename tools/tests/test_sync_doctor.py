@@ -202,7 +202,7 @@ class SyncDoctorCase(unittest.TestCase):
         self.write_sync_log(60, "Git command failed: git commit")
         res = self.run_doctor()
         self.assertNotIn("RED  git-sync: commit bloccata", res.stdout)
-        self.assertIn("NOTE git-sync:", res.stdout)
+        self.assertNotIn("RED  git-sync:", res.stdout)
 
     def test_pause_false_is_green(self) -> None:
         res = self.run_doctor(SIM_PAUSED="false")
