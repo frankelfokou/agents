@@ -219,14 +219,6 @@ When writing or changing any test, read [writing-good-tests.md](writing-good-tes
 - Keep test-only code in test utilities, out of production classes
 - Understand a dependency's side effects before mocking it
 
-## Seam: dove vanno i test
-
-Un **seam** è il confine pubblico in cui osservi il comportamento senza guardare dentro: l'interfaccia che il chiamante usa davvero. Scrivi i test ai seam, non contro dettagli privati; preferisci il seam più alto che espone il comportamento richiesto.
-
-Prima di una serie di test, dichiara i seam sotto test e cosa ciascuno copre o non copre. Chiedi conferma solo se il seam non è evidente dal codice o dal contratto: sul lavoro reversibile procedi, presentando il risultato.
-
-I test restano nella cartella `test/` del progetto (singolare), con casi validi e non validi e valori limite.
-
 ## Common Rationalizations
 
 | Excuse | Reality |
