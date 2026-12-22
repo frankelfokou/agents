@@ -214,9 +214,33 @@ if alive_after_grace syncthing; then
     printf 'NOTE %s\n' "syncthing: partito durante il grace (${GRACE_S}s) — corsa di login superata, nessuna azione" | tee -a "$STATE_DIR/report.txt"
   fi
   PAUSED=$("$SYNC_BIN" cli config folders chezmoi-sync paused get 2>/dev/null || echo "?")
+  # Evidenza di lavoro in corso (non il demone opencode, sempre vivo):
+  # sessione headless in volo o sessione interattiva avviata di recente.
+  # Il marker paused.since registra il primo rilevamento: finché non supera
+  # PAUSE_GRACE_MIN la pausa è transitoria, non "dimenticata" (L1 9777c1).
+  PAUSE_MARKER="$STATE_DIR/paused.since"
+  SESSION_LOG="$HOME/.agents/skill-observations/session-starts.log"
+  HEADLESS_RUN=0
+  pgrep -f 'opencode run' >/dev/null 2>&1 && HEADLESS_RUN=1
+  RECENT_SESSION=0
+  if [ -f "$SESSION_LOG" ] && find "$SESSION_LOG" -mmin -"$PAUSE_GRACE_MIN" | grep -q .; then
+    RECENT_SESSION=1
+  fi
   case $PAUSED in
-    (false) green "syncthing: chezmoi-sync attiva" ;;
-    (true)  red "syncthing: chezmoi-sync IN PAUSA da troppo tempo (chi l'ha lasciata?)" ;;
+    (false)
+      rm -f "$PAUSE_MARKER"
+      green "syncthing: chezmoi-sync attiva" ;;
+    (true)
+      if [ "$HEADLESS_RUN" = 1 ] || [ "$RECENT_SESSION" = 1 ]; then
+        printf 'NOTE %s\n' "syncthing: chezmoi-sync in pausa con sessione opencode attiva — lavoro in corso, nessuna azione" | tee -a "$STATE_DIR/report.txt"
+      elif [ ! -f "$PAUSE_MARKER" ]; then
+        date '+%F %T' > "$PAUSE_MARKER"
+        printf 'NOTE %s\n' "syncthing: chezmoi-sync in pausa (primo rilevamento; RED solo oltre ${PAUSE_GRACE_MIN} min)" | tee -a "$STATE_DIR/report.txt"
+      elif find "$PAUSE_MARKER" -mmin +"$PAUSE_GRACE_MIN" | grep -q .; then
+        red "syncthing: chezmoi-sync IN PAUSA da più di ${PAUSE_GRACE_MIN} min (chi l'ha lasciata?)"
+      else
+        printf 'NOTE %s\n' "syncthing: chezmoi-sync in pausa da meno di ${PAUSE_GRACE_MIN} min — attendo evidenza di persistenza" | tee -a "$STATE_DIR/report.txt"
+      fi ;;
     (*)     red "syncthing: risposta CLI inattesa ('$PAUSED')" ;;
   esac
 else
