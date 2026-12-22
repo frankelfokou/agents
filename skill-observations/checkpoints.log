@@ -367,3 +367,4 @@
 2026-12-21	none logged — richiesta funzionale (tag gtask + tag per lista in defaultProject, retroattivi) implementata come change OpenSpec; nessuna osservazione di metodologia skill
 2026-12-22 01:05 loaded task-observer — 0 open observations
 2026-12-22 01:05 [Defaul_Opencode_Project] session-start scan: files=18 parsed=18 principles=13
+2026-12-22 01:10	none logged — config VSCodium/pyflakes su due macchine; timeout ssh macbook-frankel e' condizione Mac-sleep/Tailscale gia' documentata (mem:0028480d75fc5028), non osservazione di skill
