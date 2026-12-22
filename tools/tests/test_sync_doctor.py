@@ -194,7 +194,7 @@ class SyncDoctorCase(unittest.TestCase):
     # --- Regressione: comportamenti già corretti ------------------------------
 
     def test_commit_failed_in_window_is_red(self) -> None:
-        self.write_sync_log(2, "ERROR failed: git commit")
+        self.write_sync_log(2, "Git command failed: git commit")
         res = self.run_doctor()
         self.assertIn("RED  git-sync: commit bloccata", res.stdout)
 
