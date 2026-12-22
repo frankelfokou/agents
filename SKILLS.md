@@ -16,6 +16,7 @@ Stato al 2026-12-22: **51 skill** in `skills/`, più 4 di sistema fornite dall'a
 | `diagrams` | Diagrammi di architettura in Python, resi con Graphviz e icone dei provider | `diagrams` in user-site, `dot`; scritta sopra la documentazione di [mingrammer/diagrams](https://github.com/mingrammer/diagrams), MIT |
 | `obsidian` | Vault Obsidian dalla CLI ufficiale (`obsidian`) o dai tool MCP `obsidian_*`: lettura, ricerca, scrittura, proprietà, task, backlink, query `.base` | `references/cli.md` (help completo della CLI); server MCP in `~/.config/opencode/mcp/obsidian_server.py` |
 | `datadog` | Monitor, metriche, tracce e log via MCP Datadog: lettura, creazione e aggiornamento dei monitor, mute e downtime, rinnovo automatico della credenziale OAuth | `../tools/ddctl` (CLI, solo stdlib) |
+| `llm-wiki` | Wiki persistente composta dall'agente con operazioni ingest/query/lint, indice e log; mantiene sintesi con citazioni e regola di precedenza fra le fonti di conoscenza | `../wiki/{AGENTS.md,index.md,log.md}`; ispirata a karpathy/llm-wiki.md, citata nel `SKILL.md` |
 
 ## Gestite da un lock esterno
 
