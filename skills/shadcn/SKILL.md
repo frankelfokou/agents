@@ -7,7 +7,7 @@ metadata:
   requires: "binary:node>=20.18.1"
 ---
 
-<!-- adattamento-opencode: `allowed-tools` è sintassi Claude Code e in OpenCode non vincola i permessi; la riga dinamica `!`npx shadcn@latest info --json`` qui sotto va eseguita come comando esplicito nella root del progetto, non come interpolazione automatica. Nel flusso «Design Systems from DESIGN.md» usare come contratto di casa `~/.agents/ui-kit/DESIGN.md` (Stitch, 9 sezioni) e `~/.agents/ui-kit/tokens/tokens.tailwind.css` come ponte Tailwind; non coesistere con `astryx` nello stesso progetto. -->
+<!-- adattamento-opencode: `allowed-tools` e `user-invocable: false` sono sintassi Claude Code e in OpenCode non vincolano permessi né invocabilità; la riga dinamica `!`npx shadcn@latest info --json`` qui sotto va eseguita come comando esplicito nella root del progetto, non come interpolazione automatica. Nel flusso «Design Systems from DESIGN.md» usare come contratto di casa `~/.agents/ui-kit/DESIGN.md` (Stitch, 9 sezioni) e `~/.agents/ui-kit/tokens/tokens.tailwind.css` come ponte Tailwind; non coesistere con `astryx` nello stesso progetto. -->
 <!-- provenienza: shadcn-ui/ui @ b37b8de86abf8da35698ac8a0249118959330ed6, skills/shadcn, MIT (LICENSE.md incluso). -->
 
 ## Dipendenze
