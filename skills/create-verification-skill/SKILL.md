@@ -4,7 +4,7 @@ description: Use when a project has no scripted way to prove UI, CLI or service 
 ---
 
 <!-- provenienza: cursor/plugins/tree/main/pstack — skills/create-verification-skill/SKILL.md, MIT, adattato 2026-12-22 -->
-<!-- adattamento-opencode: path di generazione .cursor/skills/ → <progetto>/.agents/skills/; evidenza e test sotto test/ (singolare); frontmatter description con trigger (disable-model-invocation non vincolante in opencode); richiamo a ui-gate e alle convenzioni locali -->
+<!-- adattamento-opencode: path di generazione upstream (Cursor) → <progetto>/.agents/skills/; evidenza e test sotto test/ (singolare); frontmatter description con trigger (disable-model-invocation non vincolante in opencode); richiamo a ui-gate e alle convenzioni locali -->
 
 # Create a verification skill
 
