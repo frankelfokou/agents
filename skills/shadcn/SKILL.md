@@ -22,8 +22,10 @@ A framework for building ui, components and design systems. Components are added
 
 ## Current Project Context
 
-```json
-!`npx shadcn@latest info --json`
+Eseguire esplicitamente nella root del progetto e leggere l'output JSON prima di scegliere componenti:
+
+```bash
+npx shadcn@latest info --json
 ```
 
 The JSON above contains the project config and installed components. Use `npx shadcn@latest docs <component>` to get documentation and example URLs for any component.
