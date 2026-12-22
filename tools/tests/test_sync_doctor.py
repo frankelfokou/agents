@@ -1,0 +1,207 @@
+#!/usr/bin/env python3
+"""Test di `sync-doctor` con sandbox HOME, XDG_STATE_HOME e shim su PATH.
+
+Ogni test esegue lo script reale in un ambiente isolato: nessun dato, processo
+o servizio reale viene toccato. I test TDD (AC1, AC2, AC3, AC5) provano i buchi
+B1/B2; i test di regressione tutelano i comportamenti già corretti (AC4, paused=false).
+"""
+
+from __future__ import annotations
+
+import os
+import shutil
+import subprocess
+import tempfile
+import time
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SCRIPT = ROOT / "sync-doctor"
+
+PGREP_SHIM = """#!/usr/bin/env bash
+p="$1"
+case "$p" in
+  *'git-sync-rs .*watch'*) [ "${SIM_GITSYNC:-1}" = 1 ] ;;
+  *'git-sync-rs-supervisor'*) [ "${SIM_SUPERVISOR:-1}" = 1 ] ;;
+  *'syncthing'*) [ "${SIM_SYNCTHING:-1}" = 1 ] ;;
+  *'opencode'*) [ "${SIM_OPENCODE_ACTIVE:-0}" = 1 ] ;;
+  *) exit 1 ;;
+esac
+"""
+
+GIT_SHIM = """#!/usr/bin/env bash
+case "$2" in
+  branch) printf '%s\\n' "${SIM_BRANCH:-main}" ;;
+  fetch)  exit "${SIM_FETCH_RC:-0}" ;;
+  rev-list) printf '%s\\n' "${SIM_BEHIND:-0}" ;;
+esac
+exit 0
+"""
+
+SYNCTHING_SHIM = """#!/usr/bin/env bash
+printf '%s\\n' "${SIM_PAUSED:-false}"
+"""
+
+SSH_SHIM = """#!/usr/bin/env bash
+if [ "${SIM_SSH_RC:-0}" != 0 ]; then exit "${SIM_SSH_RC}"; fi
+printf '%s\\n' "${SIM_SSH_OUT:-main|0}"
+"""
+
+MEMSYNC_SHIM = """#!/usr/bin/env bash
+exit "${SIM_MEMSYNC_RC:-0}"
+"""
+
+OPENCODE_SHIM = """#!/usr/bin/env bash
+if [ "$1" = "run" ]; then
+  printf '%s\\n' "${SIM_AGENT_OUTPUT:-}" >> "$XDG_STATE_HOME/sync-doctor/agent-output.log"
+  /bin/sleep 0.05
+  exit "${SIM_AGENT_RC:-0}"
+fi
+exit 0
+"""
+
+SLEEP_SHIM = """#!/usr/bin/env bash
+case "${1:-}" in
+  *[!0-9.]*) exec /bin/sleep "$@" ;;
+esac
+exec /bin/sleep 0.05
+"""
+
+
+class SyncDoctorCase(unittest.TestCase):
+    def setUp(self) -> None:
+        self.tmp = tempfile.TemporaryDirectory(prefix="sync-doctor-", dir="/tmp/opencode")
+        self.addCleanup(self.tmp.cleanup)
+        self.base = Path(self.tmp.name)
+        self.home = self.base / "home"
+        self.state = self.base / "state"
+        self.bin = self.base / "bin"
+        for d in (
+            self.home / ".agents",
+            self.home / ".local/share/chezmoi",
+            self.home / "Documents/Defaul_Opencode_Project",
+            self.home / ".config/opencode/agents",
+            self.state / "sync-doctor",
+            self.bin,
+        ):
+            d.mkdir(parents=True, exist_ok=True)
+        (self.home / ".config/opencode/agents/planner.md").write_text(
+            "model: opencode-go/test-model\n"
+        )
+        for name, body in (
+            ("pgrep", PGREP_SHIM),
+            ("git", GIT_SHIM),
+            ("syncthing", SYNCTHING_SHIM),
+            ("ssh", SSH_SHIM),
+            ("mem-sync", MEMSYNC_SHIM),
+            ("opencode", OPENCODE_SHIM),
+            ("sleep", SLEEP_SHIM),
+        ):
+            p = self.bin / name
+            p.write_text(body)
+            p.chmod(0o755)
+
+    def run_doctor(self, **sim: str) -> subprocess.CompletedProcess[str]:
+        env = dict(os.environ)
+        env.update(
+            HOME=str(self.home),
+            XDG_STATE_HOME=str(self.state),
+            PATH=str(self.bin) + os.pathsep + env.get("PATH", ""),
+        )
+        for k, v in sim.items():
+            env[k] = v
+        return subprocess.run(
+            ["bash", str(SCRIPT), "--no-agent"],
+            env=env,
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+
+    def run_headless(self, **sim: str) -> subprocess.CompletedProcess[str]:
+        env = dict(os.environ)
+        env.update(
+            HOME=str(self.home),
+            XDG_STATE_HOME=str(self.state),
+            PATH=str(self.bin) + os.pathsep + env.get("PATH", ""),
+        )
+        for k, v in sim.items():
+            env[k] = v
+        # --force-agent entra nel ramo headless anche senza RED deterministici
+        return subprocess.run(
+            ["bash", str(SCRIPT), "--force-agent"],
+            env=env,
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+
+    def report(self) -> str:
+        return (self.state / "sync-doctor/report.txt").read_text()
+
+    def history(self) -> str:
+        return (self.state / "sync-doctor/history.log").read_text()
+
+    def write_sync_log(self, minutes_ago: int, message: str) -> None:
+        stamp = time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime(time.time() - minutes_ago * 60))
+        (self.state / "git-sync-rs.log").write_text(f"{stamp}Z {message}\n")
+
+    def age_marker(self, minutes: int) -> None:
+        p = self.state / "sync-doctor/paused.since"
+        old = time.time() - minutes * 60
+        os.utime(p, (old, old))
+
+    # --- TDD: buchi B1 / B2 ---------------------------------------------------
+
+    def test_pause_with_active_opencode_is_note(self) -> None:
+        self.run_doctor(SIM_PAUSED="true", SIM_OPENCODE_ACTIVE="1")
+        self.assertNotIn("RED  syncthing: chezmoi-sync IN PAUSA", self.report())
+        self.assertIn("NOTE", self.report())
+
+    def test_pause_fresh_is_note_then_red_after_grace(self) -> None:
+        first = self.run_doctor(SIM_PAUSED="true")
+        self.assertNotIn("RED  syncthing: chezmoi-sync IN PAUSA", first.stdout)
+        self.assertTrue((self.state / "sync-doctor/paused.since").exists())
+        self.age_marker(45)
+        second = self.run_doctor(SIM_PAUSED="true")
+        self.assertIn("RED  syncthing: chezmoi-sync IN PAUSA", second.stdout)
+
+    def test_headless_golimit_classified(self) -> None:
+        self.run_headless(
+            SIM_AGENT_RC="1",
+            SIM_AGENT_OUTPUT='provider.go-limit 429 "OpenCode Go weekly usage limit reached"',
+        )
+        self.assertIn("quota provider esaurita", self.history())
+        self.assertNotIn("FALLENCITA", self.history())
+        # classe non valida: rc=1 senza quota resta FALLENCITA
+        (self.state / "sync-doctor/agent-output.log").write_text("")
+        self.run_headless(SIM_AGENT_RC="1", SIM_AGENT_OUTPUT="errore interno inatteso")
+        self.assertIn("FALLENCITA rc=1", self.history())
+
+    def test_pause_true_alone_is_not_red(self) -> None:
+        res = self.run_doctor(SIM_PAUSED="true")
+        self.assertNotIn("RED  syncthing: chezmoi-sync IN PAUSA", res.stdout)
+        self.assertIn("NOTE", res.stdout)
+
+    # --- Regressione: comportamenti già corretti ------------------------------
+
+    def test_commit_failed_in_window_is_red(self) -> None:
+        self.write_sync_log(2, "ERROR failed: git commit")
+        res = self.run_doctor()
+        self.assertIn("RED  git-sync: commit bloccata", res.stdout)
+
+    def test_commit_failed_out_of_window_is_note(self) -> None:
+        self.write_sync_log(60, "ERROR failed: git commit")
+        res = self.run_doctor()
+        self.assertNotIn("RED  git-sync: commit bloccata", res.stdout)
+        self.assertIn("NOTE git-sync:", res.stdout)
+
+    def test_pause_false_is_green(self) -> None:
+        res = self.run_doctor(SIM_PAUSED="false")
+        self.assertIn("OK   syncthing: chezmoi-sync attiva", res.stdout)
+        self.assertNotIn("RED", res.stdout)
+
+
+if __name__ == "__main__":
+    unittest.main()
