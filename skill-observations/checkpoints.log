@@ -371,3 +371,4 @@
 2026-12-22 01:13	none logged — audit estensioni VSCodium: drift di configurazione noto su Linux (11 chiavi mancanti) e shellcheck actionlint su Mac; finding di config, non metodologia di skill
 2026-12-22 08:02 loaded task-observer — 0 open observations
 2026-12-22 08:02 [Defaul_Opencode_Project] session-start scan: files=18 parsed=18 principles=13
+2026-12-22 08:0x	none logged — sync-doctor RED Mac ssh: falso positivo di Maintenance Sleep transitorio gia' documentato (mem b21a0a71f830b2f4), non osservazione di skill; nessuna correzione utente ne' incidente
