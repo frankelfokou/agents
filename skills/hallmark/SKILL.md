@@ -16,6 +16,7 @@ metadata:
 
 - Node ≥18 (presente: v22.23.4 su Linux).
 - `sloplint.mjs --render` e gli screenshot richiedono `npm i -g puppeteer-core` e Chrome: **non installati** in questa macchina; finché mancano valgono i soli check statici e `--url` su un dev server attivo. L'installazione va chiesta all'utente prima di eseguirla.
+- Opzionali, non richiesti dal Floor statico: `TOGETHER_API_KEY` (comp, signal 9) e Inspo MCP (`mcp__inspo__*`, signal 8); se assenti non usare quei segnali.
 
 # Hallmark
 
