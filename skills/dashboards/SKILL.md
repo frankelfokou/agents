@@ -3,7 +3,9 @@ name: dashboards
 description: >-
   Dashboard e simulazioni da dati locali o esterni: pagina HTML statica,
   DuckDB+JSON, marimo per what-if, Streamlit con filtri e KPI. Verifica con
-  `tools/verify.sh`.
+  `tools/verify.sh`. Mai usare `hallmark` su dashboard o tool interni: valgono
+  `ui` e `ui-kit/DESIGN.md`; per rifinitura di una dashboard esistente usare
+  `unslop`.
 ---
 
 # Skill: dashboards — dai dati alla pagina
