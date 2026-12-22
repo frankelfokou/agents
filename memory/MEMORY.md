@@ -32,6 +32,8 @@
 - **Contenuti per email/Outlook: pagina HTML con pulsante Copia** — Testi da copiare/incollare in Outlook o email: creare pagina HTML nel workspace aperta nel browser con pulsante «Copia» e formattazione ricca (tabella colorata, elenchi, bold/italic, code monospace, link), poi l'utente incolla in Outlook con Ctrl/Cmd+V. <!-- mem:ebd6a911981b5213 -->
 - **Progetti di codice sempre sotto Documents, mai nel workspace Defaul_Opencode_Project** — **Progetti di codice sempre sotto Documents** — ogni progetto di generazione/manutenzione codice vive in una sottocartella di `~/Documents` (plugin Super Productivity in `~/Documents/SuperProductivity-plugins/<nome>/`); `~/Documents/Defaul_Opencode_Project` è solo il workspace di sistema/OpenCode. `sp-automations` sta in `~/Documents/SuperProductivity-plugins/sp-automations`. <!-- mem:1a6e33f0e2882c62 -->
 - **Ciclo vita OpenSpec autonomo: gate deterministico per archive e resume** — Archiviazione e ripristino delle change OpenSpec gestiti in autonomia con gate deterministico (~/.agents/tools/openspec-lifecycle): validate, isPlanningComplete, task aperti, suite verde, lint, converge; archive solo se tutto PASS, resume da archivio su richiesta corrispondente. <!-- mem:b48fd1c6cdb231f3 -->
+- **Regola ferrea: ogni automazione opencode registrata in automazioni-sistema** — Ogni script/tool di automazione creato o usato da opencode va documentato e versionato in ~/Documents/automazioni-sistema (annesso.tsv + copia + CATALOGO.md); registrazione automatica via auto-annesso.sh (timer 15 min + plugin automazioni-registry), rollback se test/run_tests.sh fallisce. Regola in AGENTS.md globale e automazioni-sistema/AGENTS.md §8. <!-- mem:b6177032a3311343 -->
+
 
 
 
