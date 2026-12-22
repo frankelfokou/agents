@@ -385,3 +385,4 @@
 2026-12-22 nessuna osservazione: installazione puppeteer-core con prefix utente e CHROME_PATH, verificata con sloplint --render
 2026-12-22 nessuna osservazione: smoke test CLI shadcn/astryx in progetti temporanei e probe Node/Chrome sul Mac
 2026-12-22 09:35	none logged — audit estensioni/tool VSCodium: fix ruff.path array, go.enableCodeLens oggetto, tombi al posto di even-better-toml, dprint 0.67.2; difetti di configurazione, non metodologia di skill
+2026-12-22 nessuna osservazione: installazione puppeteer-core sul Mac e verifica sloplint --render con Chrome standard
