@@ -44,6 +44,7 @@ STALE_MIN=45                          # orizzonte conteggio fallimenti nel log (
 ACTIVE_MIN=10                         # età max di un fallimento perché lo stallo sia "attivo" (min)
 STALE_FAILS=5                         # fallimenti fetch/push in STALE_MIN che fanno scattare il rosso
 GRACE_S=20                            # seconda chance dei check di processo (corsa di login, vedi alive_after_grace)
+PAUSE_GRACE_MIN=30                    # età minima della pausa Syncthing prima del RED (evidenza di persistenza)
 # Orizzonti in ISO-8601 UTC, confronto lessicografico (formato fisso a
 # zero-padding). BSD date (-v) su Mac, GNU (-d) su Linux.
 # CUTOFF_ACTIVE_LOCAL e' in ORA LOCALE: le righe "git-sync-rs terminato" le
