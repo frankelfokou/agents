@@ -396,3 +396,4 @@
 2026-12-22 20:02 loaded task-observer — 0 open observations
 2026-12-22 20:02 [SuperProductivity-plugins] session-start scan: files=18 parsed=18 principles=13
 2026-12-22	none logged — fix live HTTP 400 «completed and hidden cannot be moved after a previous task»: vincolo API modellato nel fake, test rosso→verde, filtro ordinamento/parent, spec e v1.0.7; nessuna osservazione di metodologia skill
+2026-12-22	none logged — wrapper dnf per OpenCode Desktop: auto-annesso riscrive l'annesso dai sorgenti vivi (comportamento documentato in AGENTS.md D13, non metodologia di skill); sudo negato dal policy tool, installazione symlink eseguita dall'utente
