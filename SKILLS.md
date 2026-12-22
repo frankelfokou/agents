@@ -43,6 +43,23 @@ Stato al 2026-12-22: **51 skill** in `skills/`, più 4 di sistema fornite dall'a
 **Infrastruttura e UI** — una skill per area, con i dettagli nei riferimenti: `infra-review`
 (Dockerfile, Kubernetes, Terraform) e `ui` (costruire, brandizzare, rivedere).
 
+**UI e pagine pubbliche** — la regola sempre attiva è una riga L1 in `memory/MEMORY.md`
+(«Orchestrazione UI»); qui la tabella di precedenza:
+
+| Serve | Skill owner | Confine |
+| --- | --- | --- |
+| Nuova pagina pubblica o landing | `hallmark` | mai su tool interni/dashboard né su design esistente se non invocata per nome (`/hallmark redesign\|audit`) |
+| Rifinitura (redline) di una schermata esistente | `unslop` | HTML, React, Next, Tailwind, interna o pubblica; non ricostruisce da zero |
+| Nuovo progetto React/Next/Tailwind | `shadcn` | default con `components.json`; ponte con `ui-kit/DESIGN.md` e `tokens/tokens.tailwind.css`; mai con `astryx` nello stesso progetto |
+| Tool interno, dashboard, tabella o form | `ui` / `dashboards` | contratto `ui-kit/DESIGN.md`; `hallmark` escluso |
+| Grafici, diagrammi, leggibilità visiva | `visuals`, `diagram-design`, `mermaid`, `drawio` | palette e contrasto da `visuals` |
+| Artifact HTML multi-componente | `web-artifacts-builder` | React 18 + Tailwind + shadcn/ui in un solo artifact |
+| UI in streaming nella risposta | `generative-ui` | blocchi ```ui e `genui_page`, nessun gateway |
+
+`astryx` (Meta, beta) **non è installato globalmente**: la sua skill descrive «qualsiasi UI» e
+si attiverebbe su `ui`/`dashboards`/`hallmark`. Si adotta solo per-progetto in un'app React 19+
+che lo scelga esplicitamente con `astryx init`, mai insieme a `shadcn`.
+
 ## Storia dei consolidamenti
 
 | Data | Consolidamento | Motivo |
