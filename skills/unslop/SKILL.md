@@ -1,12 +1,22 @@
 ---
 name: unslop
-description: Turns vibecoded, AI-looking UI into a designed interface with its own character. Finds a direction from the product itself, then fixes spacing, color, icons, copy, type, layout, details, visuals and motion in that order, and can generate a real hero visual with an image tool when one is available. Use when the user asks to unslop, polish, clean up or redesign a screen so it stops looking AI-generated, or when a UI shows the usual tells like purple gradients, glows, gradient text, emoji labels, "New ✨" badges, glossy blobs, uppercase tracked labels, pulsing elements or uneven spacing. Works on React, Tailwind, HTML and CSS, for dashboards, apps and landing pages.
+description: Turns vibecoded, AI-looking UI into a designed interface with its own character. Use when the user asks to unslop, polish, clean up or redesign an existing screen so it stops looking AI-generated, or when a UI shows the usual tells like purple gradients, glows, gradient text, emoji labels, "New ✨" badges, glossy blobs, uppercase tracked labels, pulsing elements or uneven spacing. Works on React, Tailwind, HTML and CSS, for dashboards, apps and landing pages. For brand-new public pages use hallmark; for new internal tools follow ui and ui-kit.
 license: CC-BY-4.0
 metadata:
   author: Damir Sokolovsky
   x: https://x.com/heydamir
   site: https://heydamir.design/unslop
+  opencode/autoinvoke: "false"
+  requires: "binary:node>=18"
 ---
+
+<!-- adattamento-opencode: ambito ristretto alla rifinitura (redline) di schermate esistenti; pagine pubbliche nuove vanno a `hallmark`, tool interni nuovi a `ui`/`dashboards`. Non invocare in automatico: la regola L1 «Orchestrazione UI» in ~/.agents/memory/MEMORY.md decide quando nominarla. Attribution CC BY 4.0 obbligatoria: conservare LICENSE.md e il credito a Damir Sokolovsky in ogni copia o adattamento. -->
+<!-- provenienza: heydamir/unslop @ 7b01aa91a3f0074dadc00d6d4b3d098ab12dcbfd, skills/unslop, CC BY 4.0 (LICENSE.md incluso). -->
+
+## Dipendenze
+
+- Node ≥18 per `scripts/snapshot.mjs` (presente: v22.23.4 su Linux).
+- Lo story video richiede `playwright`, Chromium e `ffmpeg`: `ffmpeg` presente, `playwright` **non installato**; l'installazione va chiesta all'utente prima di eseguirla. La rifinitura delle schermate non richiede nessuna di queste dipendenze.
 
 # Unslop
 
