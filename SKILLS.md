@@ -113,6 +113,9 @@ Skill importate da repository esterni, non scritte in questa cartella. Vanno agg
 | `drawio` | [jgraph/drawio-mcp](https://github.com/jgraph/drawio-mcp) — `plugins/claude-code/skills/drawio/` | Apache 2.0 | 2026-11-25 |
 | `mermaid` | [softaworks/agent-toolkit](https://github.com/softaworks/agent-toolkit) — `skills/mermaid-diagrams/` | MIT | 2026-11-25 |
 | `humanize-skills` | [gencharitaci/humanize-skills](https://github.com/gencharitaci/humanize-skills) — `skills/humanize-skills/`, commit `a9f9748`; include `references/patterns-catalog.md`, ereditato dalla vecchia skill `humanizer` (MIT) | CC BY 4.0, © Adem Kurtipek (`LICENSE.md` incluso nella skill) | 2026-11-25 |
+| `hallmark` | [Nutlope/hallmark](https://github.com/Nutlope/hallmark) — `skills/hallmark/`, commit `04977e15` | MIT (`LICENSE` incluso) | 2026-12-22 |
+| `unslop` | [heydamir/unslop](https://github.com/heydamir/unslop) — `skills/unslop/`, commit `7b01aa91` | CC BY 4.0, © Damir Sokolovsky (`LICENSE.md` incluso) | 2026-12-22 |
+| `shadcn` | [shadcn-ui/ui](https://github.com/shadcn-ui/ui) — `skills/shadcn/`, commit `b37b8de8` | MIT (`LICENSE.md` incluso) | 2026-12-22 |
 
 ### Adattamenti per opencode
 
