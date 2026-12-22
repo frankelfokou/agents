@@ -1,3 +1,11 @@
+# unslop — Attribution 4.0 International (CC BY 4.0)
+
+Copyright (c) Damir Sokolovsky (@heydamir), https://heydamir.design/unslop
+Fonte: https://github.com/heydamir/unslop (commit 7b01aa91a3f0074dadc00d6d4b3d098ab12dcbfd)
+Testo integrale della licenza sotto.
+
+---
+
 Attribution 4.0 International
 
 =======================================================================
