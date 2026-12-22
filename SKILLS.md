@@ -117,6 +117,7 @@ Skill importate da repository esterni, non scritte in questa cartella. Vanno agg
 | `hallmark` | [Nutlope/hallmark](https://github.com/Nutlope/hallmark) — `skills/hallmark/`, commit `04977e15` | MIT (`LICENSE` incluso) | 2026-12-22 |
 | `unslop` | [heydamir/unslop](https://github.com/heydamir/unslop) — `skills/unslop/`, commit `7b01aa91` | CC BY 4.0, © Damir Sokolovsky (`LICENSE.md` incluso) | 2026-12-22 |
 | `shadcn` | [shadcn-ui/ui](https://github.com/shadcn-ui/ui) — `skills/shadcn/`, commit `b37b8de8` | MIT (`LICENSE.md` incluso) | 2026-12-22 |
+| `create-verification-skill`, `maintain-verification-skill` | [cursor/plugins/tree/main/pstack](https://github.com/cursor/plugins/tree/main/pstack) — `skills/create-verification-skill/`, `skills/maintain-verification-skill/` | MIT | 2026-12-22 |
 
 ### Adattamenti per opencode
 
