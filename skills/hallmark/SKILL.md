@@ -9,7 +9,7 @@ metadata:
   requires: "binary:node>=18"
 ---
 
-<!-- adattamento-opencode: ambito ristretto a pagine pubbliche/landing nuove e a `/hallmark redesign|audit` espliciti; tool interni e dashboard restano a `ui`/`dashboards`, rifinitura di schermate esistenti a `unslop`. Non invocare in automatico: la regola L1 «Orchestrazione UI» in ~/.agents/memory/MEMORY.md decide quando命名arla. -->
+<!-- adattamento-opencode: ambito ristretto a pagine pubbliche/landing nuove e a `/hallmark redesign|audit` espliciti; tool interni e dashboard restano a `ui`/`dashboards`, rifinitura di schermate esistenti a `unslop`. Non invocare in automatico: la regola L1 «Orchestrazione UI» in ~/.agents/memory/MEMORY.md decide quando nominarla. -->
 <!-- provenienza: Nutlope/hallmark @ 04977e15f3dfd6ee4b74c887dac3eb52665d6c92, skills/hallmark, MIT (LICENSE incluso). -->
 
 ## Dipendenze
