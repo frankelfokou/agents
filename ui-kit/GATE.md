@@ -38,7 +38,7 @@ violazioni nel contesto della sessione; **non veta**. Il gate obbligatorio è qu
 | Pubblica / landing | `node ~/.agents/skills/hallmark/scripts/sloplint.mjs <file> --render` (o `--url` con dev server) | FAIL, REFLEX, FINISH | 0 FAIL; REFLEX solo con waiver; `--render`: 5 screenshot (Linux con `CHROME_PATH`, Mac con Chrome standard) |
 | Tool interno / dashboard | snippet JS di `~/.agents/skills/ui/references/review.md` via browser | coppie sotto soglia in **entrambi** i temi | 0 sotto 4.5:1 (testo normale), 0 sotto 3:1 (≥18px / grassetto / bordi controlli, WCAG 1.4.11) |
 | Tool interno / dashboard | conteggio righe di tabella a 1280×800 | righe visibili con header | ≥12 |
-| Redline esistente | `node ~/.agents/skills/unslop/scripts/snapshot.mjs <file> <out.html>` | exit code | 0 |
+| Redline esistente | `node ~/.agents/skills/unslop/scripts/snapshot.mjs <file> <out.html>` (richiede `playwright` + Chromium, **non installati**: se assenti il check è saltato e dichiarato) | exit code | 0 |
 | Diagrammi | `~/.agents/skills/visuals/mmdcheck <file.mmd>` | errori fill / `\n` / contrasto | 0 |
 
 ## 4. Risoluzione dei due conflitti noti
