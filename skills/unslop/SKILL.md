@@ -16,7 +16,8 @@ metadata:
 ## Dipendenze
 
 - Node ≥18 per `scripts/snapshot.mjs` (presente: v22.23.4 su Linux).
-- Lo story video richiede `playwright`, Chromium e `ffmpeg`: `ffmpeg` presente, `playwright` **non installato**; l'installazione va chiesta all'utente prima di eseguirla. La rifinitura delle schermate non richiede nessuna di queste dipendenze.
+- `scripts/snapshot.mjs` e `scripts/story.mjs` richiedono `playwright` o `playwright-core` e Chromium, risolti da `process.cwd()`/`NODE_PATH`. Installati il 2026-12-22 su entrambe le macchine con Chromium v1260 (Chrome for Testing 161.0.8219.4): Linux `playwright-core@1.66.1` in `~/.local/lib/node_modules` (il bin `~/.local/bin/playwright` è occupato dalla versione Python, quindi usare `NODE_PATH="$(npm root -g)"`), Mac `playwright@1.66.1` in `/opt/homebrew/lib/node_modules` (`NODE_PATH` già nel PATH). `snapshot.mjs <file> <out.html>` verificato exit 0 su entrambe.
+- Lo story video richiede anche `ffmpeg`: presente `/usr/bin/ffmpeg` su Linux e `/opt/homebrew/bin/ffmpeg` (Homebrew 9.1_1) sul Mac.
 
 # Unslop
 
