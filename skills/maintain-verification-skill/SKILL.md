@@ -4,7 +4,7 @@ description: Use for /maintain-verification-skill or "audit the verify skill"; p
 ---
 
 <!-- provenienza: cursor/plugins/tree/main/pstack — skills/maintain-verification-skill/SKILL.md, MIT, adattato 2026-12-22 -->
-<!-- adattamento-opencode: path .cursor/skills/verify-*/ → <progetto>/.agents/skills/verify-*/; evidenza sotto test/evidence/ (test singolare); frontmatter description con trigger; subagent di opencode (explore/builder-worker) al posto di Task; nessun PR automatico senza consenso -->
+<!-- adattamento-opencode: path upstream (Cursor) verify-*/ → <progetto>/.agents/skills/verify-*/; evidenza sotto test/evidence/ (test singolare); frontmatter description con trigger; subagent di opencode (explore/builder-worker) al posto di Task; nessun PR automatico senza consenso -->
 
 # Maintain a verification skill
 
