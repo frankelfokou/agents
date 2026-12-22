@@ -370,3 +370,4 @@
 2026-12-22 01:10	none logged — config VSCodium/pyflakes su due macchine; timeout ssh macbook-frankel e' condizione Mac-sleep/Tailscale gia' documentata (mem:0028480d75fc5028), non osservazione di skill
 2026-12-22 01:13	none logged — audit estensioni VSCodium: drift di configurazione noto su Linux (11 chiavi mancanti) e shellcheck actionlint su Mac; finding di config, non metodologia di skill
 2026-12-22 08:02 loaded task-observer — 0 open observations
+2026-12-22 08:02 [Defaul_Opencode_Project] session-start scan: files=18 parsed=18 principles=13
