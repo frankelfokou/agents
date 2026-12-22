@@ -182,3 +182,5 @@ Conseguenza da tenere presente: su Linux le quattro skill documento funzionano p
 (`python-docx`, `openpyxl`, `pypdf`, `pdfplumber`, `reportlab`, `pypdfium2`, `pytesseract`), ma i
 loro script che chiamano `soffice`, `pandoc`, `pdftoppm` o `qpdf` falliscono finché quei pacchetti
 non vengono installati. `infra-review` e `web-crawling` funzionano su entrambe.
+
+Verify 2026-12-22: `shadcn@4.24.1` e `@astryxdesign/cli@0.7.32` eseguiti con successo in progetti fittizi sotto `/tmp/opencode` (Node Linux v22.23.4, Mac v26.15.1); `shadcn init --base base --preset nova --template vite` ha generato `components.json` + componenti, `astryx init` ha scritto `AGENTS.md` e `GEMINI.md` **solo nella cartella del progetto** e `astryx doctor` ha dato 11 pass / 0 fail.
