@@ -1,11 +1,21 @@
 ---
 name: hallmark
-description: "Design skill for websites and new pages that look designed, not generated. Use when the user asks to build or design something new, or names Hallmark. Never use it on an existing design unless the user names Hallmark, as in `/hallmark redesign <path>`."
+description: "Design skill for new public websites and landing pages that look designed, not generated. Use when the user asks to build a new public page or names Hallmark. Never use it on internal tools, dashboards, or an existing design unless the user explicitly names Hallmark, as in `/hallmark redesign <path>` or `/hallmark audit <path>`."
 argument-hint: "<prompt> | redesign <path> | audit <path>"
 version: 2.0.0
 metadata:
   opencode/slash: "true"
+  opencode/autoinvoke: "false"
+  requires: "binary:node>=18"
 ---
+
+<!-- adattamento-opencode: ambito ristretto a pagine pubbliche/landing nuove e a `/hallmark redesign|audit` espliciti; tool interni e dashboard restano a `ui`/`dashboards`, rifinitura di schermate esistenti a `unslop`. Non invocare in automatico: la regola L1 «Orchestrazione UI» in ~/.agents/memory/MEMORY.md decide quando命名arla. -->
+<!-- provenienza: Nutlope/hallmark @ 04977e15f3dfd6ee4b74c887dac3eb52665d6c92, skills/hallmark, MIT (LICENSE incluso). -->
+
+## Dipendenze
+
+- Node ≥18 (presente: v22.23.4 su Linux).
+- `sloplint.mjs --render` e gli screenshot richiedono `npm i -g puppeteer-core` e Chrome: **non installati** in questa macchina; finché mancano valgono i soli check statici e `--url` su un dev server attivo. L'installazione va chiesta all'utente prima di eseguirla.
 
 # Hallmark
 
