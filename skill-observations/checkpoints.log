@@ -393,3 +393,4 @@
 2026-12-22 19:45 [Defaul_Opencode_Project] session-start scan: files=18 parsed=18 principles=13
 2026-12-22 19:49 [sync-doctor] no observations logged — run autonoma, nessuna correzione utente né incidente
 2026-12-22 19:51	none logged — disinstallazione Zed: sudo negato dal policy tool, quindi i due RPM restano da rimuovere a mano; non e' metodologia di skill
+2026-12-22 20:02 loaded task-observer — 0 open observations
