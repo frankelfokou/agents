@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "sync-doctor"
 
 PGREP_SHIM = """#!/usr/bin/env bash
-p="$1"
+p="$2"
 case "$p" in
   *'git-sync-rs .*watch'*) [ "${SIM_GITSYNC:-1}" = 1 ] ;;
   *'git-sync-rs-supervisor'*) [ "${SIM_SUPERVISOR:-1}" = 1 ] ;;
