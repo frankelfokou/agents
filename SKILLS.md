@@ -176,7 +176,7 @@ macOS le wheel cp314 esistono per entrambi e non serve nulla. Dettagli in
 | `pandoc`, poppler (`pdftoppm`, `pdftotext`, `pdfimages`), `qpdf`, `tesseract`, `libreoffice`, `graphviz` (`dot`), `drawio` | installati (Homebrew/cask) | **mancano** tranne `dot`; servono `sudo dnf install pandoc poppler-utils qpdf tesseract libreoffice` |
 | `hadolint`, `podman`/`docker` | — | presenti (`hadolint`, `podman`, `docker`) |
 | `kubectl`, `helm`, `kubeconform`, `terraform` | — | **mancano**: si installano dal repo del vendor, non da `dnf` |
-| npm globali (`docx`, `pptxgenjs`, `pdf-lib`, `@mermaid-js/mermaid-cli`) | installati (`NODE_PATH=/opt/homebrew/lib/node_modules`) | non installati; `puppeteer-core@26.3.0` in `~/.local/lib/node_modules` (prefix utente, `/usr/local/lib/node_modules` EACCES), Chrome assente → `CHROME_PATH` al Chromium Playwright |
+| npm globali (`docx`, `pptxgenjs`, `pdf-lib`, `@mermaid-js/mermaid-cli`) | installati (`NODE_PATH=/opt/homebrew/lib/node_modules`); `puppeteer-core@26.3.0` in `/opt/homebrew/lib/node_modules`, Chrome `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome` | non installati; `puppeteer-core@26.3.0` in `~/.local/lib/node_modules` (prefix utente, `/usr/local/lib/node_modules` EACCES), Chrome assente → `CHROME_PATH` al Chromium Playwright |
 
 Conseguenza da tenere presente: su Linux le quattro skill documento funzionano per la parte Python
 (`python-docx`, `openpyxl`, `pypdf`, `pdfplumber`, `reportlab`, `pypdfium2`, `pytesseract`), ma i
