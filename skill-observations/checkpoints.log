@@ -400,3 +400,4 @@
 2026-12-22 20:24 loaded task-observer — 0 open observations
 2026-12-22 20:24 [SuperProductivity-plugins] session-start scan: files=18 parsed=18 principles=13
 2026-12-22 20:28 [SuperProductivity-plugins] checkpoints: none logged (analisi comparativa 4 repo vs setup opencode; nessuna correzione utente, nessuna deviazione metodologica)
+2026-12-22	none logged — ripristino completo Google Tasks e SP G-Task dopo scrambling da cambi di modalità: 23 task aperti allineati per lista, rimossi duplicati e progetti specchio, v1.0.9 con batchUpdateForProject; token Google scaduto richiede reconnect
