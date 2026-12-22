@@ -199,7 +199,7 @@ class SyncDoctorCase(unittest.TestCase):
         self.assertIn("RED  git-sync: commit bloccata", res.stdout)
 
     def test_commit_failed_out_of_window_is_note(self) -> None:
-        self.write_sync_log(60, "ERROR failed: git commit")
+        self.write_sync_log(60, "Git command failed: git commit")
         res = self.run_doctor()
         self.assertNotIn("RED  git-sync: commit bloccata", res.stdout)
         self.assertIn("NOTE git-sync:", res.stdout)
