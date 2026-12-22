@@ -63,6 +63,7 @@ exit 0
 
 SLEEP_SHIM = """#!/usr/bin/env bash
 case "${1:-}" in
+  1500) exec /bin/sleep 5 ;;   # guardia reale: resta viva oltre il test
   *[!0-9.]*) exec /bin/sleep "$@" ;;
 esac
 exec /bin/sleep 0.05
