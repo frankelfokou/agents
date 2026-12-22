@@ -20,12 +20,12 @@ Il routing (quale skill per quale richiesta) **non è duplicato qui**: si legge 
 
 Eseguito dalla radice del progetto, fuori da `ui/**` (4 controlli da `ui/SKILL.md` §Verifica):
 
-| Check | Comando | Soglia |
-| --- | --- | --- |
-| colori letterali | `rg -n '#[0-9a-fA-F]{3,8}\b\|rgba?(\|hsl(' --glob '!ui/**' .` | 0 occorrenze |
-| gradienti | `rg -n 'gradient' --glob '!ui/**' .` | 0 occorrenze |
-| ombre | `rg -n 'box-shadow' --glob '!ui/**' .` | 0 occorrenze (solo anello di focus) |
-| animazioni globali | `rg -n 'transition:\s*all' --glob '!ui/**' .` | 0 occorrenze |
+```bash
+rg -n '#[0-9a-fA-F]{3,8}\b|rgba?\(|hsl\(' --glob '!ui/**' .   # 0 occorrenze
+rg -n 'gradient' --glob '!ui/**' .                            # 0 occorrenze
+rg -n 'box-shadow' --glob '!ui/**' .                          # 0 (solo anello di focus)
+rg -n 'transition:\s*all' --glob '!ui/**' .                    # 0 occorrenze
+```
 
 Il plugin `ui-gate` esegue questi 4 check + `mmdcheck` sui soli file UI toccati e segnala le
 violazioni nel contesto della sessione; **non veta**. Il gate obbligatorio è quello dello step
