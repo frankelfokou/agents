@@ -31,7 +31,7 @@ esac
 """
 
 GIT_SHIM = """#!/usr/bin/env bash
-case "$2" in
+case "$3" in
   branch) printf '%s\\n' "${SIM_BRANCH:-main}" ;;
   fetch)  exit "${SIM_FETCH_RC:-0}" ;;
   rev-list) printf '%s\\n' "${SIM_BEHIND:-0}" ;;
