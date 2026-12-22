@@ -7,7 +7,7 @@ description: Use when accumulating knowledge across sources or sessions, when as
 
 # LLM Wiki
 
-Mantiene una wiki persistente in `~/.agents/wiki/`: pagine markdown interlinkate che stanno fra le fonti grezze e le risposte. La conoscenza viene compilata una voltainc .e tenuta aggiornata a ogni nuova fonte, invece di essere riscoperta da zero a ogni domanda.
+Mantiene una wiki persistente in `~/.agents/wiki/`: pagine markdown interlinkate che stanno fra le fonti grezze e le risposte. La conoscenza viene compilata una volta e tenuta aggiornata a ogni nuova fonte, invece di essere riscoperta da zero a ogni domanda.
 
 ## Tre livelli
 
@@ -23,7 +23,7 @@ Mantiene una wiki persistente in `~/.agents/wiki/`: pagine markdown interlinkate
 |---|---|---|
 | `~/.agents/memory/MEMORY.md` (L1) + `global.db` (L2) | fatti stabili, convenzioni, decisioni, trappole | sempre per Convenzioni, Decisioni e Regole di comportamento |
 | `~/.agents/wiki/` | sintesi composta con citazioni alle fonti raw | per spiegazioni, confronti, mappe di un dominio e contraddizioni segnalate |
-| Grafo `understand` / `.ua` | struttura del codice, dipendenze, rotates | per domande «chi tocca cosa» su un repository |
+| Grafo `understand` / `.ua` | struttura del codice, dipendenze, relazioni | per domande «chi tocca cosa» su un repository |
 | `~/.agents/skill-observations/` | metodologia e attrito delle skill | per miglioramenti delle skill, non per fatti di dominio |
 
 La wiki **non duplica** le convenzioni L1: le cita e rimanda. Se una pagina wiki e un fatto L2 contrastano, la pagina segnala il conflitto con path e data invece di sovrascrivere il fatto.
@@ -46,7 +46,7 @@ La wiki **non duplica** le convenzioni L1: le cita e rimanda. Se una pagina wiki
 
 ### Lint
 
-Su richiesta o periodicamente, controlla e riporta: contraffazioni fra pagine, affermazioni superate da fonti più recenti, pagine orfane senza link in ingresso, concetti citati senza pagina, cross-reference mancanti, lacune colmabili con una ricerca. Ogni rilievo porta path, riga e proposta concreta; non riscrivere l'intera wiki in un colpo solo.
+Su richiesta o periodicamente, controlla e riporta: contraddizioni fra pagine, affermazioni superate da fonti più recenti, pagine orfane senza link in ingresso, concetti citati senza pagina, cross-reference mancanti, lacune colmabili con una ricerca. Ogni rilievo porta path, riga e proposta concreta; non riscrivere l'intera wiki in un colpo solo.
 
 ## Formato del log
 
