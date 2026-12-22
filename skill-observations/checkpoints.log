@@ -382,3 +382,4 @@
 2026-12-22 09:00	none logged — bugfix vscodium-sync (mtime ns + CAS, regressione S20): difetto di codice, non metodologia di skill
 2026-12-22 nessuna osservazione: valutazione di 4 skill esterne, nessuna correzione né attrito metodologico
 2026-12-22 nessuna osservazione: orchestrazione UI implementata e reviewata senza correzioni metodologiche
+2026-12-22 nessuna osservazione: installazione puppeteer-core con prefix utente e CHROME_PATH, verificata con sloplint --render
