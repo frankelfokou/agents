@@ -455,3 +455,4 @@
 2026-12-23 17:07:31 checkpoint: none logged — sync-doctor riparazione conflitti Syncthing, nessuna correzione utente/incidente da generalizzare
 2026-12-23 17:10 checkpoint: none logged — richiesta "produci output visibile" e' consegna del canale, non osservazione di skill
 2026-12-23 17:25 loaded task-observer — 0 open observations
+2026-12-23 17:25 [openGym] session-start scan: files=18 parsed=18 principles=13

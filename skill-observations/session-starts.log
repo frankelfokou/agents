@@ -171,3 +171,4 @@
 2026-12-23 16:26 [Default_Opencode_Project] session start 4-5: activation=present (AGENTS.md global block) concurrency=single session, per-file observation files
 2026-12-23 16:59 [Defaul_Opencode_Project] session start: 1 storage=ok 2 scan=files 18 parsed 18 3 review=last 2026-12-21, marker completed 2026-12-21 6 staged=manifest 99 lines, 3 dirs 7 log=18 entries 4 stamp=not compared (no activation file named); 4-5 appended by the session
 2026-12-23 16:59 [Defaul_Opencode_Project] session start 4-5: activation=present (AGENTS.md global block) concurrency=single session, per-file observation files
+2026-12-23 17:25 [openGym] session start: 1 storage=ok 2 scan=files 18 parsed 18 3 review=last 2026-12-21, marker completed 2026-12-21 6 staged=manifest 99 lines, 3 dirs 7 log=18 entries 4 stamp=not compared (no activation file named); 4-5 appended by the session
