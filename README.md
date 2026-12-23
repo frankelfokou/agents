@@ -18,7 +18,9 @@ Fonte unica, versionata su GitHub, degli elementi **cross-agent** delle mie macc
 │   ├── mem-sync         # esporta/importa lo specchio L2 e fonde
 │   ├── opencode-cred-guard  # compatta le credenziali opencode multi-linea
 │   ├── worker-partitions    # gate deterministico di indipendenza dei contesti worker
+│   ├── karabiner-keyboards-sync  # tiene valide le impostazioni Karabiner per ogni tastiera
 │   ├── tests/test_mem_sync.py        # test esaustivi della fusione
+│   ├── tests/test_karabiner_keyboards_sync.py  # test del sync tastiere Karabiner
 │   └── tests/test_worker_partitions.py  # test del gate worker
 └── skills/
     └── <id>/
@@ -39,22 +41,22 @@ Sono due livelli con due meccanismi diversi, e conviene non confonderli.
 
 La fusione, in `tools/mem-sync`, ha queste regole:
 
-| Caso | Esito |
-| --- | --- |
-| Fatti con `updated_at` diverso | vince il più recente |
+| Caso                                 | Esito                                                                                                                    |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
+| Fatti con `updated_at` diverso       | vince il più recente                                                                                                     |
 | Pari `updated_at`, contenuto diverso | vince la chiave maggiore di `(hash, body)`: **lo stesso lato su ogni macchina**, indipendentemente dall'ordine di import |
-| Cancellazione soft (`deleted_at`) | propaga e vince se è più recente |
-| Cancellazione hard (`DELETE`) | **non** propaga: il fatto rinasce dal lato che lo ha ancora. Usare il soft delete |
-| Link | insieme che cresce: l'unione non perde nulla, ma un link rimosso da un lato torna |
-| Riga malformata | scartata, la sync continua |
+| Cancellazione soft (`deleted_at`)    | propaga e vince se è più recente                                                                                         |
+| Cancellazione hard (`DELETE`)        | **non** propaga: il fatto rinasce dal lato che lo ha ancora. Usare il soft delete                                        |
+| Link                                 | insieme che cresce: l'unione non perde nulla, ma un link rimosso da un lato torna                                        |
+| Riga malformata                      | scartata, la sync continua                                                                                               |
 
 Un solo processo fa git: **`git-sync-rs`** (commit, fetch, rebase, push). `mem-sync` legge `origin/main` in sola lettura e scrive solo il proprio file: nessun `fetch`, `commit`, `pull` o `push`. Il lock è in `$TMPDIR`, mai nel repo.
 
 ## Cosa è cross-compatibile
 
-| Elemento | Percorso | Chi lo legge |
-|---|---|---|
-| Skill | `skills/<id>/SKILL.md` | opencode, Codex e Cursor da `~/.agents/skills/`; Claude Code e Copilot da una cartella propria |
+| Elemento | Percorso               | Chi lo legge                                                                                   |
+| -------- | ---------------------- | ---------------------------------------------------------------------------------------------- |
+| Skill    | `skills/<id>/SKILL.md` | opencode, Codex e Cursor da `~/.agents/skills/`; Claude Code e Copilot da una cartella propria |
 
 Lo standard è [Agent Skills](https://agentskills.io/specification): frontmatter con `name` (kebab-case, uguale al nome della cartella) e `description` che spiega **quando** usare la skill.
 
@@ -96,9 +98,9 @@ inizializzare la memoria di progetto su un `.agents` symlinkato.
 
 ```bash
 python3 validate-skill.py
-python3 tools/tests/test_mem_sync.py -v   # 37 test: fusione L2, audit, merge union della L1
-python3 tools/tests/test_worker_partitions.py -v  # 20 test: gate di indipendenza dei worker
-~/.agents/tools/mem-sync audit            # coerenza DB <-> specchi <-> L1, exit 1 se rotta
+python3 tools/tests/test_mem_sync.py -v          # 37 test: fusione L2, audit, merge union della L1
+python3 tools/tests/test_worker_partitions.py -v # 20 test: gate di indipendenza dei worker
+~/.agents/tools/mem-sync audit                   # coerenza DB <-> specchi <-> L1, exit 1 se rotta
 ```
 
 `worker-partitions` ha la sua sezione qui sotto. `validate-skill.py` controlla `SKILL.md`, frontmatter, coerenza `name`/cartella, link relativi e path di altre macchine.
@@ -115,22 +117,22 @@ Gira da solo una volta a settimana: `mem-sync-audit.timer` (systemd utente, lune
 
 Il gate è in due tempi: `check` prima di lanciare i worker, `verify` sui file cambiati dopo.
 
-| Comando | Cosa fa | Exit |
-| --- | --- | --- |
-| `worker-partitions check <manifest.tsv> [--root DIR]` | risolve i pattern, cerca file condivisi, pattern sovrapposti e riferimenti statici fra contesti | `0` indipendenti; `1` conflitto; `2` manifest/uso |
-| `worker-partitions verify <manifest.tsv> --changed [FILE ...] [--root DIR]` | ogni path cambiato (argomenti o stdin) deve stare in una sola partizione | `0` ok; `1` fuori partizione o conteso |
+| Comando                                                                     | Cosa fa                                                                                         | Exit                                              |
+| --------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| `worker-partitions check <manifest.tsv> [--root DIR]`                       | risolve i pattern, cerca file condivisi, pattern sovrapposti e riferimenti statici fra contesti | `0` indipendenti; `1` conflitto; `2` manifest/uso |
+| `worker-partitions verify <manifest.tsv> --changed [FILE ...] [--root DIR]` | ogni path cambiato (argomenti o stdin) deve stare in una sola partizione                        | `0` ok; `1` fuori partizione o conteso            |
 
 Il manifest sono righe `<contesto>\t<pattern>[\t<comando test>]`: commenti `#` e righe vuote ignorati, un contesto può comparire su più righe. Il contesto `builder` elenca i file che il padre scrive mentre i worker lavorano, così anche il padre entra nel controllo. I pattern sono relativi alla radice, con `*`, `?`, `[...]` e `**`; `src/a/**` copre `src/a` e tutto sotto.
 
 Cosa conta come conflitto in `check`:
 
-| Controllo | Esempio |
-| --- | --- |
-| file condiviso | `C1` e `C2` risolvono entrambi `src/a/x.py` |
-| pattern sovrapposti | `src/**` contro `src/b/**` |
-| dipendenza statica | `C1` importa `C2`: Python `from`/`import` (relativi e assoluti per suffisso), JS/TS relativi, `source` shell, `#include`, import Go, `mod`/`use` Rust |
-| menzione letterale | un doc o un config di `C1` cita il path di un file di `C2` |
-| pattern vuoto | il glob non risolve nessun file: errore `2`, non un contesto vuoto |
+| Controllo           | Esempio                                                                                                                                               |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| file condiviso      | `C1` e `C2` risolvono entrambi `src/a/x.py`                                                                                                           |
+| pattern sovrapposti | `src/**` contro `src/b/**`                                                                                                                            |
+| dipendenza statica  | `C1` importa `C2`: Python `from`/`import` (relativi e assoluti per suffisso), JS/TS relativi, `source` shell, `#include`, import Go, `mod`/`use` Rust |
+| menzione letterale  | un doc o un config di `C1` cita il path di un file di `C2`                                                                                            |
+| pattern vuoto       | il glob non risolve nessun file: errore `2`, non un contesto vuoto                                                                                    |
 
 La lista dei file viene da `git ls-files -co --exclude-standard` quando la radice è la radice di un repo git; altrimenti `os.walk` saltando `.git`, `node_modules`, `__pycache__`, `.venv`.
 
@@ -142,23 +144,35 @@ Regole d'uso in `builder` (profilo agente, `~/.config/opencode/agents/builder.md
 
 20 test: `python3 tools/tests/test_worker_partitions.py -v` (sandbox in `/tmp/opencode`; copre manifest, indipendenza, conflitti, contesto `builder`, `verify` da argomenti e da stdin).
 
+## Tastiere Karabiner (karabiner-keyboards-sync)
+
+Karabiner-Elements ignora i dispositivi che si presentano come tastiera **e** pointing device se hanno identità Apple (`device_utility.hpp`: `is_pointing_device && is_apple && !ignore_configured`), e ignora di default anche tastiere che dichiarano consumer o game pad (`profile.hpp`: `make_device_ignore_default_value`). L'override vive solo nella voce esatta di `profiles[].devices` (`device_identifiers::operator==`, nessuna wildcard), quindi una configurazione statica non copre tastiere future.
+
+`tools/karabiner-keyboards-sync` chiude il buco a runtime: ogni giro legge `karabiner_cli --list-connected-devices` e aggiunge al profilo selezionato di `~/.config/karabiner/karabiner.json` la voce `{"identifiers": ..., "ignore": false, "manipulate_caps_lock_led": true}` per ogni tastiera non virtuale che dichiara pointing device, consumer o game pad. Le voci proprie si tolgono alla disconnessione (stato in `~/.local/state/karabiner-keyboards-sync/state.json`); quelle modificate a mano restano.
+
+| Macchina | Scheduler                                              | Cadenza | Log                                           |
+| -------- | ------------------------------------------------------ | ------- | --------------------------------------------- |
+| macOS    | `com.user.karabiner-keyboards-sync` (launchd, chezmoi) | 10 s    | `~/Library/Logs/karabiner-keyboards-sync.out` |
+
+Karabiner ricarica il file da solo e acquisisce il dispositivo; niente riavvii. Verifica: `python3 tools/tests/test_karabiner_keyboards_sync.py -v` (19 test), oppure `tools/karabiner-keyboards-sync --dry-run`.
+
 ## Guardia credenziali opencode
 
 `tools/opencode-cred-guard` esiste per un guasto di OpenCode 2.4.5: la tabella `credential` di `~/.local/share/opencode/opencode.db` deve contenere `value` come JSON **su una riga**. Un valore indentato manda in 500 `/api/model`, `/api/provider` e `/api/integration`, nessun plugin provider si carica e `opencode models` risponde `UnexpectedStatus: 500` (visto il 2026-12-07 su macOS, scritto dal refresh OAuth del MCP datadog).
 
 La difesa sta in due pezzi, in quest'ordine di importanza.
 
-| Livello | Cosa | Quando agisce |
-| --- | --- | --- |
-| Trigger SQL `credential_compact_ins` / `credential_compact_upd` | `json(NEW.value)` sulla stessa scrittura, se `json_valid` e c'è un a capo | a ogni INSERT/UPDATE: la riga multi-linea non esiste mai |
-| Guardia `tools/opencode-cred-guard` | compatta le righe esistenti con `json()`, ricrea i trigger se una migrazione li ha persi, riavvia il servizio solo se dopo la riparazione `opencode models` fallisce ancora | ogni minuto |
+| Livello                                                         | Cosa                                                                                                                                                                        | Quando agisce                                            |
+| --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| Trigger SQL `credential_compact_ins` / `credential_compact_upd` | `json(NEW.value)` sulla stessa scrittura, se `json_valid` e c'è un a capo                                                                                                   | a ogni INSERT/UPDATE: la riga multi-linea non esiste mai |
+| Guardia `tools/opencode-cred-guard`                             | compatta le righe esistenti con `json()`, ricrea i trigger se una migrazione li ha persi, riavvia il servizio solo se dopo la riparazione `opencode models` fallisce ancora | ogni minuto                                              |
 
 Il guard tiene un solo backup `opencode.db.bak-guard` (stato precedente alla riparazione) e non stampa nulla quando non ha niente da fare.
 
-| Macchina | Scheduler | Cadenza | Log |
-| --- | --- | --- | --- |
-| Linux | `opencode-cred-guard.timer` (systemd utente) | 1 min | journal utente |
-| macOS | `com.user.opencode-cred-guard` (launchd) | 60 s | `~/Library/Logs/opencode-cred-guard.out` |
+| Macchina | Scheduler                                    | Cadenza | Log                                      |
+| -------- | -------------------------------------------- | ------- | ---------------------------------------- |
+| Linux    | `opencode-cred-guard.timer` (systemd utente) | 1 min   | journal utente                           |
+| macOS    | `com.user.opencode-cred-guard` (launchd)     | 60 s    | `~/Library/Logs/opencode-cred-guard.out` |
 
 Verifica senza toccare i dati veri: copia il DB, rompi una credenziale, punta `OPENCODE_DB` alla copia ed esegui il guard con `--dry-run` e poi senza. `--dry-run` elenca soltanto le credenziali da compattare.
 
