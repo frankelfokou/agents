@@ -443,3 +443,4 @@
 2026-12-23 11:45 [devel/report] checkpoint: no observations logged — barre-spessore-tema-scuro (barre 6/4/2 px + gap 1 px per tema scuro, nota aggiornata, 144 test verdi, archiviato): nessuna correzione utente né skill da aggiornare
 2026-12-23 16:20 [devel/report] checkpoint: no observations logged — sync locale del testo dashboard [Insurance] Volumi di BU PosteVita in pvreport/components.py (era solo in report_unico.py), 144 test verdi, parità HTML confermata: nessuna correzione utente né skill da aggiornare
 2026-12-23 16:18 [Default_Opencode_Project] no observations — richiesta utente: tasto Stamp (print_screen) → selezione area screenshoot (Cmd+Shift+4) in karabiner.json, reload verificato; nessuna correzione di skill
+2026-12-23 16:30 [devel/report] checkpoint: no observations logged — link masthead ristretto a [Insurance] Volumi di BU PosteVita (parola dashboard fuori dall anchor) in components.py + report_unico.py, 136 test verdi, parità HTML ok
