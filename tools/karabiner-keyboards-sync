@@ -40,6 +40,11 @@ Uso:
 
 Exit: 0 anche quando non c'e' nulla da fare o Karabiner non risponde; 1 solo
 su errore di scrittura di configurazione o stato.
+
+Solo macOS: Karabiner-Elements esiste solo su macOS. Su Linux (o altro OS) il
+tool esce subito con 0 senza leggere ne' scrivere nulla, cosi' che lo stesso
+file condiviso in ~/.agents/tools resti valido solo sulla macchina Apple; il
+LaunchAgent e' installato solo da chezmoi su darwin.
 """
 
 from __future__ import annotations
@@ -231,6 +236,11 @@ def run(cli: Path, config_path: Path, state_path: Path, dry_run: bool = False) -
         lock.close()
 
 
+def supported_platform() -> bool:
+    """Karabiner-Elements esiste solo su macOS."""
+    return sys.platform == "darwin"
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Allinea profiles[].devices di Karabiner per ogni tastiera collegata.")
     ap.add_argument("--dry-run", action="store_true", help="mostra le modifiche senza scrivere")
@@ -238,6 +248,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--config", default=str(KARABINER_JSON), help="percorso di karabiner.json")
     ap.add_argument("--state", default=str(STATE_JSON), help="percorso del file di stato")
     args = ap.parse_args(argv)
+    if not supported_platform():
+        print("karabiner-keyboards-sync: solo macOS, nessuna azione", file=sys.stderr)
+        return 0
     return run(Path(args.cli), Path(args.config), Path(args.state), dry_run=args.dry_run)
 
 
