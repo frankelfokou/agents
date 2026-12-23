@@ -431,3 +431,4 @@
 2026-12-23 09:40 [Default_Opencode_Project] no observations — aggiunti 2 manipolatori Win+Ctrl+Left/Right in karabiner.json (T0), reload verificato su core_service.log
 2026-12-23 09:52 [Default_Opencode_Project] checkpoint: no observations logged — karabiner-keyboards-sync + LaunchAgent chezmoi (T2/T3? automazione sistema): fatti documentati in README/annesso/memoria L2+L1, nessuna correzione utente né skill da aggiornare
 2026-12-23 09:55 [Default_Opencode_Project] no observations — domanda utente: scorciatoia Mission Control; risposta diagnostica (plist symbolic hotkeys 32 = F9, fnState=1), nessun cambiamento
+2026-12-23 10:00 loaded task-observer — 0 open observations
