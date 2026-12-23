@@ -143,14 +143,14 @@
       "updatedAt": "2026-12-11T19:07:11.443Z"
     },
     "task-observer": {
-      "commit": "bd8c7987728da405f5129de8c07b943f68155fc8",
+      "commit": "dc737c8bc563b3752044f3192075a2a4a0c58457",
       "installedAt": "2026-12-11T18:27:41.773Z",
-      "skillFolderHash": "27df4dbe13c97591fdea6d10e228f0e91d3c3da3",
+      "skillFolderHash": "d3d17ffbb252d9531c28ca31a3f023a2297d071f",
       "skillPath": "skills/task-observer/SKILL.md",
       "source": "rebelytics/one-skill-to-rule-them-all",
       "sourceType": "github",
       "sourceUrl": "https://github.com/rebelytics/one-skill-to-rule-them-all.git",
-      "updatedAt": "2026-12-19T14:55:02.034Z"
+      "updatedAt": "2026-12-23T23:17:19.679Z"
     },
     "test-driven-development": {
       "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
@@ -163,14 +163,14 @@
       "updatedAt": "2026-12-11T20:49:22.119Z"
     },
     "understand": {
-      "commit": "3fcd42f741650d8851f74d4b83cf9962a8d50e67",
+      "commit": "865ea118445ac0455f96ad2b2af037663e428c1b",
       "installedAt": "2026-12-11T20:21:12.676Z",
-      "skillFolderHash": "24a04271390b0f36648aa4cb033ff36fe6a59e7f",
+      "skillFolderHash": "7b4be32631fd067ce6fc57d7cc92b8b2ab0ba5f6",
       "skillPath": "understand-anything-plugin/skills/understand/SKILL.md",
       "source": "Egonex-AI/Understand-Anything",
       "sourceType": "github",
       "sourceUrl": "https://github.com/Egonex-AI/Understand-Anything.git",
-      "updatedAt": "2026-12-21T19:01:09.780Z"
+      "updatedAt": "2026-12-23T23:17:19.753Z"
     },
     "understand-chat": {
       "commit": "2725787e5aa0e0a403211d26462c9d2e09428577",
