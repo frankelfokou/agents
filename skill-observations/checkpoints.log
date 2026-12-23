@@ -478,3 +478,4 @@
 2026-12-23 22:07:07 [sync-doctor] checkpoints: none logged (0 osservazioni, 0 correzioni utente, 0 incidenti) — task RED Mac offline diagnosticato ed escalato
 2026-12-24 00:15 loaded task-observer — 0 open observations
 2026-12-24 00:15 [health] session-start scan: files=18 parsed=18 principles=13
+2026-12-24 00:29:46 [health] checkpoint: none logged (0 open observations; no skill friction)
