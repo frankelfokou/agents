@@ -223,11 +223,11 @@ class PlatformTest(unittest.TestCase):
                 "--state", str(self.state)]
 
     def test_su_linux_non_fa_nulla(self):
-        self.assertFalse(kks.supported_platform() and sys.platform != "linux")
         before = self.config.read_text()
         err = io.StringIO()
         with mock.patch.object(sys, "platform", "linux"), \
                 contextlib.redirect_stderr(err):
+            self.assertFalse(kks.supported_platform())
             rc = kks.main(self.args())
         self.assertEqual(rc, 0)
         self.assertEqual(self.config.read_text(), before)
