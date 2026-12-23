@@ -100,7 +100,7 @@ inizializzare la memoria di progetto su un `.agents` symlinkato.
 python3 validate-skill.py
 python3 tools/tests/test_mem_sync.py -v                 # 37 test: fusione L2, audit, merge union della L1
 python3 tools/tests/test_worker_partitions.py -v        # 20 test: gate di indipendenza dei worker
-python3 tools/tests/test_karabiner_keyboards_sync.py -v # 19 test: sync tastiere Karabiner
+python3 tools/tests/test_karabiner_keyboards_sync.py -v # 21 test: sync tastiere Karabiner (guardia piattaforma inclusa)
 ~/.agents/tools/mem-sync audit                          # coerenza DB <-> specchi <-> L1, exit 1 se rotta
 ```
 
@@ -155,7 +155,9 @@ Karabiner-Elements ignora i dispositivi che si presentano come tastiera **e** po
 | -------- | ------------------------------------------------------ | ------- | --------------------------------------------- |
 | macOS    | `com.user.karabiner-keyboards-sync` (launchd, chezmoi) | 10 s    | `~/Library/Logs/karabiner-keyboards-sync.out` |
 
-Karabiner ricarica il file da solo e acquisisce il dispositivo; niente riavvii. Verifica: `python3 tools/tests/test_karabiner_keyboards_sync.py -v` (19 test), oppure `tools/karabiner-keyboards-sync --dry-run`.
+Solo macOS: Karabiner-Elements esiste solo lì. Su Linux lo strumento esce subito con 0 (`sys.platform != "darwin"`, niente letture né scritture), il plist non viene applicato perché `.chezmoiignore` ignora `Library/**`, lo script `run_onchange` è un `exit 0` e nessuno scheduler lo invoca. Lo strumento e questa documentazione vivono in `~/.agents` e restano condivisi su entrambe le macchine via git.
+
+Karabiner ricarica il file da solo e acquisisce il dispositivo; niente riavvii. Verifica: `python3 tools/tests/test_karabiner_keyboards_sync.py -v` (21 test), oppure `tools/karabiner-keyboards-sync --dry-run`.
 
 ## Guardia credenziali opencode
 
