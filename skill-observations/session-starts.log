@@ -183,3 +183,4 @@
 2026-12-23 21:28 [Defaul_Opencode_Project] session start 4-5: activation=present-in-global-AGENTS.md concurrency=ok
 2026-12-23 22:01 [Defaul_Opencode_Project] session start: 1 storage=ok 2 scan=files 18 parsed 18 3 review=last 2026-12-21, marker completed 2026-12-21 6 staged=manifest 99 lines, 3 dirs 7 log=18 entries 4 stamp=not compared (no activation file named); 4-5 appended by the session
 2026-12-24 00:15 [health] session start: 1 storage=ok 2 scan=files 18 parsed 18 3 review=last 2026-12-21, marker completed 2026-12-21 6 staged=manifest 99 lines, 3 dirs 7 log=18 entries 4 stamp=not compared (no activation file named); 4-5 appended by the session
+2026-12-24 00:15:39 [health] session start 4-5: activation=block-in-AGENTS.md concurrency=per-file-observations
