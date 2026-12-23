@@ -460,3 +460,4 @@
 2026-12-23 17:41 loaded task-observer — 0 open observations
 2026-12-23 17:41 [Defaul_Opencode_Project] session-start scan: files=18 parsed=18 principles=13
 2026-12-23 17:41 [Defaul_Opencode_Project] workspace: created=none
+2026-12-23 17:45 checkpoint: none logged — conferma utente che l'estensione funziona (esito del fix, non osservazione di skill); trappola OpenChamber CLI registrata in memoria L2 a430714f77f1d979
