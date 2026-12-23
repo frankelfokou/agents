@@ -1,0 +1,245 @@
+#!/usr/bin/env python3
+"""karabiner-keyboards-sync - tiene valide le impostazioni di Karabiner per
+ogni tastiera che si collega, senza voci legate a un modello specifico.
+
+Perche' serve
+-------------
+Karabiner ignora di default un dispositivo che si presenta come tastiera E
+pointing device (con identita' Apple: vendor 0x05ac / 0x004c, built-in o nome
+"Apple Internal ...") ed anche game pad, consumer e i token YubiKey: e' il
+safeguard di device_utility.hpp (`determine_should_ignore_device`) e di
+profile.hpp (`make_device_ignore_default_value`). L'unico modo perche' un
+dispositivo cosi' venga acquisito e' una voce esplicita in
+`profiles[].devices` con `"ignore": false`, e le voci sono confrontate per
+identita' ESATTA (`device_identifiers::operator==`: vendor_id, product_id,
+is_keyboard, is_pointing_device, is_game_pad, is_consumer, is_virtual_device,
+device_address, location_id, serial_number, transport). Niente wildcard:
+una configurazione statica non puo' coprire una tastiera che non esiste
+ancora.
+
+Cosa fa
+-------
+Legge i dispositivi collegati con `karabiner_cli --list-connected-devices` e
+per ogni dispositivo NON virtuale che e' tastiera e dichiara anche
+pointing_device / consumer / game_pad (le classi che Karabiner ignorerebbe
+di default) aggiunge al profilo selezionato di karabiner.json:
+
+    {"identifiers": <identifiers del dispositivo>,
+     "ignore": false,
+     "manipulate_caps_lock_led": true}
+
+Le voci aggiunte QUI sono tracciate in
+~/.local/state/karabiner-keyboards-sync/state.json e rimosse quando il
+dispositivo non e' piu' collegato, ma solo se nessuno le ha modificate. Le
+voci configurate a mano restano intatte. Karabiner ricarica karabiner.json da
+solo quando il file cambia e acquisisce il dispositivo senza riavvii.
+
+Uso:
+    karabiner-keyboards-sync            applica un giro
+    karabiner-keyboards-sync --dry-run  cosa farebbe, senza scrivere
+
+Exit: 0 anche quando non c'e' nulla da fare o Karabiner non risponde; 1 solo
+su errore di scrittura di configurazione o stato.
+"""
+
+from __future__ import annotations
+
+import argparse
+import fcntl
+import json
+import os
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+KARABINER_CLI = Path("/Applications/Karabiner-Elements.app/Contents/Helpers/karabiner_cli")
+KARABINER_JSON = Path.home() / ".config/karabiner/karabiner.json"
+STATE_DIR = Path.home() / ".local/state/karabiner-keyboards-sync"
+STATE_JSON = STATE_DIR / "state.json"
+
+# Le classi che Karabiner ignora di default per un device (oltre al caso
+# Apple+pointing). Basta una di queste perche' la tastiera abbia bisogno di
+# una voce esplicita con ignore=false.
+_SPECIAL_FLAGS = ("is_pointing_device", "is_consumer", "is_game_pad")
+
+# Campi di device_identifiers confrontati da operator==, con i default usati
+# da make_device_identifiers quando il JSON li omette.
+_IDENTIFIER_DEFAULTS = {
+    "vendor_id": 0,
+    "product_id": 0,
+    "is_keyboard": False,
+    "is_pointing_device": False,
+    "is_game_pad": False,
+    "is_consumer": False,
+    "is_virtual_device": False,
+    "device_address": "",
+    "location_id": 0,
+    "serial_number": "",
+    "transport": "",
+}
+
+_OWN_KEYS = {"identifiers", "ignore", "manipulate_caps_lock_led"}
+
+
+def norm_key(identifiers: dict | None) -> str:
+    """Chiave canonica di un identificatore, come lo confronta Karabiner."""
+    full = dict(_IDENTIFIER_DEFAULTS)
+    for key, value in (identifiers or {}).items():
+        if key in full:
+            full[key] = value
+    return json.dumps(full, sort_keys=True, separators=(",", ":"))
+
+
+def select_identifiers(devices: list) -> dict:
+    """Da --list-connected-devices al dict {chiave: identifiers} da coprire.
+
+    Selezione per capacita', non per modello: tastiera non virtuale che si
+    presenta anche come pointing device, consumer o game pad.
+    """
+    out: dict[str, dict] = {}
+    for d in devices or []:
+        di = d.get("device_identifiers") or {}
+        if not di.get("is_keyboard") or di.get("is_virtual_device"):
+            continue
+        if not any(di.get(flag) for flag in _SPECIAL_FLAGS):
+            continue
+        out[norm_key(di)] = di
+    return out
+
+
+def connected_identifiers(cli: Path = KARABINER_CLI) -> dict:
+    proc = subprocess.run([str(cli), "--list-connected-devices"],
+                          capture_output=True, text=True, timeout=15)
+    if proc.returncode != 0:
+        raise RuntimeError(f"karabiner_cli exit {proc.returncode}: {proc.stderr.strip()[:200]}")
+    return select_identifiers(json.loads(proc.stdout))
+
+
+def make_entry(identifiers: dict) -> dict:
+    return {
+        "identifiers": identifiers,
+        "ignore": False,
+        "manipulate_caps_lock_led": True,
+    }
+
+
+def is_ours(entry: dict) -> bool:
+    """Voce nella forma esatta scritta da questo tool, non modificata a mano."""
+    return (entry.get("ignore") is False and
+            entry.get("manipulate_caps_lock_led") is True and
+            set(entry) <= _OWN_KEYS)
+
+
+def plan(profile: dict, connected: dict, state: dict) -> tuple[list, list, dict]:
+    """Calcola le modifiche al profilo: (added, removed, new_state).
+
+    added/removed sono chiavi canoniche. new_state e' lo stato dei soli
+    device collegati (tutti quelli per cui vale la voce, siano nostri o
+    preesistenti: cosi' alla disconnessione si tolgono solo le voci nostre).
+    """
+    devices = profile.setdefault("devices", [])
+    by_key = {norm_key(d.get("identifiers")): d for d in devices}
+
+    added: list[str] = []
+    removed: list[str] = []
+    new_state: dict[str, dict] = {}
+
+    for key, identifiers in connected.items():
+        new_state[key] = identifiers
+        if key in by_key:
+            continue
+        entry = make_entry(identifiers)
+        devices.append(entry)
+        by_key[key] = entry
+        added.append(key)
+
+    for key in list(state):
+        if key in connected:
+            continue
+        entry = by_key.get(key)
+        if entry is not None and is_ours(entry):
+            devices.remove(entry)
+            del by_key[key]
+            removed.append(key)
+        # voce modificata a mano: resta e non e' piu' nostra
+
+    return added, removed, new_state
+
+
+def _load_json(path: Path, default):
+    try:
+        return json.loads(path.read_text())
+    except FileNotFoundError:
+        return default
+
+
+def _write_json_atomic(path: Path, data) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    data_text = json.dumps(data, indent=2, ensure_ascii=False)
+    fd, tmp = tempfile.mkstemp(dir=str(path.parent), prefix=f".{path.name}.")
+    try:
+        with os.fdopen(fd, "w") as f:
+            f.write(data_text)
+        try:
+            os.chmod(tmp, path.stat().st_mode & 0o7777)
+        except FileNotFoundError:
+            pass
+        os.replace(tmp, path)
+    except BaseException:
+        try:
+            os.unlink(tmp)
+        except FileNotFoundError:
+            pass
+        raise
+
+
+def run(cli: Path, config_path: Path, state_path: Path, dry_run: bool = False) -> int:
+    """Un giro: allinea profile.devices ai dispositivi collegati."""
+    try:
+        connected = connected_identifiers(cli)
+    except Exception as e:  # Karabiner non risponde: non e' un errore nostro
+        print(f"karabiner-keyboards-sync: salto: {e}", file=sys.stderr)
+        return 0
+
+    state_dir = state_path.parent
+    state_dir.mkdir(parents=True, exist_ok=True)
+    lock = open(state_dir / "lock", "w")
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        config = _load_json(config_path, None)
+        if config is None:
+            return 0
+        profile = next((p for p in (config.get("profiles") or []) if p.get("selected")), None)
+        if profile is None:
+            return 0
+
+        state = _load_json(state_path, {}) or {}
+        added, removed, new_state = plan(profile, connected, state)
+
+        if dry_run:
+            print(json.dumps({"added": added, "removed": removed}, indent=2))
+            return 0
+
+        if added or removed:
+            _write_json_atomic(config_path, config)
+            print(f"karabiner-keyboards-sync: aggiunte {len(added)}, rimosse {len(removed)}")
+        if new_state != state:
+            _write_json_atomic(state_path, new_state)
+        return 0
+    finally:
+        lock.close()
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description="Allinea profiles[].devices di Karabiner per ogni tastiera collegata.")
+    ap.add_argument("--dry-run", action="store_true", help="mostra le modifiche senza scrivere")
+    ap.add_argument("--cli", default=str(KARABINER_CLI), help="percorso di karabiner_cli")
+    ap.add_argument("--config", default=str(KARABINER_JSON), help="percorso di karabiner.json")
+    ap.add_argument("--state", default=str(STATE_JSON), help="percorso del file di stato")
+    args = ap.parse_args(argv)
+    return run(Path(args.cli), Path(args.config), Path(args.state), dry_run=args.dry_run)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
