@@ -425,3 +425,5 @@
 2026-12-23 09:01 loaded task-observer — 0 open observations
 2026-12-23 09:02 [sync-doctor] none logged — nessuna correzione utente né frizione di skill; il RED Mac-ssh è trappola già nota (mem b21a0a71f830b2f4, sleep lid-closed), nessuna trappola nuova da registrare
 2026-12-23 09:30 loaded task-observer — 0 open observations
+2026-12-23 09:36 [Default_Opencode_Project] session-start scan: files=18 parsed=18 principles=13
+2026-12-23 09:36 [Default_Opencode_Project] checkpoint: no observations logged — Karabiner BT keyboard fix is a machine gotcha, written to global memory L2, not a skill observation.
