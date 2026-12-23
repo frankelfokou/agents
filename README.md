@@ -98,9 +98,10 @@ inizializzare la memoria di progetto su un `.agents` symlinkato.
 
 ```bash
 python3 validate-skill.py
-python3 tools/tests/test_mem_sync.py -v          # 37 test: fusione L2, audit, merge union della L1
-python3 tools/tests/test_worker_partitions.py -v # 20 test: gate di indipendenza dei worker
-~/.agents/tools/mem-sync audit                   # coerenza DB <-> specchi <-> L1, exit 1 se rotta
+python3 tools/tests/test_mem_sync.py -v                 # 37 test: fusione L2, audit, merge union della L1
+python3 tools/tests/test_worker_partitions.py -v        # 20 test: gate di indipendenza dei worker
+python3 tools/tests/test_karabiner_keyboards_sync.py -v # 19 test: sync tastiere Karabiner
+~/.agents/tools/mem-sync audit                          # coerenza DB <-> specchi <-> L1, exit 1 se rotta
 ```
 
 `worker-partitions` ha la sua sezione qui sotto. `validate-skill.py` controlla `SKILL.md`, frontmatter, coerenza `name`/cartella, link relativi e path di altre macchine.
