@@ -7,11 +7,14 @@ Copre: filtro dei dispositivi (solo tastiere non virtuali con una classe che
 Karabiner ignora di default), chiave canonica, aggiunta della voce mancante,
 idempotenza, rimozione solo delle voci proprie alla disconnessione, voci
 modificate a mano lasciate intatte, dry-run senza scrittura, CLI che fallisce
-senza toccare nulla.
+senza toccare nulla, guardia di piattaforma (su Linux main() esce 0 senza
+scrivere).
 """
 from __future__ import annotations
 
+import contextlib
 import importlib.util
+import io
 import json
 import os
 import shutil
@@ -21,6 +24,7 @@ import tempfile
 import unittest
 from importlib.machinery import SourceFileLoader
 from pathlib import Path
+from unittest import mock
 
 TOOL = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                     "karabiner-keyboards-sync")
@@ -196,6 +200,48 @@ class RunTest(unittest.TestCase):
         self.config.write_text(json.dumps({"profiles": []}))
         self.assertEqual(kks.run(self.cli, self.config, self.state), 0)
         self.assertEqual(json.loads(self.config.read_text()), {"profiles": []})
+
+
+class PlatformTest(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(tempfile.mkdtemp(prefix="kks-"))
+        self.config = self.root / "karabiner.json"
+        self.state = self.root / "state.json"
+        self.cli = self.root / "fake-cli"
+        payload = json.dumps([device(THOCK)])
+        self.cli.write_text(f"#!/bin/sh\ncat <<'EOF'\n{payload}\nEOF\n")
+        os.chmod(self.cli, 0o755)
+        self.config.write_text(json.dumps({
+            "profiles": [{"name": "p", "selected": True, "devices": []}],
+        }))
+
+    def tearDown(self):
+        shutil.rmtree(self.root, ignore_errors=True)
+
+    def args(self):
+        return ["--cli", str(self.cli), "--config", str(self.config),
+                "--state", str(self.state)]
+
+    def test_su_linux_non_fa_nulla(self):
+        self.assertFalse(kks.supported_platform() and sys.platform != "linux")
+        before = self.config.read_text()
+        err = io.StringIO()
+        with mock.patch.object(sys, "platform", "linux"), \
+                contextlib.redirect_stderr(err):
+            rc = kks.main(self.args())
+        self.assertEqual(rc, 0)
+        self.assertEqual(self.config.read_text(), before)
+        self.assertFalse(self.state.exists())
+        self.assertIn("solo macOS", err.getvalue())
+
+    def test_su_darwin_lavora(self):
+        with mock.patch.object(sys, "platform", "darwin"):
+            self.assertTrue(kks.supported_platform())
+            rc = kks.main(self.args())
+        self.assertEqual(rc, 0)
+        self.assertIn(kks.norm_key(THOCK), json.loads(self.state.read_text()))
+        cfg = json.loads(self.config.read_text())
+        self.assertEqual(cfg["profiles"][0]["devices"], [kks.make_entry(THOCK)])
 
 
 if __name__ == "__main__":
