@@ -10,7 +10,8 @@
 #      il log è error-only, un log muto è sano e vale solo NOTE), non
 #      indietro rispetto a origin/main;
 #   2. da Linux (hub): stessi controlli sul Mac via ssh (stallo del Mac =
-#      memoria L1 indietro = il sintomo del 2026-12-11);
+#      memoria L1 indietro = il sintomo del 2026-12-11); Mac non raggiungibile
+#      = offline transitorio (NOTE, sync riparte da sola), RED solo su stallo;
 #   3. Syncthing chezmoi-sync: processo vivo, cartella non in pausa,
 #      nessun *sync-conflict* nel sorgente;
 #   4. mem-sync: `mem-sync audit` (progettato per questo, exit 1 = rotto);
@@ -189,6 +190,11 @@ case $BEHIND in
 esac
 
 # --- 2. Mac via ssh (solo dall'hub Linux) -----------------------------------
+# Mac non raggiungibile = laptop offline/sleep: stato transitorio, NON un
+# guasto. La sincronizzazione (git-sync-rs/Syncthing/mem-sync) riparte da sola
+# al ritorno online, quindi nessuna escalation né azione umana (correzione
+# utente 2026-12-25). Il RED vero è solo quando il Mac è raggiungibile MA in
+# stallo (branch git-sync/* o indietro rispetto a origin/main): quello sì.
 if [ "$(uname -s)" = "Linux" ]; then
   REMOTE_OUT=$(ssh -o RemoteCommand=none -o ConnectTimeout=8 -o BatchMode=yes "$REMOTE_HOST" \
     'printf "%s|%s\n" "$(git -C ~/.agents branch --show-current 2>/dev/null)" "$(git -C ~/.agents rev-list --count HEAD..origin/main 2>/dev/null)"' 2>/dev/null)
