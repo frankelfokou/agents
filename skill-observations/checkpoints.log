@@ -512,3 +512,4 @@
 2026-12-25 15:03 loaded task-observer — 0 open observations
 2026-12-25 15:03 [Defaul_Opencode_Project] session-start scan: files=18 parsed=18 principles=13
 2026-12-25 15:06 [sync-doctor headless] checkpoint: none logged — nessuna osservazione/trappola nuova (RED Mac = trappola nota mem b21a0a71f830b2f4, 6a ricorrenza)
+2026-12-25 15:18 [sync-doctor policy-fix] none logged — correzione utente 'Mac offline non è escalation' è policy di un'automazione (catturata in mem L1 6c548adb08583800 + script), non un'osservazione di metodologia/skill
