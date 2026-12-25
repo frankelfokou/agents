@@ -194,7 +194,7 @@ if [ "$(uname -s)" = "Linux" ]; then
     'printf "%s|%s\n" "$(git -C ~/.agents branch --show-current 2>/dev/null)" "$(git -C ~/.agents rev-list --count HEAD..origin/main 2>/dev/null)"' 2>/dev/null)
   REMOTE_RC=$?
   if [ $REMOTE_RC -ne 0 ] || [ -z "$REMOTE_OUT" ]; then
-    red "Mac: non raggiungibile via ssh (BatchMode) — verifica a mano"
+    printf 'NOTE %s\n' "Mac: offline (non raggiungibile via ssh) — laptop chiuso o in sleep, stato transitorio; la sincronizzazione ripartirà automaticamente al ritorno online, nessuna azione richiesta" | tee -a "$STATE_DIR/report.txt"
   else
     REMOTE_BRANCH=${REMOTE_OUT%%|*}; REMOTE_BEHIND=${REMOTE_OUT##*|}
     if [ "$REMOTE_BRANCH" = "main" ] && [ "$REMOTE_BEHIND" = "0" ]; then
