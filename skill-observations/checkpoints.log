@@ -498,3 +498,4 @@
 2026-12-24 12:55 [devel/report] checkpoint: no observations logged — config-solo-dotenv (config solo .env, niente default né os.environ, errori con chiave+file, 149 test verdi, archiviato): nessuna correzione utente né skill da aggiornare
 2026-12-25 06:12 loaded task-observer — 0 open observations
 2026-12-25 06:12 [Defaul_Opencode_Project] session-start scan: files=18 parsed=18 principles=13
+2026-12-25 06:15 [sync-doctor] none logged — RED Mac-ssh = trap già nota mem b21a0a71f830b2f4 (sleep lid-closed, WoL inutile), nessuna correzione utente né incidente nuovo
