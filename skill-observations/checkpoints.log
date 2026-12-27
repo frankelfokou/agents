@@ -532,3 +532,4 @@
 2026-12-27 16:12 sync-doctor: logged obs 0032 (nmcli: tre letture diverse del DNS, una sola giusta) — target_file il tool dns-fallback, siblings: obs 0030/0031 (semantica check git-sync) e 0024 (check pause Syncthing) esclusi con lettura; guard superato con --not-a-restatement
 2026-12-27 16:32 loaded task-observer — 0 open observations
 2026-12-27 16:32 [health] session-start scan: files=6 parsed=6 principles=13
+2026-12-27 17:06 loaded task-observer — 0 open observations
