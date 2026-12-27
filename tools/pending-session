@@ -63,6 +63,51 @@ def open_decisions() -> list[tuple[str, str, str]]:
     return out
 
 
+def active_project_dir() -> str:
+    """Directory del progetto attivo nella GUI Rune, per creare la sessione lì.
+
+    La sidebar «Pinned» della GUI e' filtrata sul progetto attivo: una sessione
+    pinnata in un altro progetto resta in Recent e non appare in Pinned.
+    Si legge `lastProjectID` dalla tabella `state` del DB GUI (chiave `server`)
+    e si risolve il `directory` corrispondente in `~/.local/share/opencode/opencode.db`.
+    Se il DB non e' disponibile, si usa il progetto default dell'utente.
+    """
+    default = home_dir() / "Documents/Defaul_Opencode_Project"
+    if not default.is_dir():
+        default = home_dir() / "Documents/Default_Opencode_Project"
+    try:
+        import sqlite3
+
+        gui_db = home_dir() / ".local/share/rune-opencode.stable/opencode.sqlite"
+        cli_db = home_dir() / ".local/share/opencode/opencode.db"
+        if not (gui_db.exists() and cli_db.exists()):
+            return str(default)
+        g = sqlite3.connect(f"file:{gui_db}?mode=ro", uri=True, timeout=1)
+        try:
+            row = g.execute(
+                "SELECT value FROM state WHERE key='server'"
+            ).fetchone()
+        finally:
+            g.close()
+        if not row:
+            return str(default)
+        last = json.loads(row[0]).get("lastProjectID", {}).get("local", "")
+        if not last:
+            return str(default)
+        c = sqlite3.connect(f"file:{cli_db}?mode=ro", uri=True, timeout=1)
+        try:
+            crow = c.execute(
+                "SELECT directory FROM project WHERE id=?", (last,)
+            ).fetchone()
+        finally:
+            c.close()
+        if crow and Path(crow[0]).is_dir():
+            return crow[0]
+    except (OSError, ValueError, sqlite3.Error):
+        pass
+    return str(default)
+
+
 def flash_model() -> str:
     p = home_dir() / ".config/opencode/agents/builder.md"
     if p.exists():
