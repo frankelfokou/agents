@@ -124,7 +124,7 @@ def main(argv: list[str] | None = None) -> int:
         print("pending-session: nessuna decisione parked, nessuna sessione aperta")
         return 0
 
-    opencode = shutil.which("opencode") or str(HOME / ".local/bin/opencode")
+    opencode = shutil.which("opencode") or str(home_dir() / ".local/bin/opencode")
     if not Path(opencode).exists():
         print("pending-session: binario opencode non trovato", file=sys.stderr)
         return 0
