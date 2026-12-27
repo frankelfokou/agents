@@ -207,3 +207,4 @@
 2026-12-27 13:23:44 [health] session start 4-5: activation=block-in-AGENTS.md concurrency=per-file-observations
 2026-12-27 15:01 [Defaul_Opencode_Project] session start: 1 storage=ok 2 scan=files 4 parsed 4 3 review=last 2026-12-21, marker completed 2026-12-21 6 staged=manifest 99 lines, 3 dirs 7 log=4 entries 4 stamp=not compared (no activation file named); 4-5 appended by the session
 2026-12-27 16:32 [health] session start: 1 storage=ok 2 scan=files 6 parsed 6 3 review=last 2026-12-21, marker completed 2026-12-21 6 staged=manifest 99 lines, 3 dirs 7 log=6 entries 4 stamp=not compared (no activation file named); 4-5 appended by the session
+2026-12-27 18:09 [frankel] session start: 1 storage=ok 2 scan=files 6 parsed 6 3 review=last 2026-12-21, marker completed 2026-12-21 6 staged=manifest 107 lines, 3 dirs 7 log=6 entries 4 stamp=not compared (no activation file named); 4-5 appended by the session

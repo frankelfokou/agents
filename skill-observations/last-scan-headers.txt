@@ -1,7 +1,7 @@
 # 0011-dashboards-validator-pycache.md
 id: 11
 title: "dashboards: build artefact __pycache__ nella tree della skill falla il gate del validatore"
-status: parked
+status: actioned
 type: internal
 skill: [dashboards]
 proposes_skill: []
@@ -10,9 +10,9 @@ siblings_checked: "skill di casa verificate nella stessa run di review 2026-12-1
 area: "pulizia della tree della skill — artefatti build vs contenuto"
 date: 2026-12-11
 session_context: "Prima review completa delle osservazioni (fallback interattiva 2026-12-11): validatore eseguito sulle skill di casa"
-parked_until: "the user answers (sì/no): ripulire gli __pycache__ della classe artefatti build — dashboards e math-pdf-to-md (tree Linux, non verificabile da Mac) + docx e xlsx (tree Mac, trovati in questa run)? raccomandato sì — cache rigenerabile, nessun contenuto toccato"
-resolved:
-resolution:
+parked_until:
+resolved: 2026-12-27
+resolution: "dashboards: applied — rimossi i .pyc in dashboards/tiers/t3-streamlit/__pycache__ e installata prevenzione strutturale via run_onchange_after_no-pycache.sh.tmpl (no_pycache.pth nella user-site, sys.dont_write_bytecode=True), verificata su Linux 3.15 e Mac 3.14"
 reference: "skill-observations/reviews/2026-12-11/decision-list.md (sezione D4)"
 commands_verified: "run: python3 ~/.agents/skills/task-observer/scripts/validate-skill-bundle.py ~/.agents/skills/dashboards -> FAIL (build artefact tiers/t3-streamlit/__pycache__/wb.cpython-315.pyc); run: stesso comando su visuals, ui, skill-doctor -> OK (stessa run)"
 next_actor: "review"
@@ -22,7 +22,7 @@ escalated: "- 2026-12-11 pulizia dell'artefatto (rm della sola __pycache__, rige
 # 0012-math-pdf-pycache-artifact.md
 id: 12
 title: "math-pdf-to-md: build artefact __pycache__ nella tree falla il validatore (classe di 0011, due istanze su 19)"
-status: parked
+status: actioned
 type: internal
 skill: [math-pdf-to-md]
 proposes_skill: []
@@ -31,9 +31,9 @@ siblings_checked: "nessuna famiglia dichiarata per math-pdf-to-md (skill-familie
 area: "pulizia della tree della skill — artefatti build vs contenuto"
 date: 2026-12-11
 session_context: "Review schedulata (scheduled-autonomous): validatore eseguito sull'intera live set di casa (19 skill), non solo sulle 4 della run interattiva precedente"
-parked_until: "the user answers (sì/no): ripulire gli __pycache__ della classe artefatti build — dashboards e math-pdf-to-md (tree Linux, non verificabile da Mac) + docx e xlsx (tree Mac, trovati in questa run)? raccomandato sì — cache rigenerabile, nessun contenuto toccato"
-resolved:
-resolution:
+parked_until:
+resolved: 2026-12-27
+resolution: "math-pdf-to-md: applied — rimossi i .pyc in math-pdf-to-md/scripts/__pycache__ e installata prevenzione strutturale via no_pycache.pth nella user-site, verificata su entrambe le macchine"
 reference: "skill-observations/reviews/2026-12-11/REVIEW.md (sezione Log integrity); validatore rc 1 su scripts/__pycache__/figures.cpython-315.pyc"
 commands_verified: "run: python3 validate-skill-bundle.py ~/.agents/skills/math-pdf-to-md -> FAIL rc 1 (build artefact scripts/__pycache__/figures.cpython-315.pyc); stessa run — 16/19 skill di casa OK, dashboards FAIL (0011), diagrams FAIL (citazione, staged in questa run)"
 next_actor: "review"
@@ -43,7 +43,7 @@ escalated: "- 2026-12-11 scelta binaria (cluster con 0011) — ripulire i __pyca
 # 0016-presentation-skill-pycache-artifact.md
 id: 16
 title: "presentation-skill: __pycache__ nella tree — terza istanza della classe 0011/0012 (5 pyc)"
-status: parked
+status: actioned
 type: internal
 skill: [presentation-skill]
 proposes_skill: []
@@ -52,9 +52,9 @@ siblings_checked: "classe __pycache__ gia clusterizzata: 0011 dashboards (cat. a
 area: "pulizia della tree della skill — artefatti build vs contenuto"
 date: 2026-12-14
 session_context: "Review schedulata 2026-12-14 (scheduled-autonomous): validatore su tutta la live set, sweep superset oltre le sole category-a"
-parked_until: "the user answers: ripulire i __pycache__ da dashboards, math-pdf-to-md e presentation-skill? raccomandato si (cache rigenerabile, nessun contenuto toccato)"
-resolved:
-resolution:
+parked_until:
+resolved: 2026-12-27
+resolution: "presentation-skill: applied — rimossi i 18 .pyc in presentation-skill/scripts/__pycache__ e installata prevenzione strutturale via no_pycache.pth nella user-site, verificata su entrambe le macchine"
 reference: "skill-observations/reviews/2026-12-14/REVIEW.md (Log integrity: validatore presentation-skill FAIL)"
 commands_verified: "run: python3 -B ~/.agents/skills/task-observer/scripts/validate-skill-bundle.py ~/.agents/skills/presentation-skill -> FAIL rc 1, 5 build artefact in scripts/__pycache__ (visual_review_receipt, visual_review, design_tokens, source_fidelity, render_cache — .cpython-315.pyc), run 2026-12-14"
 next_actor: "review"
