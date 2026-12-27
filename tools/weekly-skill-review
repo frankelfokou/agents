@@ -51,9 +51,12 @@ PROMPT=""
 if [ "$REASON" = ok ]; then PROMPT=$(cat "$PROMPT_FILE"); fi
 
 if [ "$REASON" = ok ]; then
-  MODEL=$(sed -n 's/^model:[[:space:]]*//p' "$HOME/.config/opencode/agents/planner.md" 2>/dev/null | head -1 | tr -d '[:space:]')
+  # Modello FLASH del giorno: il review di skill e' triage/classificazione,
+  # non architettura; usa builder.md (primo flash per indice qualita'/prezzo),
+  # aggiornato dall'autoswitch su entrambe le macchine.
+  MODEL=$(sed -n 's/^model:[[:space:]]*//p' "$HOME/.config/opencode/agents/builder.md" 2>/dev/null | head -1 | tr -d '[:space:]')
   [ -n "$MODEL" ] || {
-    printf '%s: modello pro del giorno non risolvibile (planner.md)\n' "$PROG" >&2
+    printf '%s: modello flash del giorno non risolvibile (builder.md)\n' "$PROG" >&2
     REASON=model-missing
   }
 fi
