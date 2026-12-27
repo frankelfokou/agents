@@ -19,6 +19,8 @@ import oci
 
 STATE_DIR = Path.home() / ".local" / "state" / "oci-capacity-retry"
 TERMINAL_STATES = {"SUCCEEDED", "FAILED", "CANCELED"}
+ACTIVE_STATES = {"ACCEPTED", "IN_PROGRESS"}
+NETWORK_ERRORS = (oci.exceptions.RequestException, OSError, TimeoutError)
 CAPACITY_MARKERS = ("out of host capacity", "outofhostcapacity", "internalerror", "500")
 RATE_LIMIT_MARKERS = ("too many requests", "429", "ratelimit")
 STOP = False
