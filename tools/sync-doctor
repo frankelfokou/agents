@@ -18,9 +18,10 @@
 #   5. chezmoi: conflitti assenti.
 #
 # Parte NON DETERMINISTICA (solo se RED, o con --force-agent):
-#   `opencode run` headless, modello PRO DEL GIORNO da
-#   ~/.local/state/opencode-model-autoswitch/last-classification.json
-#   (lo tiene aggiornato l'autoswitch alle 08:15). La sessione gira nel
+#   `opencode run` headless, modello FLASH DEL GIORNO da
+#   ~/.config/opencode/agents/builder.md (fallback: last-classification.json):
+#   la diagnosi e' lettura di log e comandi, non pianificazione, quindi usa
+#   il flash e non il pro. La sessione gira nel
 #   progetto default così carica la config di casa (memoria L1 con le
 #   trappole: gitleaks/git-sync). Guardie nel prompt: mai reset --hard né
 #   force-push; decisioni umane -> ESCALATION.md.
