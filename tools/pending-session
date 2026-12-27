@@ -388,8 +388,11 @@ def main(argv: list[str] | None = None) -> int:
         pinned_ok = pin_session(sid)
         if pinned_ok:
             print(
-                f"pending-session: sessione visibile e PINNATA '{title}' "
-                f"({len(decisions)} decisioni, id {sid})"
+                f"pending-session: sessione visibile '{title}' "
+                f"({len(decisions)} decisioni, id {sid}) — pin verificato nel DB "
+                "(TUI e GUI Rune). Nota: la sidebar Pinned della GUI 2.6.7 puo' "
+                "richiedere un click di Pin/Unpin sulla riga per aggiornare la "
+                "renderizzazione in memoria"
             )
         else:
             print(
