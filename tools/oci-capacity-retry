@@ -134,16 +134,26 @@ def main():
     while not STOP and time.monotonic() < deadline:
         attempt += 1
         try:
-            job = submit_apply(rm, stack)
+            pending = active_job(rm, compartment_id, stack.id)
+            if pending:
+                job = pending
+                logging.info("attempt %d: job %s gia' attivo, attesa conclusione", attempt, job.display_name)
+            else:
+                job = submit_apply(rm, stack)
+                logging.info("attempt %d: job %s avviato (%s)", attempt, job.display_name, job.id)
+            state, log_text = wait_job(rm, job.id, args.poll)
         except oci.exceptions.ServiceError as e:
-            if e.status == 429:
+            if e.status == 429 or e.status >= 500:
                 delay = max(args.interval, 300)
-                logging.warning("attempt %d: HTTP 429 sul tenancy, attesa %ds", attempt, delay)
+                logging.warning("attempt %d: HTTP %s dal tenancy, attesa %ds", attempt, e.status, delay)
                 time.sleep(delay)
                 continue
             raise
-        logging.info("attempt %d: job %s avviato (%s)", attempt, job.display_name, job.id)
-        state, log_text = wait_job(rm, job.id, args.poll)
+        except NETWORK_ERRORS as e:
+            delay = max(args.interval, 300)
+            logging.warning("attempt %d: rete/OCI non raggiungibile (%s), attesa %ds", attempt, type(e).__name__, delay)
+            time.sleep(delay)
+            continue
         if state == "SUCCEEDED":
             inst = find_instance(comp, compartment_id, args.instance)
             if inst:
