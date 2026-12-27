@@ -253,7 +253,7 @@ class SyncDoctorCase(unittest.TestCase):
         risolto. Devono restare distinguibili: e' la differenza fra "non
         guardare" e "guardare, non c'e' piu' niente".
         """
-        self.write_sync_log(60, "git fetch origin main")
+        self.write_sync_log(30, "git fetch origin main")
         old = self.run_doctor(SIM_FETCH_RC="0", SIM_BEHIND="0")
         self.assertIn("blip recuperati", old.stdout)
         self.assertNotIn("gia' risolto", old.stdout)
