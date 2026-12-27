@@ -145,5 +145,15 @@ if ! printf '%s\n' "$TODAY" > "$OBS/last-review-date.txt" 2>>"$LOG"; then
   printf '%s %s: last-review-date non scrivibile\n' "$(stamp)" "$PROG" >> "$LOG" 2>/dev/null || true
   exit 1
 fi
+# Se restano osservazioni parked in attesa di una scelta utente, apre una
+# sessione OpenCode VISIBILE (non archiviata, titolo esplicito) così l'utente
+# la vede al prossimo avvio e la review schedulata non le seppellisce.
+# Il tool e' deterministiko e non aggiorna alcuno stato: se non ci sono
+# decisioni aperte esce 0 senza lanciare nulla.
+PENDING_HELPER="$HOME/.agents/tools/pending-session"
+if [ -x "$PENDING_HELPER" ]; then
+  "$PENDING_HELPER" --open >> "$LOG" 2>&1 || true
+fi
+
 printf '%s %s: completata rc=0 reason=ok\n' "$(stamp)" "$PROG" >> "$LOG"
 exit 0
