@@ -117,6 +117,84 @@ def flash_model() -> str:
     return ""
 
 
+def unpin_session_gui(session_id: str) -> str:
+    """Rimuove un ID dalla lista `navigation.pins` della GUI Rune.
+
+    Richiede GUI chiusa: a GUI aperta il DB e' in lock e lo stato in memoria
+    riscriverebbe comunque il valore. Restituisce "ok", "locked" o
+    "unavailable". Fa commit esplicito e ri-legge per verifica.
+    """
+    db = home_dir() / ".local/share/rune-opencode.stable/opencode.sqlite"
+    if not db.exists():
+        return "unavailable"
+    try:
+        import sqlite3
+
+        con = sqlite3.connect(str(db), timeout=2)
+        try:
+            row = con.execute(
+                "SELECT value FROM state WHERE name='opencode.global.dat' "
+                "AND key='navigation.pins'"
+            ).fetchone()
+            data = json.loads(row[0]) if row else {"items": [], "collapsed": {}}
+            expected = json.dumps(
+                {
+                    **data,
+                    "items": [
+                        i for i in data.get("items", [])
+                        if not (isinstance(i, dict) and i.get("sessionId") == session_id)
+                    ],
+                },
+                separators=(",", ":"),
+            )
+            cur = con.execute(
+                "UPDATE state SET value=?, updated_at=? "
+                "WHERE name='opencode.global.dat' AND key='navigation.pins'",
+                (expected, int(time.time() * 1000)),
+            )
+            if cur.rowcount != 1:
+                return "unavailable"
+            con.commit()
+            check = con.execute(
+                "SELECT value FROM state WHERE name='opencode.global.dat' "
+                "AND key='navigation.pins'"
+            ).fetchone()
+            if not check or check[0] != expected:
+                return "unavailable"
+        finally:
+            con.close()
+        return "ok"
+    except sqlite3.OperationalError as exc:
+        return "locked" if "locked" in str(exc).lower() else "unavailable"
+    except (OSError, ValueError, sqlite3.Error):
+        return "unavailable"
+
+
+def unpin_session(session_id: str) -> bool:
+    """Rimuove il pin da TUI e GUI. Richiede GUI chiusa per la GUI."""
+    state = os.environ.get("XDG_STATE_HOME") or str(home_dir() / ".local/state")
+    path = Path(state) / "opencode" / "session.json"
+    if path.exists():
+        try:
+            d = json.loads(path.read_text(encoding="utf-8") or "{}")
+            pinned = [x for x in d.get("pinned", []) if x != session_id]
+            path.write_text(json.dumps({"pinned": pinned}, indent=2) + "\n", encoding="utf-8")
+        except (OSError, json.JSONDecodeError) as exc:
+            print(f"pending-session: unpin TUI fallito: {exc}", file=sys.stderr)
+            return False
+    gui = unpin_session_gui(session_id)
+    if gui == "locked":
+        print(
+            "pending-session: GUI Rune aperta (DB in lock): chiudila, riesegui "
+            "--unpin e riaprila; lo stato in memoria riscriverebbe il DB",
+            file=sys.stderr,
+        )
+        return False
+    if gui == "ok":
+        print("pending-session: unpin verificato anche nel DB della GUI Rune", file=sys.stderr)
+    return True
+
+
 def pin_session_gui(session_id: str) -> str:
     """Pinna la sessione nella GUI Rune (SQLite), se il DB e' scrivibile.
 
