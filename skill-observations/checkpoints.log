@@ -523,3 +523,4 @@
 2026-12-27 00:12 [health] session-start scan: files=18 parsed=18 principles=13
 2026-12-27 03:26 loaded task-observer — 0 open observations
 2026-12-27 03:35:43 [health] checkpoint: none logged (0 open observations; causa confermata DoH Firefox Android)
+2026-12-27 03:47 [sync-doctor fix] logged 1 observation: id 30 "sync-doctor: la sonda d' non distingue il rosso genuino dal falso" — contro-fattuale verificata: alle 02:22:06Z il resolver era ancora down (ultimo fetch fallito 02:26:02Z), quindi la sonda 'git fetch' dal vivo di d' sarebbe fallita su 5/5 repo e il RED (genuino) sarebbe restato; d' filtra i falsi positivi, non i rossi veri, e il risparmio lo porta l'opzione a (resolver==default gateway, fatto nuovo del giorno). Nessuna correzione utente in sessione, nessun incidente metodologico oltre il permesso di scrittura negato al subagente planner (restituito come testo, riscritto dal builder: nessun workaround, nessuna deviazione dal protocollo).
