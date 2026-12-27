@@ -155,13 +155,19 @@ def pin_session(session_id: str) -> bool:
     gui = pin_session_gui(session_id)
     if gui == "locked":
         print(
-            "pending-session: la GUI Rune e' aperta e tiene il DB in lock: "
-            "il pin nella GUI va fatto dall'UI (pin/unpin) o a GUI chiusa "
-            "con `python3 ~/.agents/tools/pending-session --pin <sessionID>`",
+            "pending-session: ATTENZIONE — il pin TUI e' stato scritto ma la GUI "
+            "Rune e' aperta e tiene il DB in lock: il pin NON e' applicato alla "
+            "GUI. Fallo dall'UI (pin/unpin sulla riga Recent) oppure chiudi la "
+            "GUI ed esegui `python3 ~/.agents/tools/pending-session --pin <sessionID>` "
+            "prima di riaprirla",
             file=sys.stderr,
         )
-    elif gui == "ok":
-        print("pending-session: pin applicato anche alla GUI Rune", file=sys.stderr)
+        return False
+    if gui == "ok":
+        print("pending-session: pin verificato anche nel DB della GUI Rune", file=sys.stderr)
+    elif gui == "unavailable":
+        print("pending-session: DB GUI Rune assente o non aggiornabile", file=sys.stderr)
+        return False
     return True
 
 
