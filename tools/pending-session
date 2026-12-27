@@ -249,11 +249,19 @@ def main(argv: list[str] | None = None) -> int:
         if isinstance(obj, dict) and isinstance(obj.get("sessionID"), str):
             sid = obj["sessionID"]
     if sid:
-        pin_session(sid)
-        print(
-            f"pending-session: sessione visibile e PINNATA '{title}' "
-            f"({len(decisions)} decisioni, id {sid})"
-        )
+        pinned_ok = pin_session(sid)
+        if pinned_ok:
+            print(
+                f"pending-session: sessione visibile e PINNATA '{title}' "
+                f"({len(decisions)} decisioni, id {sid})"
+            )
+        else:
+            print(
+                f"pending-session: sessione visibile '{title}' "
+                f"(id {sid}) ma PIN NON VERIFICATO:
+                 vedi avviso sopra; non chiudere la GUI da uno script)",
+                file=sys.stderr,
+            )
     else:
         print(
             f"pending-session: sessione visibile aperta '{title}' "
