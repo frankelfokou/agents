@@ -521,3 +521,4 @@
 2026-12-26 23:09 [sync-doctor fix] none logged — nessuna osservazione task-observer creata: la trappola gitleaks (fingerprint per riga) è già trappola nota di sistema (mem:272d5d6be4e288e9) e il fatto nuovo è stato scritto in memoria L2/L1, non come osservazione di skill; nessuna correzione utente, nessun incidente metodologico
 2026-12-27 00:12 loaded task-observer — 0 open observations
 2026-12-27 00:12 [health] session-start scan: files=18 parsed=18 principles=13
+2026-12-27 03:26 loaded task-observer — 0 open observations
