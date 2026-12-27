@@ -81,7 +81,7 @@ def pin_session(session_id: str) -> bool:
     l'azione `session.pin.toggle` (ctrl+f) scrive esattamente questo file.
     Conserva i pin già presenti, è idempotente e non tocca il DB.
     """
-    state = os.environ.get("XDG_STATE_HOME") or str(HOME / ".local/state")
+    state = os.environ.get("XDG_STATE_HOME") or str(home_dir() / ".local/state")
     path = Path(state) / "opencode" / "session.json"
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
