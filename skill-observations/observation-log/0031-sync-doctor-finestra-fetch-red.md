@@ -1,7 +1,7 @@
 ---
 id: 31
 title: "sync-doctor: il check fetch-RED ha un orizzonte che non chiude: la finestra scivola, il rosso resta per sempre"
-status: open
+status: actioned
 type: internal
 skill: []
 proposes_skill: []
@@ -11,12 +11,12 @@ area: "finestra temporale del check git-sync fetch-RED in ~/.agents/tools/sync-d
 date: 2026-12-27
 session_context: "run RED=1 delle 15:01:08 (2026-12-27), 5a sessione sulla famiglia git-sync-dns; il RED era gia' auto-risolto al momento della diagnosi"
 parked_until:
-resolved:
-resolution:
+resolved: 2026-12-27
+resolution: "applied: ~/.agents/tools/sync-doctor righe 154-205 — la finestra temporale da sola non dichiara più lo stallo: il fetch/push RED richiede anche la sonda dal vivo (git fetch rc=0 e repo allineato). La sonda è calcolata una volta e riusata dalla riga allineato-a-origin/main. Test: 3 nuovi casi in tools/tests/test_sync_doctor.py (burst con sonda ok = NOTE; burst con sonda rotta = RED; burst con repo indietro = RED); suite 10/10 verde. Verificato sul tool reale: burst iniettato di 33 fallimenti con sonda ok = NOTE, con sonda rotta = RED."
 reference: "~/.local/state/git-sync-rs.log (ultimo errore 2026-12-27T13:59:24Z); ~/.local/state/sync-doctor/report.txt"
 commands_verified: "run sync-doctor --no-agent --quiet alle 15:03 local -> riga 4 ancora RED con n45=21 a10=1, tutto il resto OK; run replicato il awk del probe con ACTIVE_MIN 10/15/20/30 sul log attuale -> n45=21 a10=1 in tutti i casi (ultimo errore a 13:59:24Z, ancora entro qualunque finestra provata); run tail -400 git-sync-rs.log | awk (finestre 45/10 min, valori del probe) -> n45=21 a10=1, coincide con il report; run git fetch origin main su 6 repo -> rc=0 tutti, 0/0; run curl https://github.com x3 -> http=200, dns 0.008-0.048s; run resolvectl query github.com -> 140.82.121.4 via wlp0s20f3 in 8.2ms; run gitleaks dir .agents -> no leaks found, rc=0; run mem-sync audit -> 182 fatti, coerente, rc=0; run ssh Mac -> 0/0 con origin"
 next_actor:
-use_evidence:
+use_evidence: "2026-12-27 applied — fix applicato al tool, suite 10/10, verificato con burst reale"
 escalated:
 ---
 
