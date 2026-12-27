@@ -63,6 +63,34 @@ def flash_model() -> str:
     return ""
 
 
+def pin_session(session_id: str) -> bool:
+    """Aggiunge la sessione alla lista `pinned` del TUI.
+
+    Il TUI di OpenCode 2.5 legge `{"pinned": [...]}` da
+    `$XDG_STATE_HOME/opencode/session.json` (default `~/.local/state/opencode`)
+    al caricamento: le sessioni pinnate compaiono in alto nella lista e
+    occupano gli slot quick-switch 1-9. Non esiste una route HTTP per il pin:
+    l'azione `session.pin.toggle` (ctrl+f) scrive esattamente questo file.
+    Conserva i pin già presenti, è idempotente e non tocca il DB.
+    """
+    state = os.environ.get("XDG_STATE_HOME") or str(HOME / ".local/state")
+    path = Path(state) / "opencode" / "session.json"
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        pinned: list[str] = []
+        if path.exists():
+            data = json.loads(path.read_text(encoding="utf-8") or "{}")
+            if isinstance(data, dict) and isinstance(data.get("pinned"), list):
+                pinned = [x for x in data["pinned"] if isinstance(x, str)]
+        if session_id not in pinned:
+            pinned.append(session_id)
+        path.write_text(json.dumps({"pinned": pinned}, indent=2) + "\n", encoding="utf-8")
+        return True
+    except (OSError, json.JSONDecodeError) as exc:
+        print(f"pending-session: pin non riuscito: {exc}", file=sys.stderr)
+        return False
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="pending-session",
