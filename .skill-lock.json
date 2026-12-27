@@ -163,14 +163,14 @@
       "updatedAt": "2026-12-11T20:49:22.119Z"
     },
     "understand": {
-      "commit": "865ea118445ac0455f96ad2b2af037663e428c1b",
+      "commit": "c52a8315e7e6df3c56cac6313a3d3dd9cbd7900a",
       "installedAt": "2026-12-11T20:21:12.676Z",
-      "skillFolderHash": "7b4be32631fd067ce6fc57d7cc92b8b2ab0ba5f6",
+      "skillFolderHash": "75520d78e44844760aefd83ba95727ab26cbb7c8",
       "skillPath": "understand-anything-plugin/skills/understand/SKILL.md",
       "source": "Egonex-AI/Understand-Anything",
       "sourceType": "github",
       "sourceUrl": "https://github.com/Egonex-AI/Understand-Anything.git",
-      "updatedAt": "2026-12-23T23:17:19.753Z"
+      "updatedAt": "2026-12-27T12:12:37.856Z"
     },
     "understand-chat": {
       "commit": "2725787e5aa0e0a403211d26462c9d2e09428577",
