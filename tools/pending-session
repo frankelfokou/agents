@@ -1,24 +1,23 @@
 #!/usr/bin/env python3
-"""pending-session: apre una sessione OpenCode VISIBILE per le decisioni parked.
+"""pending-session: apre una sessione OpenCode non letta per le decisioni parked.
 
 Quando `weekly-skill-review` trova osservazioni `parked` in attesa di una
 risposta dell'utente, non deve silenziarle: apre una sessione con un titolo
-esplicito e NON archiviata, così compare nella lista sessioni e l'utente la
-vede al prossimo avvio.
+esplicito, NON archiviata e NON letta. Nella sidebar della GUI compare con
+il pallino blu «Unread», che cattura l'attenzione senza bisogno di pinnare.
 
 Uso:
-    pending-session --check                 # stampa le decisioni aperte, senza lanciare nulla
-    pending-session --open                  # apre una sessione visibile se ci sono decisioni
+    pending-session --check                 # elenca le decisioni, senza lanciare nulla
+    pending-session --open                  # apre una sessione non letta se ci sono decisioni
     pending-session --open --title "..."    # titolo personalizzato
     pending-session --open --model <model>  # modello da usare (default: builder.md)
 
-Contratto narrow: argomento sconosciuto -> errore visibile, exit 2.
+Contratto narrow sulla CLI: argomento sconosciuto -> errore visibile, exit 2.
 Contratto wide: assenza di opencode o di osservazioni -> exit 0 senza lanciare.
 
-Nota: l'API /api/session non espone un campo `pinned`; la via disponibile dalla
-CLI per rendere una sessione visibile e riconoscibile e' `opencode run --title`
-SENZA `--archived`. Il prompt chiede all'agente di presentare le decisioni e
-fermarsi, senza agire in autonomia sulle scelte dell'utente.
+La sessione viene creata nel PROGETTO ATTIVO della GUI Rune, così compare
+nella sidebar corrente insieme alle altre sessioni del progetto. Non viene
+marchiata come letta: il tool non chiama alcun endpoint /view.
 """
 
 from __future__ import annotations
@@ -27,10 +26,10 @@ import argparse
 import json
 import os
 import shutil
-import time
 import subprocess
 import sys
 from pathlib import Path
+
 
 def home_dir() -> Path:
     return Path(os.environ.get("HOME") or Path.home())
@@ -64,13 +63,11 @@ def open_decisions() -> list[tuple[str, str, str]]:
 
 
 def active_project_dir() -> str:
-    """Directory del progetto attivo nella GUI Rune, per creare la sessione lì.
+    """Directory del progetto attivo della GUI Rune.
 
-    La sidebar «Pinned» della GUI e' filtrata sul progetto attivo: una sessione
-    pinnata in un altro progetto resta in Recent e non appare in Pinned.
     Si legge `lastProjectID` dalla tabella `state` del DB GUI (chiave `server`)
-    e si risolve il `directory` corrispondente in `~/.local/share/opencode/opencode.db`.
-    Se il DB non e' disponibile, si usa il progetto default dell'utente.
+    e si risolve il `directory` corrispondente in `opencode.db`. Se il DB non
+    e' disponibile, si usa il progetto default dell'utente.
     """
     default = home_dir() / "Documents/Defaul_Opencode_Project"
     if not default.is_dir():
@@ -84,9 +81,7 @@ def active_project_dir() -> str:
             return str(default)
         g = sqlite3.connect(f"file:{gui_db}?mode=ro", uri=True, timeout=1)
         try:
-            row = g.execute(
-                "SELECT value FROM state WHERE key='server'"
-            ).fetchone()
+            row = g.execute("SELECT value FROM state WHERE key='server'").fetchone()
         finally:
             g.close()
         if not row:
@@ -96,9 +91,7 @@ def active_project_dir() -> str:
             return str(default)
         c = sqlite3.connect(f"file:{cli_db}?mode=ro", uri=True, timeout=1)
         try:
-            crow = c.execute(
-                "SELECT directory FROM project WHERE id=?", (last,)
-            ).fetchone()
+            crow = c.execute("SELECT directory FROM project WHERE id=?", (last,)).fetchone()
         finally:
             c.close()
         if crow and Path(crow[0]).is_dir():
@@ -117,206 +110,17 @@ def flash_model() -> str:
     return ""
 
 
-def unpin_session_gui(session_id: str) -> str:
-    """Rimuove un ID dalla lista `navigation.pins` della GUI Rune.
-
-    Richiede GUI chiusa: a GUI aperta il DB e' in lock e lo stato in memoria
-    riscriverebbe comunque il valore. Restituisce "ok", "locked" o
-    "unavailable". Fa commit esplicito e ri-legge per verifica.
-    """
-    db = home_dir() / ".local/share/rune-opencode.stable/opencode.sqlite"
-    if not db.exists():
-        return "unavailable"
-    try:
-        import sqlite3
-
-        con = sqlite3.connect(str(db), timeout=2)
-        try:
-            row = con.execute(
-                "SELECT value FROM state WHERE name='opencode.global.dat' "
-                "AND key='navigation.pins'"
-            ).fetchone()
-            data = json.loads(row[0]) if row else {"items": [], "collapsed": {}}
-            expected = json.dumps(
-                {
-                    **data,
-                    "items": [
-                        i for i in data.get("items", [])
-                        if not (isinstance(i, dict) and i.get("sessionId") == session_id)
-                    ],
-                },
-                separators=(",", ":"),
-            )
-            cur = con.execute(
-                "UPDATE state SET value=?, updated_at=? "
-                "WHERE name='opencode.global.dat' AND key='navigation.pins'",
-                (expected, int(time.time() * 1000)),
-            )
-            if cur.rowcount != 1:
-                return "unavailable"
-            con.commit()
-            check = con.execute(
-                "SELECT value FROM state WHERE name='opencode.global.dat' "
-                "AND key='navigation.pins'"
-            ).fetchone()
-            if not check or check[0] != expected:
-                return "unavailable"
-        finally:
-            con.close()
-        return "ok"
-    except sqlite3.OperationalError as exc:
-        return "locked" if "locked" in str(exc).lower() else "unavailable"
-    except (OSError, ValueError, sqlite3.Error):
-        return "unavailable"
-
-
-def unpin_session(session_id: str) -> bool:
-    """Rimuove il pin da TUI e GUI. Richiede GUI chiusa per la GUI."""
-    state = os.environ.get("XDG_STATE_HOME") or str(home_dir() / ".local/state")
-    path = Path(state) / "opencode" / "session.json"
-    if path.exists():
-        try:
-            d = json.loads(path.read_text(encoding="utf-8") or "{}")
-            pinned = [x for x in d.get("pinned", []) if x != session_id]
-            path.write_text(json.dumps({"pinned": pinned}, indent=2) + "\n", encoding="utf-8")
-        except (OSError, json.JSONDecodeError) as exc:
-            print(f"pending-session: unpin TUI fallito: {exc}", file=sys.stderr)
-            return False
-    gui = unpin_session_gui(session_id)
-    if gui == "locked":
-        print(
-            "pending-session: GUI Rune aperta (DB in lock): chiudila, riesegui "
-            "--unpin e riaprila; lo stato in memoria riscriverebbe il DB",
-            file=sys.stderr,
-        )
-        return False
-    if gui == "ok":
-        print("pending-session: unpin verificato anche nel DB della GUI Rune", file=sys.stderr)
-    return True
-
-
-def pin_session_gui(session_id: str) -> str:
-    """Pinna la sessione nella GUI Rune (SQLite), se il DB e' scrivibile.
-
-    La GUI desktop NON legge session.json: tiene i pin in
-    `~/.local/share/rune-opencode.stable/opencode.sqlite`, tabella `state`,
-    chiave `opencode.global.dat`/`navigation.pins`, nel formato
-    `[{"type":"session","server":"sidecar","sessionId":"..."}]`.
-
-    Restituisce "ok", "locked" (GUI aperta: va pinnata dall'UI o a GUI chiusa)
-    oppure "unavailable". Non riavvia ne' chiude mai la GUI.
-    """
-    db = home_dir() / ".local/share/rune-opencode.stable/opencode.sqlite"
-    if not db.exists():
-        return "unavailable"
-    try:
-        import sqlite3
-
-        con = sqlite3.connect(str(db), timeout=2)
-        try:
-            row = con.execute(
-                "SELECT value FROM state WHERE name='opencode.global.dat' "
-                "AND key='navigation.pins'"
-            ).fetchone()
-            data = json.loads(row[0]) if row else {"items": [], "collapsed": {}}
-            items = [i for i in data.get("items", []) if isinstance(i, dict) and i.get("sessionId") != session_id]
-            items.insert(0, {"type": "session", "server": "sidecar", "sessionId": session_id})
-            data["items"] = items
-            expected = json.dumps(data, separators=(",", ":"))
-            cur = con.execute(
-                "UPDATE state SET value=?, updated_at=? "
-                "WHERE name='opencode.global.dat' AND key='navigation.pins'",
-                (expected, int(time.time() * 1000)),
-            )
-            if cur.rowcount != 1:
-                return "unavailable"  # nessuna riga da aggiornare: non dichiarare ok
-            con.commit()
-            # Ri-lettura di verifica: un UPDATE riuscito a GUI aperta puo'
-            # essere sovrascritto dallo stato in memoria della GUI al suo
-            # riavvio, quindi il valore va riconfermato dopo il commit.
-            check = con.execute(
-                "SELECT value FROM state WHERE name='opencode.global.dat' "
-                "AND key='navigation.pins'"
-            ).fetchone()
-            if not check or check[0] != expected:
-                return "unavailable"
-        finally:
-            con.close()
-        return "ok"
-    except sqlite3.OperationalError as exc:
-        if "locked" in str(exc).lower():
-            return "locked"
-        return "unavailable"
-    except (OSError, ValueError, sqlite3.Error):
-        return "unavailable"
-
-
-def pin_session(session_id: str) -> bool:
-    """Aggiunge la sessione ai pin del TUI e, se possibile, della GUI Rune.
-
-    TUI: `{"pinned": [...]}` in `$XDG_STATE_HOME/opencode/session.json`
-    (azione `session.pin.toggle`, ctrl+f). Conserva i pin esistenti.
-    GUI: vedi `pin_session_gui`: se e' aperta tiene il DB in lock esclusivo,
-    quindi il pin va fatto dall'UI o a GUI chiusa, senza mai forzare il processo.
-    """
-    state = os.environ.get("XDG_STATE_HOME") or str(home_dir() / ".local/state")
-    path = Path(state) / "opencode" / "session.json"
-    try:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        pinned: list[str] = []
-        if path.exists():
-            data = json.loads(path.read_text(encoding="utf-8") or "{}")
-            if isinstance(data, dict) and isinstance(data.get("pinned"), list):
-                pinned = [x for x in data["pinned"] if isinstance(x, str)]
-        if session_id not in pinned:
-            pinned.append(session_id)
-        path.write_text(json.dumps({"pinned": pinned}, indent=2) + "\n", encoding="utf-8")
-    except (OSError, json.JSONDecodeError) as exc:
-        print(f"pending-session: pin TUI non riuscito: {exc}", file=sys.stderr)
-        return False
-
-    gui = pin_session_gui(session_id)
-    if gui == "locked":
-        print(
-            "pending-session: ATTENZIONE — il pin TUI e' stato scritto ma la GUI "
-            "Rune e' aperta e tiene il DB in lock: il pin NON e' applicato alla "
-            "GUI. Fallo dall'UI (pin/unpin sulla riga Recent) oppure chiudi la "
-            "GUI ed esegui `python3 ~/.agents/tools/pending-session --pin <sessionID>` "
-            "prima di riaprirla",
-            file=sys.stderr,
-        )
-        return False
-    if gui == "ok":
-        print("pending-session: pin verificato anche nel DB della GUI Rune", file=sys.stderr)
-    elif gui == "unavailable":
-        # Nessun DB Rune su questa macchina (o in sandbox): il pin TUI e'
-        # comunque valido, non e' un errore.
-        print("pending-session: DB GUI Rune assente, solo pin TUI applicato", file=sys.stderr)
-    return True
-
-
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="pending-session",
-        description="Apre una sessione OpenCode visibile per le decisioni parked.",
+        description="Apre una sessione OpenCode non letta per le decisioni parked.",
     )
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--check", action="store_true", help="elenca le decisioni, senza lanciare")
-    group.add_argument("--open", action="store_true", help="apre una sessione visibile")
-    group.add_argument("--pin", metavar="SESSION_ID", help="pinna una sessione esistente (TUI + GUI)")
-    group.add_argument("--unpin", metavar="SESSION_ID", help="rimuove il pin (TUI + GUI; GUI chiusa)")
+    group.add_argument("--open", action="store_true", help="apre una sessione non letta")
     parser.add_argument("--title", default="", help="titolo della sessione")
     parser.add_argument("--model", default="", help="modello (default: builder.md)")
     args = parser.parse_args(argv)
-
-    if args.pin:
-        ok = pin_session(args.pin)
-        print(f"pending-session: pin TUI {'ok' if ok else 'fallito'} per {args.pin}")
-        return 0 if ok else 1
-    if args.unpin:
-        ok = unpin_session(args.unpin)
-        print(f"pending-session: unpin {'ok' if ok else 'fallito'} per {args.unpin}")
-        return 0 if ok else 1
 
     decisions = open_decisions()
     if args.check:
@@ -352,23 +156,15 @@ def main(argv: list[str] | None = None) -> int:
     lines.append(f"Contesto: {pending_path()}")
     prompt = "\n".join(lines)
 
-    # `--format json` rende lo stream JSONL con l'id della sessione, che serve
-    # per pinnarla: il TUI legge `{"pinned":[...]}` da
-    # ~/.local/state/opencode/session.json (o $XDG_STATE_HOME/opencode/).
-    #
-    # La GUI Rune filtra la sezione Pinned sul PROGETTO ATTIVO (misurato
-    # 2026-12-27: dei 3 ID in navigation.pins renderizzano solo i 2 del
-    # progetto corrente). La sessione va quindi creata nel progetto attivo,
-    # non nella cwd di default (~ o /): si legge lastProjectID dal DB GUI o,
-    # in mancanza, dal progetto default dell'utente.
-    cwd = active_project_dir()
+    # Nessun --archived: la sessione resta visibile nella lista; non viene
+    # chiamato /view, quindi rimane «Unread» con il pallino blu nella GUI.
     cmd = [opencode, "run", "--title", title, "--format", "json", "--auto"]
     if model:
         cmd += ["--model", model]
     cmd.append(prompt)
 
     try:
-        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=1500, cwd=cwd)
+        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=1500, cwd=active_project_dir())
     except (OSError, subprocess.SubprocessError) as exc:
         print(f"pending-session: lancio fallito: {exc}", file=sys.stderr)
         return 0
@@ -384,29 +180,10 @@ def main(argv: list[str] | None = None) -> int:
             continue
         if isinstance(obj, dict) and isinstance(obj.get("sessionID"), str):
             sid = obj["sessionID"]
-    if sid:
-        pinned_ok = pin_session(sid)
-        if pinned_ok:
-            print(
-                f"pending-session: sessione visibile '{title}' "
-                f"({len(decisions)} decisioni, id {sid}) — pin verificato nel DB "
-                "(TUI e GUI Rune). Nota: la sidebar Pinned della GUI 2.6.7 puo' "
-                "richiedere un click di Pin/Unpin sulla riga per aggiornare la "
-                "renderizzazione in memoria"
-            )
-        else:
-            print(
-                f"pending-session: sessione visibile '{title}' "
-                f"(id {sid}) ma PIN NON VERIFICATO: vedi avviso sopra; "
-                "non chiudere la GUI da uno script",
-                file=sys.stderr,
-            )
-    else:
-        print(
-            f"pending-session: sessione visibile aperta '{title}' "
-            f"({len(decisions)} decisioni; id non raccolto, pin non applicato)",
-            file=sys.stderr,
-        )
+    print(
+        f"pending-session: sessione non letta aperta '{title}' "
+        f"({len(decisions)} decisioni" + (f", id {sid}" if sid else "") + ")"
+    )
     return 0
 
 
