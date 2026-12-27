@@ -155,6 +155,16 @@ class SyncDoctorCase(unittest.TestCase):
             f"{stamp}Z ERROR git_sync_rs::watch: Sync failed; will retry error={message}\n"
         )
 
+    def write_sync_log_many(self, minutes_ago: int, count: int, message: str) -> None:
+        """Piu' fallimenti distinti nella finestra STALE_MIN (burst)."""
+        stamp = time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime(time.time() - minutes_ago * 60))
+        body = "".join(
+            f"{stamp}Z ERROR git_sync_rs::sync: Git fetch failed: Git command failed: {message}\n"
+            f"{stamp}Z ERROR git_sync_rs::watch: perform_sync finished with error error=Git command failed: {message}\n"
+            for _ in range(count)
+        )
+        (self.state / "git-sync-rs.log").write_text(body)
+
     def age_marker(self, minutes: int) -> None:
         p = self.state / "sync-doctor/paused.since"
         old = time.time() - minutes * 60
