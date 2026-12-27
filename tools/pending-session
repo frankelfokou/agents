@@ -142,7 +142,7 @@ def main(argv: list[str] | None = None) -> int:
     for oid, t, until in decisions:
         lines.append(f"| {oid} | {t} | {until} |")
     lines.append("")
-    lines.append(f"Contesto: {PENDING}")
+    lines.append(f"Contesto: {pending_path()}")
     prompt = "\n".join(lines)
 
     # `--format json` rende lo stream JSONL con l'id della sessione, che serve
