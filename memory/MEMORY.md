@@ -7,6 +7,8 @@
 
 ## Decisioni
 
+- **systemd-resolved: FallbackDNS= è inerte se un resolver per-link esiste (NetworkManager)** — Il fallback DNS si mette al livello del LINK, non in resolved.conf: `FallbackDNS=` è inerte se un resolver per-link esiste (NetworkManager fornisce il DNS da DHCP) — i server per-link hanno precedenza e il fallback globale non viene mai consultato. Linux: `nmcli con modify uuid <uuid> ipv4.dns "<dns-dhcp> 1.1.1.1 9.9.9.9" ipv4.dns-priority 50` (DHCP resta primario, i pubblici in coda; persiste in  ... <!-- mem:54d6d74e55da69a9 -->
+
 ## Convenzioni
 
 - **Chiusura task: decido io** — review finale del diff, commit e archive OpenSpec in autonomia; chiedo solo per requisiti ambigui o azioni distruttive. <!-- mem:5f2e83b9b4d02853 -->
