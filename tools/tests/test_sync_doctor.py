@@ -202,6 +202,32 @@ class SyncDoctorCase(unittest.TestCase):
         self.assertNotIn("RED  syncthing: chezmoi-sync IN PAUSA", res.stdout)
         self.assertIn("NOTE", res.stdout)
 
+    # --- TDD: la finestra temporale da sola non dichiara uno stallo ----------
+
+    def test_burst_with_live_fetch_ok_is_not_red(self) -> None:
+        """Bug 0031: il log e' error-only, l'ultimo errore non si cancella.
+
+        Un burst di fallimenti fetch entro ACTIVE_MIN, con la sonda DAL VIVO che
+        torna rc=0 (rete tornata, guasto finito), non e' uno stallo attivo:
+        il RED qui consumerebbe una sessione LLM a vuoto.
+        """
+        self.write_sync_log_many(2, 6, "git fetch origin main")
+        res = self.run_doctor(SIM_FETCH_RC="0", SIM_BEHIND="0")
+        self.assertNotIn("RED  git-sync:", res.stdout)
+        self.assertIn("NOTE", res.stdout)
+
+    def test_burst_with_live_fetch_failing_is_red(self) -> None:
+        """Il guasto ancora in corso (sonda dal vivo che fallisce) resta ROSSO."""
+        self.write_sync_log_many(2, 6, "git fetch origin main")
+        res = self.run_doctor(SIM_FETCH_RC="1", SIM_BEHIND="0")
+        self.assertIn("RED  git-sync:", res.stdout)
+
+    def test_burst_with_repo_behind_is_red(self) -> None:
+        """Il fetch torna rc=0 ma il repo e' indietro: il sync non e' guarito."""
+        self.write_sync_log_many(2, 6, "git fetch origin main")
+        res = self.run_doctor(SIM_FETCH_RC="0", SIM_BEHIND="4")
+        self.assertIn("RED  git-sync:", res.stdout)
+
     # --- Regressione: comportamenti già corretti ------------------------------
 
     def test_commit_failed_in_window_is_red(self) -> None:
