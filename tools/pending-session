@@ -31,17 +31,25 @@ import subprocess
 import sys
 from pathlib import Path
 
-HOME = Path.home()
-OBS_DIR = HOME / ".agents/skill-observations/observation-log"
-PENDING = HOME / ".agents/skill-updates/PENDING.md"
+def home_dir() -> Path:
+    return Path(os.environ.get("HOME") or Path.home())
+
+
+def obs_dir() -> Path:
+    return home_dir() / ".agents/skill-observations/observation-log"
+
+
+def pending_path() -> Path:
+    return home_dir() / ".agents/skill-updates/PENDING.md"
 
 
 def open_decisions() -> list[tuple[str, str, str]]:
     """(id, titolo, parked_until) delle osservazioni parked con domanda aperta."""
     out: list[tuple[str, str, str]] = []
-    if not OBS_DIR.is_dir():
+    directory = obs_dir()
+    if not directory.is_dir():
         return out
-    for p in sorted(OBS_DIR.glob("[0-9]*.md")):
+    for p in sorted(directory.glob("[0-9]*.md")):
         text = p.read_text(encoding="utf-8", errors="ignore")
         header = text.split("---", 2)[1] if text.startswith("---") and text.count("---") >= 2 else ""
         fields: dict[str, str] = {}
