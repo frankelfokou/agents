@@ -304,6 +304,7 @@ def main(argv: list[str] | None = None) -> int:
     group.add_argument("--check", action="store_true", help="elenca le decisioni, senza lanciare")
     group.add_argument("--open", action="store_true", help="apre una sessione visibile")
     group.add_argument("--pin", metavar="SESSION_ID", help="pinna una sessione esistente (TUI + GUI)")
+    group.add_argument("--unpin", metavar="SESSION_ID", help="rimuove il pin (TUI + GUI; GUI chiusa)")
     parser.add_argument("--title", default="", help="titolo della sessione")
     parser.add_argument("--model", default="", help="modello (default: builder.md)")
     args = parser.parse_args(argv)
@@ -311,6 +312,10 @@ def main(argv: list[str] | None = None) -> int:
     if args.pin:
         ok = pin_session(args.pin)
         print(f"pending-session: pin TUI {'ok' if ok else 'fallito'} per {args.pin}")
+        return 0 if ok else 1
+    if args.unpin:
+        ok = unpin_session(args.unpin)
+        print(f"pending-session: unpin {'ok' if ok else 'fallito'} per {args.unpin}")
         return 0 if ok else 1
 
     decisions = open_decisions()
