@@ -96,6 +96,11 @@ def wait_job(rm, job_id, poll):
     return "INTERRUPTED", ""
 
 
+def active_job(rm, compartment_id, stack_id):
+    jobs = rm.list_jobs(compartment_id=compartment_id, stack_id=stack_id).data
+    return next((j for j in jobs if j.lifecycle_state in ACTIVE_STATES), None)
+
+
 def classify_failure(text):
     low = text.lower()
     if any(m in low for m in RATE_LIMIT_MARKERS):
