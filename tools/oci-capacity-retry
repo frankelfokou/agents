@@ -1,0 +1,164 @@
+#!/usr/bin/env python3
+"""oci-capacity-retry — ritenta l'Apply dello stack OCI `Personal-vps` finché la VM nasce.
+
+Legge ~/.oci/config e lo stack omonimo in Resource Manager; e' idempotente
+(verifica che l'istanza non esista gia'), usa backoff con jitter e si ferma
+su errori non ricuperabili. Non riavvia ne' ferma servizi locali.
+"""
+
+import argparse
+import logging
+import random
+import signal
+import sys
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+
+import oci
+
+STATE_DIR = Path.home() / ".local" / "state" / "oci-capacity-retry"
+TERMINAL_STATES = {"SUCCEEDED", "FAILED", "CANCELED"}
+CAPACITY_MARKERS = ("out of host capacity", "outofhostcapacity", "internalerror", "500")
+RATE_LIMIT_MARKERS = ("too many requests", "429", "ratelimit")
+STOP = False
+
+
+def handle_signal(_signum, _frame):
+    global STOP
+    STOP = True
+
+
+def parse_args():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--stack", default="Personal-vps", help="Nome dello stack in Resource Manager")
+    p.add_argument("--instance", default="Personal-vps", help="Nome dell'istanza da verificare")
+    p.add_argument("--interval", type=int, default=180, help="Attesa fra tentativi in secondi (min 60)")
+    p.add_argument("--max-minutes", type=int, default=720, help="Durata massima in minuti (max 1440)")
+    p.add_argument("--poll", type=int, default=20, help="Intervallo di polling del job in secondi")
+    args = p.parse_args()
+    if args.interval < 60:
+        p.error("--interval deve essere >= 60 secondi per non saturare il tenancy")
+    if not 1 <= args.max_minutes <= 1440:
+        p.error("--max-minutes deve essere fra 1 e 1440")
+    if args.poll < 5:
+        p.error("--poll deve essere >= 5 secondi")
+    return args
+
+
+def setup_logging():
+    STATE_DIR.mkdir(parents=True, exist_ok=True)
+    STATE_DIR.chmod(0o700)
+    log_path = STATE_DIR / "retry.log"
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s %(levelname)s %(message)s",
+        handlers=[logging.StreamHandler(sys.stdout), logging.FileHandler(log_path)],
+    )
+    return log_path
+
+
+def find_stack(rm, compartment_id, name):
+    stacks = [s for s in rm.list_stacks(compartment_id=compartment_id).data if s.display_name == name]
+    if len(stacks) != 1:
+        raise RuntimeError(f"attesi 1 stack '{name}', trovati {len(stacks)}")
+    return stacks[0]
+
+
+def find_instance(comp, compartment_id, name):
+    instances = [i for i in comp.list_instances(compartment_id=compartment_id).data if i.display_name == name]
+    return instances[0] if instances else None
+
+
+def submit_apply(rm, stack):
+    details = oci.resource_manager.models.CreateJobDetails(
+        stack_id=stack.id,
+        display_name="retry-capacity-" + datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S"),
+        operation="APPLY",
+        job_operation_details=oci.resource_manager.models.CreateApplyJobOperationDetails(
+            operation="APPLY", execution_plan_strategy="AUTO_APPROVED"
+        ),
+    )
+    return rm.create_job(create_job_details=details).data
+
+
+def wait_job(rm, job_id, poll):
+    while not STOP:
+        job = rm.get_job(job_id=job_id).data
+        if job.lifecycle_state in TERMINAL_STATES:
+            messages = [getattr(e, "message", "") for e in rm.get_job_logs(job_id=job_id).data]
+            return job.lifecycle_state, "\n".join(messages[-40:])
+        time.sleep(poll)
+    return "INTERRUPTED", ""
+
+
+def classify_failure(text):
+    low = text.lower()
+    if any(m in low for m in RATE_LIMIT_MARKERS):
+        return "ratelimit"
+    if any(m in low for m in CAPACITY_MARKERS):
+        return "capacity"
+    return "fatal"
+
+
+def main():
+    args = parse_args()
+    log_path = setup_logging()
+    signal.signal(signal.SIGTERM, handle_signal)
+    signal.signal(signal.SIGINT, handle_signal)
+
+    cfg = oci.config.from_file()
+    compartment_id = cfg["tenancy"]
+    comp = oci.core.ComputeClient(cfg)
+    rm = oci.resource_manager.ResourceManagerClient(cfg)
+
+    stack = find_stack(rm, compartment_id, args.stack)
+    logging.info("avvio: stack=%s interval=%ds max=%dmin log=%s", args.stack, args.interval, args.max_minutes, log_path)
+
+    inst = find_instance(comp, compartment_id, args.instance)
+    if inst:
+        logging.info("istanza '%s' gia' presente (%s), nessun Apply inviato", args.instance, inst.lifecycle_state)
+        return 0
+
+    deadline = time.monotonic() + args.max_minutes * 60
+    attempt = 0
+    while not STOP and time.monotonic() < deadline:
+        attempt += 1
+        try:
+            job = submit_apply(rm, stack)
+        except oci.exceptions.ServiceError as e:
+            if e.status == 429:
+                delay = max(args.interval, 300)
+                logging.warning("attempt %d: HTTP 429 sul tenancy, attesa %ds", attempt, delay)
+                time.sleep(delay)
+                continue
+            raise
+        logging.info("attempt %d: job %s avviato (%s)", attempt, job.display_name, job.id)
+        state, log_text = wait_job(rm, job.id, args.poll)
+        if state == "SUCCEEDED":
+            inst = find_instance(comp, compartment_id, args.instance)
+            if inst:
+                logging.info("SUCCESSO: istanza %s stato=%s ip_pubblico=%s", inst.display_name, inst.lifecycle_state, inst.public_ip)
+                return 0
+            logging.error("job SUCCEEDED ma istanza '%s' non trovata: verificare il pannello", args.instance)
+            return 1
+        if state == "INTERRUPTED":
+            logging.info("interrotto a richiesta dell'operatore")
+            return 0
+        kind = classify_failure(log_text)
+        logging.warning("attempt %d: job %s (%s, classe=%s)", attempt, job.display_name, state, kind)
+        if kind == "fatal":
+            logging.error("errore non ricuperabile, interruzione:\n%s", log_text[-2000:])
+            return 1
+        delay = args.interval + random.uniform(0, args.interval * 0.3)
+        if kind == "ratelimit":
+            delay = max(delay, 300)
+        logging.info("attesa %.0fs prima del tentativo successivo", delay)
+        time.sleep(delay)
+
+    logging.info("fine: raggiunto limite di tempo o interruzione dopo %d tentativi", attempt)
+    return 0 if STOP else 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())
