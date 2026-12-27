@@ -522,3 +522,4 @@
 2026-12-27 00:12 loaded task-observer — 0 open observations
 2026-12-27 00:12 [health] session-start scan: files=18 parsed=18 principles=13
 2026-12-27 03:26 loaded task-observer — 0 open observations
+2026-12-27 03:35:43 [health] checkpoint: none logged (0 open observations; causa confermata DoH Firefox Android)
