@@ -227,13 +227,20 @@ def main(argv: list[str] | None = None) -> int:
     # `--format json` rende lo stream JSONL con l'id della sessione, che serve
     # per pinnarla: il TUI legge `{"pinned":[...]}` da
     # ~/.local/state/opencode/session.json (o $XDG_STATE_HOME/opencode/).
+    #
+    # La GUI Rune filtra la sezione Pinned sul PROGETTO ATTIVO (misurato
+    # 2026-12-27: dei 3 ID in navigation.pins renderizzano solo i 2 del
+    # progetto corrente). La sessione va quindi creata nel progetto attivo,
+    # non nella cwd di default (~ o /): si legge lastProjectID dal DB GUI o,
+    # in mancanza, dal progetto default dell'utente.
+    cwd = active_project_dir()
     cmd = [opencode, "run", "--title", title, "--format", "json", "--auto"]
     if model:
         cmd += ["--model", model]
     cmd.append(prompt)
 
     try:
-        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=1500)
+        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=1500, cwd=cwd)
     except (OSError, subprocess.SubprocessError) as exc:
         print(f"pending-session: lancio fallito: {exc}", file=sys.stderr)
         return 0
