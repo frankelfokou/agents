@@ -7,6 +7,8 @@
 
 ## Decisioni
 
+- **sync-doctor: un log error-only non ha segnale di guarigione, quindi il RED vuole una prova di stato** — sync-doctor: il log di git-sync-rs è ERROR-ONLY — l'ultimo errore non si cancella e non c'è segnale di guarigione, quindi una finestra temporale misura "quando è successo l'ultimo errore", non "sta succedendo adesso": un guasto appena risolto restava ROSSO (misurato 27/12: rosso alle 15:01, ancora rosso alle 15:04 con fetch rc=0, NOTE alle 15:11). Regola: un check che dichiara un guasto in corso d ... <!-- mem:ef276b920acdae56 -->
+
 ## Convenzioni
 
 - **Chiusura task: decido io** — review finale del diff, commit e archive OpenSpec in autonomia; chiedo solo per requisiti ambigui o azioni distruttive. <!-- mem:5f2e83b9b4d02853 -->
