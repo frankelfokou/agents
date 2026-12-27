@@ -99,12 +99,24 @@ def pin_session_gui(session_id: str) -> str:
             items = [i for i in data.get("items", []) if isinstance(i, dict) and i.get("sessionId") != session_id]
             items.insert(0, {"type": "session", "server": "sidecar", "sessionId": session_id})
             data["items"] = items
-            con.execute(
+            expected = json.dumps(data, separators=(",", ":"))
+            cur = con.execute(
                 "UPDATE state SET value=?, updated_at=? "
                 "WHERE name='opencode.global.dat' AND key='navigation.pins'",
-                (json.dumps(data, separators=(",", ":")), int(time.time() * 1000)),
+                (expected, int(time.time() * 1000)),
             )
+            if cur.rowcount != 1:
+                return "unavailable"  # nessuna riga da aggiornare: non dichiarare ok
             con.commit()
+            # Ri-lettura di verifica: un UPDATE riuscito a GUI aperta puo'
+            # essere sovrascritto dallo stato in memoria della GUI al suo
+            # riavvio, quindi il valore va riconfermato dopo il commit.
+            check = con.execute(
+                "SELECT value FROM state WHERE name='opencode.global.dat' "
+                "AND key='navigation.pins'"
+            ).fetchone()
+            if not check or check[0] != expected:
+                return "unavailable"
         finally:
             con.close()
         return "ok"
