@@ -82,3 +82,45 @@ next_actor:
 use_evidence:
 escalated:
 ---
+# 0031-sync-doctor-finestra-fetch-red.md
+id: 31
+title: "sync-doctor: il check fetch-RED ha un orizzonte che non chiude: la finestra scivola, il rosso resta per sempre"
+status: actioned
+type: internal
+skill: []
+proposes_skill: []
+target_file: ["~/.agents/tools/sync-doctor"]
+siblings_checked: "checked — registro famiglie (skill-families.md): nessuna skill coinvolta (sync-doctor e' tool utente, non skill; istanza-specifica, no propagazione); same-target sibling obs 30 (semantica del filtro RED->nota) escluso: copre il DIRIMENTO fra rosso genuino e falso, non la FINESTRA temporale che mantiene il rosso acceso; obs 24 (check pause senza misura d'eta) escluso: riguarda il check Syncthing, non git-sync; nessuna famiglia di skill pertinente"
+area: "finestra temporale del check git-sync fetch-RED in ~/.agents/tools/sync-doctor (righe 154-181)"
+date: 2026-12-27
+session_context: "run RED=1 delle 15:01:08 (2026-12-27), 5a sessione sulla famiglia git-sync-dns; il RED era gia' auto-risolto al momento della diagnosi"
+parked_until:
+resolved: 2026-12-27
+resolution: "applied: ~/.agents/tools/sync-doctor righe 154-205 — la finestra temporale da sola non dichiara più lo stallo: il fetch/push RED richiede anche la sonda dal vivo (git fetch rc=0 e repo allineato). La sonda è calcolata una volta e riusata dalla riga allineato-a-origin/main. Test: 3 nuovi casi in tools/tests/test_sync_doctor.py (burst con sonda ok = NOTE; burst con sonda rotta = RED; burst con repo indietro = RED); suite 10/10 verde. Verificato sul tool reale: burst iniettato di 33 fallimenti con sonda ok = NOTE, con sonda rotta = RED."
+reference: "~/.local/state/git-sync-rs.log (ultimo errore 2026-12-27T13:59:24Z); ~/.local/state/sync-doctor/report.txt"
+commands_verified: "run sync-doctor --no-agent --quiet alle 15:03 local -> riga 4 ancora RED con n45=21 a10=1, tutto il resto OK; run replicato il awk del probe con ACTIVE_MIN 10/15/20/30 sul log attuale -> n45=21 a10=1 in tutti i casi (ultimo errore a 13:59:24Z, ancora entro qualunque finestra provata); run tail -400 git-sync-rs.log | awk (finestre 45/10 min, valori del probe) -> n45=21 a10=1, coincide con il report; run git fetch origin main su 6 repo -> rc=0 tutti, 0/0; run curl https://github.com x3 -> http=200, dns 0.008-0.048s; run resolvectl query github.com -> 140.82.121.4 via wlp0s20f3 in 8.2ms; run gitleaks dir .agents -> no leaks found, rc=0; run mem-sync audit -> 182 fatti, coerente, rc=0; run ssh Mac -> 0/0 con origin"
+next_actor:
+use_evidence: "2026-12-27 applied — fix applicato al tool, suite 10/10, verificato con burst reale"
+escalated:
+---
+# 0032-nmcli-letture-dns.md
+id: 32
+title: "nmcli: tre letture diverse del DNS, una sola giusta (device show / con show / resolvectl)"
+status: open
+type: open-source
+skill: []
+proposes_skill: []
+target_file: ["~/.local/share/chezmoi/dot_local/bin/private_executable_dns-fallback"]
+siblings_checked: "checked — registro famiglie (skill-families.md): nessuna skill coinvolta (tool utente, non skill; istanza-specifica, nessuna propagazione); same-target sibling obs 30 e 31 (sync-doctor: filtro RED e finestra temporale) esclusi: coprono la SEMANTICA del check git-sync, non la LETTURA della configurazione DNS; obs 24 (check pause Syncthing) escluso: altro sottosistema; nessuna famiglia di skill pertinente"
+area: "lettura della configurazione DNS su Linux con NetworkManager"
+date: 2026-12-27
+session_context: "sync-doctor 2026-12-27: resa versionabile e persistente del fallback DNS; tre bug reali trovati sul tool durante la scrittura"
+parked_until:
+resolved:
+resolution:
+reference: "~/.local/share/chezmoi/dot_local/bin/private_executable_dns-fallback (tool) e test/test_dns_fallback.py (14 casi)"
+commands_verified: "run nmcli -t -f IP4.DNS device show -> elenca i DNS di TUTTI i device, primo = 100.100.100.100 (Tailscale MagicDNS); run nmcli -g ipv4.dns con show <conn> -> solo i DNS ESPLICITI del profilo (il gateway da DHCP non compare); run resolvectl dns <device> -> lista EFFETTIVA (profilo + DHCP), quella da usare; run nmcli con modify + resolvectl dns -> il profilo cambia ma il device no, serve nmcli con up; run dig @192.0.2.1 github.com -> timed out, dig @10.104.165.56 -> 140.82.121.4 (distingue resolver vivo da morto); run suite chezmoi ./test/run_tests.sh -> 80/80 verdi"
+next_actor:
+use_evidence:
+escalated:
+---
