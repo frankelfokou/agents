@@ -7,6 +7,8 @@
 
 ## Decisioni
 
+- **systemd-resolved: FallbackDNS= è inerte se un resolver per-link esiste (NetworkManager)** — Il fallback DNS si mette al livello del LINK, non in resolved.conf: `FallbackDNS=` è inerte se un resolver per-link esiste (NetworkManager fornisce il DNS da DHCP) — i server per-link hanno precedenza e il fallback globale non viene mai consultato. L'ORDINE conta: il gateway va PRIMARIO, i pubblici in coda; un resolver irraggiungibile in capo è un buco, non un backup. Tre trappole: `nmcli device s ... <!-- mem:47c25a277b8f15ae -->
+
 ## Convenzioni
 
 - **Chiusura task: decido io** — review finale del diff, commit e archive OpenSpec in autonomia; chiedo solo per requisiti ambigui o azioni distruttive. <!-- mem:5f2e83b9b4d02853 -->
