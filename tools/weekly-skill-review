@@ -148,7 +148,7 @@ fi
 # Se restano osservazioni parked in attesa di una scelta utente, apre una
 # sessione OpenCode VISIBILE (non archiviata, titolo esplicito) così l'utente
 # la vede al prossimo avvio e la review schedulata non le seppellisce.
-# Il tool e' deterministiko e non aggiorna alcuno stato: se non ci sono
+# Il tool e' deterministico e non aggiorna alcuno stato: se non ci sono
 # decisioni aperte esce 0 senza lanciare nulla.
 PENDING_HELPER="$HOME/.agents/tools/pending-session"
 if [ -x "$PENDING_HELPER" ]; then
