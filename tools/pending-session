@@ -71,15 +71,57 @@ def flash_model() -> str:
     return ""
 
 
-def pin_session(session_id: str) -> bool:
-    """Aggiunge la sessione alla lista `pinned` del TUI.
+def pin_session_gui(session_id: str) -> str:
+    """Pinna la sessione nella GUI Rune (SQLite), se il DB e' scrivibile.
 
-    Il TUI di OpenCode 2.5 legge `{"pinned": [...]}` da
-    `$XDG_STATE_HOME/opencode/session.json` (default `~/.local/state/opencode`)
-    al caricamento: le sessioni pinnate compaiono in alto nella lista e
-    occupano gli slot quick-switch 1-9. Non esiste una route HTTP per il pin:
-    l'azione `session.pin.toggle` (ctrl+f) scrive esattamente questo file.
-    Conserva i pin già presenti, è idempotente e non tocca il DB.
+    La GUI desktop NON legge session.json: tiene i pin in
+    `~/.local/share/rune-opencode.stable/opencode.sqlite`, tabella `state`,
+    chiave `opencode.global.dat`/`navigation.pins`, nel formato
+    `[{"type":"session","server":"sidecar","sessionId":"..."}]`.
+
+    Restituisce "ok", "locked" (GUI aperta: va pinnata dall'UI o a GUI chiusa)
+    oppure "unavailable". Non riavvia ne' chiude mai la GUI.
+    """
+    db = home_dir() / ".local/share/rune-opencode.stable/opencode.sqlite"
+    if not db.exists():
+        return "unavailable"
+    try:
+        import sqlite3
+
+        con = sqlite3.connect(str(db), timeout=2)
+        try:
+            row = con.execute(
+                "SELECT value FROM state WHERE name='opencode.global.dat' "
+                "AND key='navigation.pins'"
+            ).fetchone()
+            data = json.loads(row[0]) if row else {"items": [], "collapsed": {}}
+            items = [i for i in data.get("items", []) if isinstance(i, dict) and i.get("sessionId") != session_id]
+            items.insert(0, {"type": "session", "server": "sidecar", "sessionId": session_id})
+            data["items"] = items
+            con.execute(
+                "UPDATE state SET value=?, updated_at=? "
+                "WHERE name='opencode.global.dat' AND key='navigation.pins'",
+                (json.dumps(data, separators=(",", ":")), int(time.time() * 1000)),
+            )
+            con.commit()
+        finally:
+            con.close()
+        return "ok"
+    except sqlite3.OperationalError as exc:
+        if "locked" in str(exc).lower():
+            return "locked"
+        return "unavailable"
+    except (OSError, ValueError, sqlite3.Error):
+        return "unavailable"
+
+
+def pin_session(session_id: str) -> bool:
+    """Aggiunge la sessione ai pin del TUI e, se possibile, della GUI Rune.
+
+    TUI: `{"pinned": [...]}` in `$XDG_STATE_HOME/opencode/session.json`
+    (azione `session.pin.toggle`, ctrl+f). Conserva i pin esistenti.
+    GUI: vedi `pin_session_gui`: se e' aperta tiene il DB in lock esclusivo,
+    quindi il pin va fatto dall'UI o a GUI chiusa, senza mai forzare il processo.
     """
     state = os.environ.get("XDG_STATE_HOME") or str(home_dir() / ".local/state")
     path = Path(state) / "opencode" / "session.json"
@@ -93,7 +135,21 @@ def pin_session(session_id: str) -> bool:
         if session_id not in pinned:
             pinned.append(session_id)
         path.write_text(json.dumps({"pinned": pinned}, indent=2) + "\n", encoding="utf-8")
-        return True
+    except (OSError, json.JSONDecodeError) as exc:
+        print(f"pending-session: pin TUI non riuscito: {exc}", file=sys.stderr)
+        return False
+
+    gui = pin_session_gui(session_id)
+    if gui == "locked":
+        print(
+            "pending-session: la GUI Rune e' aperta e tiene il DB in lock: "
+            "il pin nella GUI va fatto dall'UI (pin/unpin) o a GUI chiusa "
+            "con `python3 ~/.agents/tools/pending-session --pin <sessionID>`",
+            file=sys.stderr,
+        )
+    elif gui == "ok":
+        print("pending-session: pin applicato anche alla GUI Rune", file=sys.stderr)
+    return True
     except (OSError, json.JSONDecodeError) as exc:
         print(f"pending-session: pin non riuscito: {exc}", file=sys.stderr)
         return False
