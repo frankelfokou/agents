@@ -55,6 +55,7 @@ exit "${SIM_MEMSYNC_RC:-0}"
 
 OPENCODE_SHIM = """#!/usr/bin/env bash
 if [ "$1" = "run" ]; then
+  printf '%s\\n' "$*" >>"${SIM_OPENCODE_CALLS:-/dev/null}"
   printf '%s\\n' "${SIM_AGENT_OUTPUT:-}" >> "$XDG_STATE_HOME/sync-doctor/agent-output.log"
   /bin/sleep 0.05
   exit "${SIM_AGENT_RC:-0}"
