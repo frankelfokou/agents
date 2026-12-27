@@ -230,6 +230,39 @@ class SyncDoctorCase(unittest.TestCase):
         res = self.run_doctor(SIM_FETCH_RC="0", SIM_BEHIND="4")
         self.assertIn("RED  git-sync:", res.stdout)
 
+    def test_live_fetch_is_called_once(self) -> None:
+        """La sonda dal vivo gira UNA volta per ciclo.
+
+        Prima della modifica il file eseguiva due `git fetch`: uno per la
+        riga di allineamento e uno (in piu', per il verdetto). Il probe gira
+        ogni ora: due fetch sono due round di rete gratuiti.
+        """
+        calls = self.base / "git-calls.log"
+        self.write_sync_log_many(2, 6, "git fetch origin main")
+        self.run_doctor(SIM_FETCH_RC="0", SIM_BEHIND="0", SIM_GIT_CALLS=str(calls))
+        fetches = [l for l in calls.read_text().splitlines() if " fetch " in l]
+        self.assertEqual(
+            len(fetches), 1, f"attesa una sola sonda dal vivo, trovate {len(fetches)}"
+        )
+
+    def test_two_notes_are_distinguishable(self) -> None:
+        """I due NOTE del ramo fetch/push dicono cose diverse.
+
+        Il primo (fallimenti fuori ACTIVE_MIN) parla di blip recuperati; il
+        secondo (fallimenti freschi con sonda sana) dichiara il guasto gia'
+        risolto. Devono restare distinguibili: e' la differenza fra "non
+        guardare" e "guardare, non c'e' piu' niente".
+        """
+        self.write_sync_log(60, "git fetch origin main")
+        old = self.run_doctor(SIM_FETCH_RC="0", SIM_BEHIND="0")
+        self.assertIn("blip recuperati", old.stdout)
+        self.assertNotIn("gia' risolto", old.stdout)
+
+        self.write_sync_log_many(2, 6, "git fetch origin main")
+        fresh = self.run_doctor(SIM_FETCH_RC="0", SIM_BEHIND="0")
+        self.assertIn("gia' risolto", fresh.stdout)
+        self.assertNotIn("blip recuperati", fresh.stdout)
+
     # --- Regressione: comportamenti già corretti ------------------------------
 
     def test_commit_failed_in_window_is_red(self) -> None:
