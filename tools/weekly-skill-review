@@ -4,7 +4,7 @@
 #
 # Parte dal prompt in ~/.agents/skill-observations/scheduled-task-draft.md,
 # che NON ristata la procedura (la procedura vive nella skill task-observer,
-# che la run carica da sola). Modello: pro del giorno da agents/planner.md
+# che la run carica da sola). Modello: flash del giorno da agents/builder.md
 # (lo tiene aggiornato l'autoswitch). Modalità scheduled-autonomous: le
 # modifiche van su copie staged, mai sui file live.
 # Guard portabile 45 min (niente timeout(1) su macOS); su Linux vince prima
