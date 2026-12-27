@@ -30,6 +30,8 @@ esac
 """
 
 GIT_SHIM = """#!/usr/bin/env bash
+# Registra ogni invocazione: serve a contare le sonde dal vivo.
+printf '%s\\n' "git $*" >>"${SIM_GIT_CALLS:-/dev/null}"
 case "$3" in
   branch) printf '%s\\n' "${SIM_BRANCH:-main}" ;;
   fetch)  exit "${SIM_FETCH_RC:-0}" ;;
