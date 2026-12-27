@@ -90,7 +90,10 @@ class SyncDoctorCase(unittest.TestCase):
         ):
             d.mkdir(parents=True, exist_ok=True)
         (self.home / ".config/opencode/agents/planner.md").write_text(
-            "model: opencode-go/test-model\n"
+            "model: opencode-go/test-pro-model\n"
+        )
+        (self.home / ".config/opencode/agents/builder.md").write_text(
+            "model: opencode-go/test-flash-model\n"
         )
         # sync-doctor invoca mem-sync per path assoluto ($HOME/.agents/tools/mem-sync)
         (self.home / ".agents/tools/mem-sync").write_text(MEMSYNC_SHIM)
