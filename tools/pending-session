@@ -63,7 +63,7 @@ def open_decisions() -> list[tuple[str, str, str]]:
 
 
 def flash_model() -> str:
-    p = HOME / ".config/opencode/agents/builder.md"
+    p = home_dir() / ".config/opencode/agents/builder.md"
     if p.exists():
         for line in p.read_text(encoding="utf-8", errors="ignore").splitlines():
             if line.lower().startswith("model:"):
