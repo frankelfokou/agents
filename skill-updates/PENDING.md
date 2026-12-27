@@ -111,3 +111,15 @@ Nessun install eseguito; 0 osservazioni OPEN (le 14 dell'interactive 12-21 resta
 - **dashboards / datadog / superproductivity 2026-12-21** — (c) confermate: fix 0027 / 0017 / 0021+0023 assenti da live.
 - **sync-doctor 2026-12-21 patch** — live sha256 `086197d5e427e126` ancora pari alla base del patch: applicabile. La patch 12-14 resta SUPERSEDATA.
 - **Classe `__pycache__` (0011/0012/0016)** — parked, condizione (risposta utente sì/no) unmet in run autonoma; classe allargata a docx/xlsx (tree Mac, run 12-14).
+
+## Chiusura decisioni pendenti — 2026-12-27 (sessione sync-doctor, autorizzazione utente)
+
+Tutte le decisioni aperte sono state chiuse e applicate:
+
+| Decisione | Esito | Verifica |
+| --- | --- | --- |
+| Classe `__pycache__` (0011/0012/0016 + docx/xlsx) | **SÌ + prevenzione strutturale** | rimossi 22 `.pyc` in 4 `__pycache__`; `run_onchange_after_no-pycache.sh.tmpl` scrive `no_pycache.pth` (`sys.dont_write_bytecode=True`) nella user-site; verificato `True` su Linux 3.15 e Mac 3.14; 3 osservazioni marcate `actioned` |
+| `diagrams` 2026-12-11 | **INSTALLA** | unpack `diagrams.skill`, `diff-staged.sh` = IDENTICAL |
+| Round interattivo 2026-12-21 (3 bundle + 5 patch) | **INSTALLA TUTTO** | unpack `datadog.skill`, `superproductivity.skill`, `dashboards.skill` (tutti IDENTICAL); 4 patch applicati ai sorgenti chezmoi; `sync-doctor.patch` parzialmente superato: Hunk 2 (pausa) già sostituito da `paused.since`/`PAUSE_GRACE_MIN=30`, applicati Hunk 1 (PATH ssh Mac) e Hunk 3 (riga ricorrenza nel prompt) a mano sul live |
+
+Nota: il vecchio `sitecustomize.py` della prima versione del fix no-pycache è stato rimosso perché su macOS il `sitecustomize.py` di Homebrew ha precedenza sulla user-site; il `.pth` gira dopo `sitecustomize` su entrambe le macchine.
