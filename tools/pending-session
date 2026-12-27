@@ -258,8 +258,8 @@ def main(argv: list[str] | None = None) -> int:
         else:
             print(
                 f"pending-session: sessione visibile '{title}' "
-                f"(id {sid}) ma PIN NON VERIFICATO:
-                 vedi avviso sopra; non chiudere la GUI da uno script)",
+                f"(id {sid}) ma PIN NON VERIFICATO: vedi avviso sopra; "
+                "non chiudere la GUI da uno script",
                 file=sys.stderr,
             )
     else:
