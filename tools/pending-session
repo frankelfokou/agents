@@ -107,7 +107,10 @@ def main(argv: list[str] | None = None) -> int:
     lines.append(f"Contesto: {PENDING}")
     prompt = "\n".join(lines)
 
-    cmd = [opencode, "run", "--title", title, "--auto"]
+    # `--format json` rende lo stream JSONL con l'id della sessione, che serve
+    # per pinnarla: il TUI legge `{"pinned":[...]}` da
+    # ~/.local/state/opencode/session.json (o $XDG_STATE_HOME/opencode/).
+    cmd = [opencode, "run", "--title", title, "--format", "json", "--auto"]
     if model:
         cmd += ["--model", model]
     cmd.append(prompt)
@@ -119,8 +122,28 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if proc.returncode != 0:
         print(f"pending-session: rc={proc.returncode}: {(proc.stderr or '')[-500:]}", file=sys.stderr)
+        return 0
+
+    sid = ""
+    for line in (proc.stdout or "").splitlines():
+        try:
+            obj = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(obj, dict) and isinstance(obj.get("sessionID"), str):
+            sid = obj["sessionID"]
+    if sid:
+        pin_session(sid)
+        print(
+            f"pending-session: sessione visibile e PINNATA '{title}' "
+            f"({len(decisions)} decisioni, id {sid})"
+        )
     else:
-        print(f"pending-session: sessione visibile aperta '{title}' ({len(decisions)} decisioni)")
+        print(
+            f"pending-session: sessione visibile aperta '{title}' "
+            f"({len(decisions)} decisioni; id non raccolto, pin non applicato)",
+            file=sys.stderr,
+        )
     return 0
 
 
