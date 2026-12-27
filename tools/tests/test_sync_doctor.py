@@ -191,6 +191,20 @@ class SyncDoctorCase(unittest.TestCase):
         second = self.run_doctor(SIM_PAUSED="true")
         self.assertIn("RED  syncthing: chezmoi-sync IN PAUSA", second.stdout)
 
+    def test_headless_uses_flash_model(self) -> None:
+        """La sessione headless di diagnostica usa il modello FLASH del giorno.
+
+        Non il pro: la diagnosi e' lettura di log e comandi, e il modello pro
+        e' il piu' caro della quota. builder.md e' il primo flash per indice
+        qualita'/prezzo, aggiornato dall'autoswitch su entrambe le macchine.
+        """
+        calls = self.base / "opencode-calls.log"
+        self.run_headless(SIM_OPENCODE_CALLS=str(calls))
+        self.assertTrue(calls.exists(), "la sessione headless non e' partita")
+        line = calls.read_text().strip().splitlines()[0]
+        self.assertIn("--model opencode-go/test-flash-model", line)
+        self.assertNotIn("test-pro-model", line)
+
     def test_headless_golimit_classified(self) -> None:
         self.run_headless(
             SIM_AGENT_RC="1",
