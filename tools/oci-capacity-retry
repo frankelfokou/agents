@@ -86,8 +86,10 @@ def wait_job(rm, job_id, poll):
     while not STOP:
         job = rm.get_job(job_id=job_id).data
         if job.lifecycle_state in TERMINAL_STATES:
-            messages = [getattr(e, "message", "") for e in rm.get_job_logs(job_id=job_id).data]
-            return job.lifecycle_state, "\n".join(messages[-40:])
+            errors = [getattr(e, "message", "") for e in rm.get_job_logs(
+                job_id=job_id, level_greater_than_or_equal_to="ERROR"
+            ).data]
+            return job.lifecycle_state, "\n".join(errors[-20:])
         time.sleep(poll)
     return "INTERRUPTED", ""
 
