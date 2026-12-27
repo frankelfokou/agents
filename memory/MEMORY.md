@@ -7,8 +7,6 @@
 
 ## Decisioni
 
-- **systemd-resolved: FallbackDNS= è inerte se un resolver per-link esiste (NetworkManager)** — Il fallback DNS si mette al livello del LINK, non in resolved.conf: `FallbackDNS=` è inerte se un resolver per-link esiste (NetworkManager fornisce il DNS da DHCP) — i server per-link hanno precedenza e il fallback globale non viene mai consultato. L'ORDINE conta: il gateway va PRIMARIO, i pubblici in coda; un resolver irraggiungibile in capo è un buco, non un backup. Tre trappole: `nmcli device s ... <!-- mem:47c25a277b8f15ae -->
-
 ## Convenzioni
 
 - **Chiusura task: decido io** — review finale del diff, commit e archive OpenSpec in autonomia; chiedo solo per requisiti ambigui o azioni distruttive. <!-- mem:5f2e83b9b4d02853 -->
@@ -48,7 +46,7 @@
 
 ## Trappole note
 
-- **systemd-resolved: FallbackDNS= è inerte se un resolver per-link esiste (NetworkManager)** — Il fallback DNS si mette al livello del LINK, non in resolved.conf: `FallbackDNS=` è inerte se un resolver per-link esiste (NetworkManager fornisce il DNS da DHCP) — i server per-link hanno precedenza e il fallback globale non viene mai consultato. Linux: `nmcli con modify uuid <uuid> ipv4.dns "<dns-dhcp> 1.1.1.1 9.9.9.9" ipv4.dns-priority 50` (DHCP resta primario, i pubblici in coda; persiste in  ... <!-- mem:54d6d74e55da69a9 -->
+- **systemd-resolved: FallbackDNS= è inerte se un resolver per-link esiste (NetworkManager)** — Il fallback DNS si mette al livello del LINK, non in resolved.conf: `FallbackDNS=` è inerte se un resolver per-link esiste (NetworkManager fornisce il DNS da DHCP) — i server per-link hanno precedenza e il fallback globale non viene mai consultato. L'ORDINE conta: il gateway va PRIMARIO, i pubblici in coda; un resolver irraggiungibile in capo è un buco, non un backup. Tre trappole: `nmcli device s ... <!-- mem:47c25a277b8f15ae -->
 - **Pausa Syncthing prima di toccare i file condivisi** — su ENTRAMBE le macchine (`syncthing`, sul Mac `/opt/homebrew/bin/syncthing`), altrimenti vince la versione dell'altra e la tua finisce in `.sync-conflict-*`. <!-- mem:636298ead938bab1 -->
 - **Mermaid: mai `fill` chiaro senza `color`** — testo del tema chiaro su fondo chiaro = 1.3:1, illeggibile. Enfasi con `stroke:#e03131,stroke-width:2px`; se serve il fill, sempre anche `color:#1e1e1e`. Verifica con `mmdc` da cache npx. <!-- mem:16334d13aa6b15e5 -->
 - **Mac: bash 3.2 e PATH** — niente `EPOCHREALTIME`, `stat -c` è BSD (usare `wc -c`); `~/Library/Python/3.14/bin` e `/opt/homebrew/bin` non sono nel PATH via ssh. <!-- mem:4f040961aa7f639e -->
