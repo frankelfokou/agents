@@ -262,7 +262,7 @@ class SyncDoctorCase(unittest.TestCase):
 
         self.write_sync_log_many(2, 6, "git fetch origin main")
         fresh = self.run_doctor(SIM_FETCH_RC="0", SIM_BEHIND="0")
-        self.assertIn("gia' risolto", fresh.stdout)
+        self.assertIn("già risolto", fresh.stdout)
         self.assertNotIn("blip recuperati", fresh.stdout)
 
     # --- Regressione: comportamenti già corretti ------------------------------
