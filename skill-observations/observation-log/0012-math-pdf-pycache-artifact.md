@@ -1,7 +1,7 @@
 ---
 id: 12
 title: "math-pdf-to-md: build artefact __pycache__ nella tree falla il validatore (classe di 0011, due istanze su 19)"
-status: parked
+status: actioned
 type: internal
 skill: [math-pdf-to-md]
 proposes_skill: []
@@ -10,9 +10,9 @@ siblings_checked: "nessuna famiglia dichiarata per math-pdf-to-md (skill-familie
 area: "pulizia della tree della skill — artefatti build vs contenuto"
 date: 2026-12-11
 session_context: "Review schedulata (scheduled-autonomous): validatore eseguito sull'intera live set di casa (19 skill), non solo sulle 4 della run interattiva precedente"
-parked_until: "the user answers (sì/no): ripulire gli __pycache__ della classe artefatti build — dashboards e math-pdf-to-md (tree Linux, non verificabile da Mac) + docx e xlsx (tree Mac, trovati in questa run)? raccomandato sì — cache rigenerabile, nessun contenuto toccato"
-resolved:
-resolution:
+parked_until:
+resolved: 2026-12-27
+resolution: "math-pdf-to-md: applied — rimossi i .pyc in math-pdf-to-md/scripts/__pycache__ e installata prevenzione strutturale via no_pycache.pth nella user-site, verificata su entrambe le macchine"
 reference: "skill-observations/reviews/2026-12-11/REVIEW.md (sezione Log integrity); validatore rc 1 su scripts/__pycache__/figures.cpython-315.pyc"
 commands_verified: "run: python3 validate-skill-bundle.py ~/.agents/skills/math-pdf-to-md -> FAIL rc 1 (build artefact scripts/__pycache__/figures.cpython-315.pyc); stessa run — 16/19 skill di casa OK, dashboards FAIL (0011), diagrams FAIL (citazione, staged in questa run)"
 next_actor: "review"

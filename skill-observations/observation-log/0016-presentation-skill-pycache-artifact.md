@@ -1,7 +1,7 @@
 ---
 id: 16
 title: "presentation-skill: __pycache__ nella tree — terza istanza della classe 0011/0012 (5 pyc)"
-status: parked
+status: actioned
 type: internal
 skill: [presentation-skill]
 proposes_skill: []
@@ -10,9 +10,9 @@ siblings_checked: "classe __pycache__ gia clusterizzata: 0011 dashboards (cat. a
 area: "pulizia della tree della skill — artefatti build vs contenuto"
 date: 2026-12-14
 session_context: "Review schedulata 2026-12-14 (scheduled-autonomous): validatore su tutta la live set, sweep superset oltre le sole category-a"
-parked_until: "the user answers: ripulire i __pycache__ da dashboards, math-pdf-to-md e presentation-skill? raccomandato si (cache rigenerabile, nessun contenuto toccato)"
-resolved:
-resolution:
+parked_until:
+resolved: 2026-12-27
+resolution: "presentation-skill: applied — rimossi i 18 .pyc in presentation-skill/scripts/__pycache__ e installata prevenzione strutturale via no_pycache.pth nella user-site, verificata su entrambe le macchine"
 reference: "skill-observations/reviews/2026-12-14/REVIEW.md (Log integrity: validatore presentation-skill FAIL)"
 commands_verified: "run: python3 -B ~/.agents/skills/task-observer/scripts/validate-skill-bundle.py ~/.agents/skills/presentation-skill -> FAIL rc 1, 5 build artefact in scripts/__pycache__ (visual_review_receipt, visual_review, design_tokens, source_fidelity, render_cache — .cpython-315.pyc), run 2026-12-14"
 next_actor: "review"

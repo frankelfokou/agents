@@ -1,7 +1,7 @@
 ---
 id: 11
 title: "dashboards: build artefact __pycache__ nella tree della skill falla il gate del validatore"
-status: parked
+status: actioned
 type: internal
 skill: [dashboards]
 proposes_skill: []
@@ -10,9 +10,9 @@ siblings_checked: "skill di casa verificate nella stessa run di review 2026-12-1
 area: "pulizia della tree della skill — artefatti build vs contenuto"
 date: 2026-12-11
 session_context: "Prima review completa delle osservazioni (fallback interattiva 2026-12-11): validatore eseguito sulle skill di casa"
-parked_until: "the user answers (sì/no): ripulire gli __pycache__ della classe artefatti build — dashboards e math-pdf-to-md (tree Linux, non verificabile da Mac) + docx e xlsx (tree Mac, trovati in questa run)? raccomandato sì — cache rigenerabile, nessun contenuto toccato"
-resolved:
-resolution:
+parked_until:
+resolved: 2026-12-27
+resolution: "dashboards: applied — rimossi i .pyc in dashboards/tiers/t3-streamlit/__pycache__ e installata prevenzione strutturale via run_onchange_after_no-pycache.sh.tmpl (no_pycache.pth nella user-site, sys.dont_write_bytecode=True), verificata su Linux 3.15 e Mac 3.14"
 reference: "skill-observations/reviews/2026-12-11/decision-list.md (sezione D4)"
 commands_verified: "run: python3 ~/.agents/skills/task-observer/scripts/validate-skill-bundle.py ~/.agents/skills/dashboards -> FAIL (build artefact tiers/t3-streamlit/__pycache__/wb.cpython-315.pyc); run: stesso comando su visuals, ui, skill-doctor -> OK (stessa run)"
 next_actor: "review"
