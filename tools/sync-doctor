@@ -367,11 +367,15 @@ fi
 if [ -f "$ESCALATION" ] && [ "$ESCALATION" -nt "$RUN_START" ]; then
   HASH=$(sha256sum "$ESCALATION" 2>/dev/null | awk '{print $1}')
   if [ -n "$HASH" ] && [ "$(cat "$UNREAD_SENT" 2>/dev/null)" != "$HASH" ]; then
-    "$HOME/.agents/tools/pending-session" --open --escalation "$ESCALATION" \
+    PENDING_HELPER="$HOME/.agents/tools/pending-session"
+    if [ -x "$PENDING_HELPER" ] && "$PENDING_HELPER" --open --escalation "$ESCALATION" \
       --title "Conflitto di sincronizzazione: intervento utente richiesto" \
-      --model "$MODEL" >> "$STATE_DIR/agent-output.log" 2>&1 || true
-    printf '%s\n' "$HASH" > "$UNREAD_SENT"
-    log "escalation umana: sessione Unread aperta (modello $MODEL)"
+      --model "$MODEL" >> "$STATE_DIR/agent-output.log" 2>&1; then
+      printf '%s\n' "$HASH" > "$UNREAD_SENT"
+      log "escalation umana: sessione Unread aperta (modello $MODEL)"
+    else
+      log "escalation umana: IMPOSSIBILE aprire la sessione Unread (vedi agent-output.log); riproverrò al prossimo tick"
+    fi
   fi
 fi
 exit $RC
