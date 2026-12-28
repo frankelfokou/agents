@@ -563,3 +563,4 @@
 2026-12-28 09:36 loaded task-observer — 0 open observations
 2026-12-28 09:36 [Default_Opencode_Project] session-start scan: files=6 parsed=6 principles=13
 2026-12-28 09:41 [Default_Opencode_Project] none logged — check-only task, no skill methodology friction
+2026-12-28 09:48 [Defaul_Opencode_Project] none logged — conflict check on Mac/Linux automations: git-sync branch on ~/.agents resolved by headless sync-doctor (9427e2f), submodule rclone-automation-suite ping-pong and Mon 09:00 weekly-skill-review overlap are scheduling/git infrastructure issues already recorded in activation-tiers.txt and AGENTS.md R9, not generalisable skill observations
