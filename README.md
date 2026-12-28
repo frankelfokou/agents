@@ -255,7 +255,7 @@ Le sessioni headless di diagnosi usano il **flash**, mai il pro: il pro (`planne
 
 ## GUI Rune: perché non si pinna una sessione dal codice
 
-La GUI desktop (`/usr/bin/opencode`, store `~/.local/share/rune-opencode.stable/opencode.sqlite`) e' un processo diverso dal servizio CLI (`127.0.0.1:49374`, `~/.local/share/opencode/opencode.db`). Indagazione del 2026-12-27/28, con evidenze riproducibili:
+La GUI desktop (`/usr/bin/opencode`, store `~/.local/share/rune-opencode.stable/opencode.sqlite`) e' un processo diverso dal servizio CLI (`127.0.0.1:49374`, `~/.local/share/opencode/opencode.db`). Indagine del 2026-12-27/28, con evidenze riproducibili:
 
 - la GUI tiene `state` (`navigation.pins`, `session_preview`, `tabs`, `lastProjectID`) **in memoria** e sovrascrive il DB quando chiude/riavvia: qualunque `UPDATE` a GUI aperta viene perso;
 - `navigation.pins` scritto a GUI chiusa **sopravvive al riavvio**, ma la sezione **Pinned** e' filtrata sul progetto attivo (`lastProjectID.local`) e puo' non aggiornare la renderizzazione fino a un'azione Pin/Unpin dall'UI;
