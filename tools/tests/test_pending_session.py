@@ -75,7 +75,7 @@ class PendingSessionCase(unittest.TestCase):
     def test_escalation_missing_file_is_error(self) -> None:
         calls = self.base / "opencode-calls.log"
         res = self.run_helper(
-            "--open", "--escalation", str(self.base / "assente.md"), f"SIM_OPENCODE_CALLS={calls}"
+            "--open", "--escalation", str(self.base / "assente.md"), SIM_OPENCODE_CALLS=str(calls)
         )
         self.assertEqual(res.returncode, 2)
         self.assertFalse(calls.exists())
