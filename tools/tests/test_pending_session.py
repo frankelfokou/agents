@@ -43,10 +43,11 @@ class PendingSessionCase(unittest.TestCase):
         p.write_text(OPENCODE_SHIM)
         p.chmod(0o755)
 
-    def run_helper(self, *args: str) -> subprocess.CompletedProcess[str]:
+    def run_helper(self, *args: str, **env_extra: str) -> subprocess.CompletedProcess[str]:
         env = dict(os.environ)
         env["HOME"] = str(self.home)
         env["PATH"] = str(self.bin) + os.pathsep + env.get("PATH", "")
+        env.update(env_extra)
         return subprocess.run(
             ["python3", str(SCRIPT), *args],
             check=False,
@@ -60,7 +61,9 @@ class PendingSessionCase(unittest.TestCase):
         esc = self.base / "ESCALATION.md"
         esc.write_text("RED: branch git-sync attivo, serve merge manuale\n")
         calls = self.base / "opencode-calls.log"
-        res = self.run_helper("--open", "--escalation", str(esc), f"SIM_OPENCODE_CALLS={calls}")
+        res = self.run_helper(
+            "--open", "--escalation", str(esc), SIM_OPENCODE_CALLS=str(calls)
+        )
         self.assertEqual(res.returncode, 0, res.stderr)
         lines = calls.read_text().splitlines()
         self.assertEqual(len(lines), 1, lines)
