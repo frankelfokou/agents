@@ -96,6 +96,7 @@ class SyncDoctorCase(unittest.TestCase):
             self.home / ".local/share/chezmoi",
             self.home / "Documents/Defaul_Opencode_Project",
             self.home / ".config/opencode/agents",
+            self.home / "Library/Logs",
             self.state / "sync-doctor",
             self.bin,
         ):
