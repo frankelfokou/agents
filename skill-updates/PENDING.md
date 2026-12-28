@@ -45,15 +45,10 @@ pendenti» del manifest precedente.
   l'hash live sopra) e verifica sha256 finale
   `61ed1998bbc88a98c5a489d9babf3c851cc550dd9a0604e48634a0090ce3b691`.
   Il file vive in una state dir non-git: nessuna pausa Syncthing.
-- **Install:** applica `2026-12-14/_target-files/sync-doctor.patch` con
-  `patch -u ~/.agents/tools/sync-doctor -i ~/.agents/skill-updates/2026-12-14/_target-files/sync-doctor.patch`
-  (o copia `_target-files/sync-doctor.expected` dopo aver verificato l'hash
-  live sopra) e verifica: sha256 del file patched =
-  fe1ef869eadc837b8342c5a181bf60bffab31dd0662083f86024f69cceb72516. Il file
-  vive nel repo git-synced `~/.agents`, non in chezmoi: nessuna pausa
-  Syncthing necessaria, l'auto-commit git-sync rende visibile l'applicazione.
-  La prossima sessione interattiva con l'utente presente puo applicarla come
-  atto della review se l'hash live combacia ancora.
+- **Stato 2026-12-28 (SUPERSEDATO, non applicare):** `2026-12-14/_target-files/sync-doctor.patch`
+  è superato dal round 12-21 e i suoi fix (Hunk 1 PATH e Hunk 3 ricorrenza) sono
+  già presenti nel live; la patch 12-21 è stata applicata a mano il 12-27
+  (vedi §Chiusura decisioni pendenti). Nessuna azione rimasta.
 
 ## Round 2026-12-21 — 14 osservazioni staged, nessun install
 
