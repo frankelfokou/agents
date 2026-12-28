@@ -215,3 +215,4 @@
 2026-12-28 09:19 [Default_Opencode_Project] session start 4-5: activation=present 4 stamp=not compared (no activation file named) concurrency=each observation own file
 2026-12-28 09:19 [Defaul_Opencode_Project] session start: 1 storage=ok 2 scan=files 6 parsed 6 3 review=last 2026-12-21, marker completed 2026-12-21 6 staged=manifest 107 lines, 3 dirs 7 log=6 entries 4 stamp=not compared (no activation file named); 4-5 appended by the session
 2026-12-28 09:22 [Defaul_Opencode_Project] session start 4-5: activation=present 4 stamp=vs3.15.0 lag(v3.13.0 in rendered AGENTS.md) concurrency=each observation own file
+2026-12-28 09:43 [Defaul_Opencode_Project] session start: 1 storage=ok 2 scan=files 6 parsed 6 3 review=last 2026-12-28, marker completed 2026-12-28 6 staged=manifest 40 lines, 4 dirs 7 log=6 entries 4 stamp=not compared (no activation file named); 4-5 appended by the session

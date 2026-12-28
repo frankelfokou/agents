@@ -64,7 +64,7 @@ escalated:
 # 0030-sync-doctor-d-probe-non-distingue-rosso-genuino.md
 id: 30
 title: "sync-doctor: la sonda d' non distingue il rosso genuino dal falso, e l'opzione a noleggiarla come se lo facesse"
-status: open
+status: actioned
 type: internal
 skill: []
 proposes_skill: []
@@ -74,8 +74,8 @@ area: "semantica del check fetch-RED di sync-doctor e valutazione delle opzioni 
 date: 2026-12-27
 session_context: "run RED=1 delle 03:22:06 (2026-12-27), 4a sessione sulla famiglia git-sync-dns, protocollo avversario 4/4 TRIGGERED"
 parked_until:
-resolved:
-resolution:
+resolved: 2026-12-28
+resolution: "routed from ~/.agents/tools/sync-doctor to ~/.local/state/sync-doctor/ESCALATION.md (il tool non contiene la specifica d'); applied, staged patch at skill-updates/2026-12-28/_target-files/ESCALATION.md.patch (weekly review; il fallback DNS pubblico e' l'opzione b nella tabella 26/12, non a)"
 reference: "~/.local/state/sync-doctor/adversarial-20261227/FACTS.md §10 (prova contro-fattuale) e PLAN-FINAL.md (contro-correzione su d')"
 commands_verified: "run adversarial-plan note git-sync-dns -> triggered=true count=4/3 (protocollo avversario obbligatorio); run grep 'Could not resolve host' sul log -> ultimo fetch fallito 02:26:02Z, check alle 02:22:06Z -> il resolver era ANCORA DOWN al check; run grep -c 'failed to push some refs' -> 40 righe push REJECTED, 1 nella finestra (chezmoi 01:50:50Z); run git fetch origin main x5 -> rc=0, tutti 0/0; run sync-doctor --no-agent --quiet alle 02:38:33Z -> riga 4 NOTE (a10=0), non RED"
 next_actor:
@@ -106,7 +106,7 @@ escalated:
 # 0032-nmcli-letture-dns.md
 id: 32
 title: "nmcli: tre letture diverse del DNS, una sola giusta (device show / con show / resolvectl)"
-status: open
+status: actioned
 type: open-source
 skill: []
 proposes_skill: []
@@ -116,8 +116,8 @@ area: "lettura della configurazione DNS su Linux con NetworkManager"
 date: 2026-12-27
 session_context: "sync-doctor 2026-12-27: resa versionabile e persistente del fallback DNS; tre bug reali trovati sul tool durante la scrittura"
 parked_until:
-resolved:
-resolution:
+resolved: 2026-12-28
+resolution: "already applied by the 2026-12-27 session in ~/.local/share/chezmoi/dot_local/bin/private_executable_dns-fallback (docstring 126-141 dichiara le tre letture; resolvectl dns <device> 153-162; con up 200-210; resolver_alive con dig +time=2 +tries=1 63-72, 177); dai dati dichiarati 14 casi di test verdi (weekly review)"
 reference: "~/.local/share/chezmoi/dot_local/bin/private_executable_dns-fallback (tool) e test/test_dns_fallback.py (14 casi)"
 commands_verified: "run nmcli -t -f IP4.DNS device show -> elenca i DNS di TUTTI i device, primo = 100.100.100.100 (Tailscale MagicDNS); run nmcli -g ipv4.dns con show <conn> -> solo i DNS ESPLICITI del profilo (il gateway da DHCP non compare); run resolvectl dns <device> -> lista EFFETTIVA (profilo + DHCP), quella da usare; run nmcli con modify + resolvectl dns -> il profilo cambia ma il device no, serve nmcli con up; run dig @192.0.2.1 github.com -> timed out, dig @10.104.165.56 -> 140.82.121.4 (distingue resolver vivo da morto); run suite chezmoi ./test/run_tests.sh -> 80/80 verdi"
 next_actor:
