@@ -1,7 +1,7 @@
 ---
 id: 30
 title: "sync-doctor: la sonda d' non distingue il rosso genuino dal falso, e l'opzione a noleggiarla come se lo facesse"
-status: open
+status: actioned
 type: internal
 skill: []
 proposes_skill: []
@@ -11,8 +11,8 @@ area: "semantica del check fetch-RED di sync-doctor e valutazione delle opzioni 
 date: 2026-12-27
 session_context: "run RED=1 delle 03:22:06 (2026-12-27), 4a sessione sulla famiglia git-sync-dns, protocollo avversario 4/4 TRIGGERED"
 parked_until:
-resolved:
-resolution:
+resolved: 2026-12-28
+resolution: "Routed from ~/.agents/tools/sync-doctor to ~/.local/state/sync-doctor/ESCALATION.md: sync-doctor non contiene la raccomandazione a-d/d'. Already applied by the 2026-12-27 session: ESCALATION.md Aggiunta 2026-12-27 specifica il limite di d' (sonda rc=0 solo su falsi positivi, fallisce sui rossi genuini), separa i costi di a (rimuove l'accoppiamento resolver==gateway) e d' (non avrebbe risparmiato la sessione del 27/12) e lo scrive nella raccomandazione a+d'. Nessun edit staged (weekly review 2026-12-28)"
 reference: "~/.local/state/sync-doctor/adversarial-20261227/FACTS.md §10 (prova contro-fattuale) e PLAN-FINAL.md (contro-correzione su d')"
 commands_verified: "run adversarial-plan note git-sync-dns -> triggered=true count=4/3 (protocollo avversario obbligatorio); run grep 'Could not resolve host' sul log -> ultimo fetch fallito 02:26:02Z, check alle 02:22:06Z -> il resolver era ANCORA DOWN al check; run grep -c 'failed to push some refs' -> 40 righe push REJECTED, 1 nella finestra (chezmoi 01:50:50Z); run git fetch origin main x5 -> rc=0, tutti 0/0; run sync-doctor --no-agent --quiet alle 02:38:33Z -> riga 4 NOTE (a10=0), non RED"
 next_actor:

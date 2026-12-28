@@ -1,7 +1,7 @@
 ---
 id: 32
 title: "nmcli: tre letture diverse del DNS, una sola giusta (device show / con show / resolvectl)"
-status: open
+status: actioned
 type: open-source
 skill: []
 proposes_skill: []
@@ -11,8 +11,8 @@ area: "lettura della configurazione DNS su Linux con NetworkManager"
 date: 2026-12-27
 session_context: "sync-doctor 2026-12-27: resa versionabile e persistente del fallback DNS; tre bug reali trovati sul tool durante la scrittura"
 parked_until:
-resolved:
-resolution:
+resolved: 2026-12-28
+resolution: "Already applied by the 2026-12-27 session in ~/.local/share/chezmoi/dot_local/bin/private_executable_dns-fallback: linux_current_dns() dichiara e motiva le tre letture (device show, con show, resolvectl dns) e usa la lista effettiva del device; linux_apply() esegue nmcli con up dopo con modify; resolver_alive() verifica il primario con dig +time=2 +tries=1 prima di metterlo in testa; suite ./test/run_tests.sh 80/80 verdi. Nessun edit staged (weekly review 2026-12-28)"
 reference: "~/.local/share/chezmoi/dot_local/bin/private_executable_dns-fallback (tool) e test/test_dns_fallback.py (14 casi)"
 commands_verified: "run nmcli -t -f IP4.DNS device show -> elenca i DNS di TUTTI i device, primo = 100.100.100.100 (Tailscale MagicDNS); run nmcli -g ipv4.dns con show <conn> -> solo i DNS ESPLICITI del profilo (il gateway da DHCP non compare); run resolvectl dns <device> -> lista EFFETTIVA (profilo + DHCP), quella da usare; run nmcli con modify + resolvectl dns -> il profilo cambia ma il device no, serve nmcli con up; run dig @192.0.2.1 github.com -> timed out, dig @10.104.165.56 -> 140.82.121.4 (distingue resolver vivo da morto); run suite chezmoi ./test/run_tests.sh -> 80/80 verdi"
 next_actor:
