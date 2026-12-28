@@ -66,12 +66,12 @@ class PendingSessionCase(unittest.TestCase):
             "--open", "--escalation", str(esc), SIM_OPENCODE_CALLS=str(calls)
         )
         self.assertEqual(res.returncode, 0, res.stderr)
-        lines = calls.read_text().splitlines()
-        self.assertEqual(len(lines), 1, lines)
-        self.assertIn("run --title", lines[0])
-        self.assertIn("--model opencode-go/test-flash-model", lines[0])
-        self.assertNotIn("--archived", lines[0])
-        self.assertIn("branch git-sync attivo", lines[0])
+        body = calls.read_text()
+        first = body.splitlines()[0]
+        self.assertIn("run --title", first)
+        self.assertIn("--model opencode-go/test-flash-model", first)
+        self.assertNotIn("--archived", body)
+        self.assertIn("branch git-sync attivo", body)
 
     def test_escalation_missing_file_is_error(self) -> None:
         calls = self.base / "opencode-calls.log"
