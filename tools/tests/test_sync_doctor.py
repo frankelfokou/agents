@@ -108,6 +108,8 @@ class SyncDoctorCase(unittest.TestCase):
         # sync-doctor invoca mem-sync per path assoluto ($HOME/.agents/tools/mem-sync)
         (self.home / ".agents/tools/mem-sync").write_text(MEMSYNC_SHIM)
         (self.home / ".agents/tools/mem-sync").chmod(0o755)
+        (self.home / ".agents/tools/pending-session").write_text(PENDING_SESSION_SHIM)
+        (self.home / ".agents/tools/pending-session").chmod(0o755)
         for name, body in (
             ("pgrep", PGREP_SHIM),
             ("git", GIT_SHIM),
