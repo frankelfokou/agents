@@ -183,6 +183,20 @@ Verifica senza toccare i dati veri: copia il DB, rompi una credenziale, punta `O
 OPENCODE_DB=/tmp/copia/opencode.db ~/.agents/tools/opencode-cred-guard --dry-run
 ```
 
+## Escalation dei conflitti di sincronizzazione
+
+`tools/sync-doctor` e `tools/pending-session` attuano la regola decisa il 2026-12-28: **su RED parte sempre una sessione headless con modello flash** (`builder.md`) per risolvere il conflitto, **e si apre una sessione «Unread» solo se serve un intervento dell'utente**.
+
+| Passo | Strumento | Contratto |
+| --- | --- | --- |
+| 1. Diagnosi e riparazione | `tools/sync-doctor` | `opencode run … --model <flash> --archived`; `--no-agent` blocca solo per diagnosi manuale |
+| 2. Rilevamento escalation | `tools/sync-doctor` | se l'agente scrive `~/.local/state/sync-doctor/ESCALATION.md` durante il run (`find -newer`, non `-nt`: bash 3.2 tronca i mtime al secondo) |
+| 3. Sessione «Unread» | `tools/pending-session --open --escalation <file> --model <flash>` | nessun `--archived`, nessun `/view`; dedup per sha256 in `unread-escalation.sha`; `--escalation` assente o vuota → exit 2 |
+
+`pending-session --open` senza `--escalation` continua ad aprire la sessione «Unread» per le osservazioni `parked` con `parked_until` (usato da `weekly-skill-review`). `--check` elenca le decisioni senza lanciare nulla.
+
+Verifica: `python3 tools/tests/test_sync_doctor.py -v` (16 casi) e `python3 tools/tests/test_pending_session.py -v` (4 casi), verdi su Linux e macOS.
+
 ## Cosa non c'è (di proposito)
 
 Sub-agent, comandi, istruzioni con `applyTo`, hook, plugin e temi non hanno uno standard condiviso: restano nelle cartelle native di ogni agente (`~/.config/opencode/`, `~/.claude/`, `~/.codex/`, `.cursor/`, `.github/`). Le istruzioni portabili, se serviranno, si scrivono in `AGENTS.md`.
