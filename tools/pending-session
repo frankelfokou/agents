@@ -9,10 +9,11 @@ il pallino blu «Unread», che cattura l'attenzione senza bisogno di pinnare.
 Uso:
     pending-session --check                 # elenca le decisioni, senza lanciare nulla
     pending-session --open                  # apre una sessione non letta se ci sono decisioni
+    pending-session --open --escalation <file>  # apre la sessione per un'ESCALATION.md di sync-doctor
     pending-session --open --title "..."    # titolo personalizzato
     pending-session --open --model <model>  # modello da usare (default: builder.md)
 
-Contratto narrow sulla CLI: argomento sconosciuto -> errore visibile, exit 2.
+Contratto narrow sulla CLI: argomento sconosciuto o escalation assente/vuota -> errore visibile, exit 2.
 Contratto wide: assenza di opencode o di osservazioni -> exit 0 senza lanciare.
 
 La sessione viene creata nel PROGETTO ATTIVO della GUI Rune, così compare
