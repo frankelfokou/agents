@@ -565,3 +565,4 @@
 2026-12-28 09:41 [Default_Opencode_Project] none logged — check-only task, no skill methodology friction
 2026-12-28 09:48 [Defaul_Opencode_Project] none logged — conflict check on Mac/Linux automations: git-sync branch on ~/.agents resolved by headless sync-doctor (9427e2f), submodule rclone-automation-suite ping-pong and Mon 09:00 weekly-skill-review overlap are scheduling/git infrastructure issues already recorded in activation-tiers.txt and AGENTS.md R9, not generalisable skill observations
 2026-12-28 09:51 [Defaul_Opencode_Project] none logged — sync-doctor branch-stall repair: wrote one new global L2 gotcha (21483ec3b2dc2feb, Mac launchctl bootout + git-lfs PATH via non-login ssh) as operational memory, not a skill methodology observation
+2026-12-28 09:51 [Defaul_Opencode_Project] none logged — follow-up su pending-session/Unread: comportamento atteso (0 parked), nessuna frizione di metodologia skill
