@@ -1,7 +1,7 @@
 ---
 id: 33
 title: "Conflitti ricorrenti delle automazioni non promossi a sessione Unread senza richiesta utente"
-status: open
+status: actioned
 type: internal
 skill: []
 proposes_skill: []
@@ -11,8 +11,8 @@ area: "escalation automatica dei conflitti di sincronizzazione e schedulazione"
 date: 2026-12-28
 session_context: "verifica dei conflitti sulle automazioni di sistema Mac/Linux del 2026-12-28"
 parked_until:
-resolved:
-resolution:
+resolved: 2026-12-28
+resolution: "policy utente applicata: ~/.agents/tools/sync-doctor apre sempre headless flash su RED e, solo se l'agente scrive ESCALATION.md nel run, chiama ~/.agents/tools/pending-session --open --escalation (dedup sha256 in unread-escalation.sha); pending-session ha nuovo flag --escalation + launch_unread unica; 16/16 test_sync_doctor + 4/4 test_pending_session verdi; annesso aggiornato (331/0); memoria globale L1 acb696d1e59081cc"
 reference:
 commands_verified: "~/.agents/tools/pending-session --check -> nessuna decisione parked; grep -n 'pending-session' ~/.local/state/weekly-skill-review.log -> 1 riga per host (nessuna sessione aperta); sqlite3 session_v2 su ~/.local/share/opencode/opencode.db -> 0 righe con titolo 'Decisioni skill parked'; git -C ~/Documents/automazioni-sistema submodule status -> 7b22e13 Linux vs 6af4226 Mac"
 ---
