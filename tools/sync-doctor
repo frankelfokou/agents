@@ -364,7 +364,7 @@ fi
 # Sessione «Unread» SOLO se l'agente headless ha lasciato una diagnosi di
 # intervento umano (ESCALATION.md scritta in questo run); idem-potente per
 # contenuto, così un tick successivo non riapre la stessa richiesta.
-if [ -f "$ESCALATION" ] && [ "$ESCALATION" -nt "$RUN_START" ]; then
+if [ -f "$ESCALATION" ] && find "$ESCALATION" -newer "$RUN_START" | grep -q .; then
   HASH=$(sha256sum "$ESCALATION" 2>/dev/null | awk '{print $1}')
   if [ -n "$HASH" ] && [ "$(cat "$UNREAD_SENT" 2>/dev/null)" != "$HASH" ]; then
     PENDING_HELPER="$HOME/.agents/tools/pending-session"
