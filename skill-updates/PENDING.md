@@ -36,7 +36,10 @@ pendenti» del manifest precedente.
 - **Regression:** nessuna osservazione passata cita `ESCALATION.md`: 0
   re-checked, 0 handled worse.
 - **depends_on_unverified:** none.
-- **Install:**
+- **Stato 2026-12-28 (installato su Linux):** patch applicata a
+  `~/.local/state/sync-doctor/ESCALATION.md`, sha256 finale verificato
+  `61ed1998bbc88a98c5a489d9babf3c851cc550dd9a0604e48634a0090ce3b691`
+  (10261 byte). Comando originario (non più da eseguire):
   `patch -u ~/.local/state/sync-doctor/ESCALATION.md -i ~/.agents/skill-updates/2026-12-28/_target-files/ESCALATION.md.patch`
   (oppure copia `_target-files/ESCALATION.md.changed` dopo aver verificato
   l'hash live sopra) e verifica sha256 finale
