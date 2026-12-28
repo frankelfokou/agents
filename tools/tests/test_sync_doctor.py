@@ -216,6 +216,30 @@ class SyncDoctorCase(unittest.TestCase):
         self.assertIn("--model opencode-go/test-flash-model", line)
         self.assertNotIn("test-pro-model", line)
 
+    def test_escalation_opens_unread_session(self) -> None:
+        """Se l'agente headless scrive ESCALATION.md, apre una sessione Unread."""
+        calls = self.base / "pending-calls.log"
+        self.run_headless(SIM_WRITE_ESCALATION="1", SIM_PENDING_CALLS=str(calls))
+        self.assertTrue(calls.exists(), "nessuna sessione Unread aperta per l'escalation")
+        line = calls.read_text().strip()
+        self.assertIn("--open --escalation", line)
+        self.assertIn("--model opencode-go/test-flash-model", line)
+        self.assertNotIn("--archived", line)
+
+    def test_no_escalation_opens_no_unread_session(self) -> None:
+        """Conflitto risolto dall'agente headless: nessuna sessione Unread."""
+        calls = self.base / "pending-calls.log"
+        self.run_headless(SIM_WRITE_ESCALATION="0", SIM_PENDING_CALLS=str(calls))
+        self.assertFalse(calls.exists(), "sessione Unread aperta senza escalation")
+
+    def test_same_escalation_not_repeated(self) -> None:
+        """Due tick con la stessa ESCALATION.md aprono una sola sessione Unread."""
+        calls = self.base / "pending-calls.log"
+        self.run_headless(SIM_WRITE_ESCALATION="1", SIM_PENDING_CALLS=str(calls))
+        (self.state / "sync-doctor/ESCALATION.md").write_text("RED: serve decisione utente\n")
+        self.run_headless(SIM_WRITE_ESCALATION="0", SIM_PENDING_CALLS=str(calls))
+        self.assertEqual(len(calls.read_text().strip().splitlines()), 1)
+
     def test_headless_golimit_classified(self) -> None:
         self.run_headless(
             SIM_AGENT_RC="1",
