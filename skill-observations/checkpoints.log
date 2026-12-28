@@ -555,3 +555,4 @@
 2026-12-28 09:19 [Defaul_Opencode_Project] workspace: created=none
 2026-12-28 09:19 [Defaul_Opencode_Project] session-start scan: files=6 parsed=6 principles=13
 2026-12-28 09:26 [Default_Opencode_Project] none logged — 0030/0032 closed as already applied (not new observations); activation stamp lag v3.13.0->v3.15.0 and 17 unpaired session-starts are integrity findings recorded in activation-tiers.txt, not generalisable skill observations
+2026-12-28 09:36 loaded task-observer — 0 open observations
