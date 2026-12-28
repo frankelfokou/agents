@@ -234,7 +234,7 @@ Tre trappole misurate e codificate nel tool:
 2. `nmcli -t -f IP4.DNS device show` elenca i DNS di **tutti** i device: il primo e' `100.100.100.100` (Tailscale MagicDNS), che risolve i nomi `~ts.net` e **non** quelli pubblici — non va mai messo in testa.
 3. `nmcli con modify` cambia il profilo ma non la connessione attiva: serve `nmcli con up`, e la lista effettiva va letta da `resolvectl dns <device>` (profilo + DHCP).
 
-Suite: `test/test_dns_fallback.py` (14 casi in sandbox) e `test/test_dns_fallback_e2e.py` (2 casi reali, opt-in `DNS_FALLBACK_E2E=1`, ripristina sempre lo stato). Fallover verificato: con `192.0.2.1` (TEST-NET-1) come primario, la risoluzione pubblica regge via `1.1.1.1`.
+Suite: `test/test_dns_fallback.py` (14 casi in sandbox) e `test/test_dns_fallback_e2e.py` (2 casi reali, opt-in `DNS_FALLBACK_E2E=1`, ripristina sempre lo stato). Failover verificato: con `192.0.2.1` (TEST-NET-1) come primario, la risoluzione pubblica regge via `1.1.1.1`.
 
 ## Prevenzione strutturale dei `__pycache__`
 
