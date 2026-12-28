@@ -57,9 +57,18 @@ OPENCODE_SHIM = """#!/usr/bin/env bash
 if [ "$1" = "run" ]; then
   printf '%s\\n' "$*" >>"${SIM_OPENCODE_CALLS:-/dev/null}"
   printf '%s\\n' "${SIM_AGENT_OUTPUT:-}" >> "$XDG_STATE_HOME/sync-doctor/agent-output.log"
+  if [ "${SIM_WRITE_ESCALATION:-0}" = 1 ]; then
+    printf '%s\\n' "${SIM_ESCALATION_TEXT:-RED: serve decisione utente}" \\
+      > "$XDG_STATE_HOME/sync-doctor/ESCALATION.md"
+  fi
   /bin/sleep 0.05
   exit "${SIM_AGENT_RC:-0}"
 fi
+exit 0
+"""
+
+PENDING_SESSION_SHIM = """#!/usr/bin/env bash
+printf '%s\\n' "$*" >>"${SIM_PENDING_CALLS:-/dev/null}"
 exit 0
 """
 
