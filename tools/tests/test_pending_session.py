@@ -92,7 +92,7 @@ class PendingSessionCase(unittest.TestCase):
             '---\nid: 99\nstatus: parked\ntitle: "Scegli opzione"\nparked_until: "risposta utente"\n---\n'
         )
         calls = self.base / "opencode-calls.log"
-        res = self.run_helper("--open", f"SIM_OPENCODE_CALLS={calls}")
+        res = self.run_helper("--open", SIM_OPENCODE_CALLS=str(calls))
         self.assertEqual(res.returncode, 0, res.stderr)
         self.assertNotIn("--archived", calls.read_text())
 
