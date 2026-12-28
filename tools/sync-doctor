@@ -366,7 +366,7 @@ fi
 # contenuto, così un tick successivo non riapre la stessa richiesta.
 if [ -f "$ESCALATION" ] && [ "$ESCALATION" -nt "$RUN_START" ]; then
   HASH=$(sha256sum "$ESCALATION" 2>/dev/null | awk '{print $1}')
-  if [ -n "$HASH" ] && [ "$(cat "$UNREAD_SENT" 2>/dev/null)" = "$HASH" ]; then
+  if [ -n "$HASH" ] && [ "$(cat "$UNREAD_SENT" 2>/dev/null)" != "$HASH" ]; then
     "$HOME/.agents/tools/pending-session" --open --escalation "$ESCALATION" \
       --title "Conflitto di sincronizzazione: intervento utente richiesto" \
       --model "$MODEL" >> "$STATE_DIR/agent-output.log" 2>&1 || true
