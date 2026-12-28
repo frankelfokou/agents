@@ -1,4 +1,6 @@
 0011-dashboards-validator-pycache.md
 0012-math-pdf-pycache-artifact.md
-0013-ssh-mac-probe-path.md
 0016-presentation-skill-pycache-artifact.md
+0030-sync-doctor-d-probe-non-distingue-rosso-genuino.md
+0031-sync-doctor-finestra-fetch-red.md
+0032-nmcli-letture-dns.md
