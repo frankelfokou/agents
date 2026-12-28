@@ -338,6 +338,10 @@ cd "$PROJECT" || cd "$HOME"
 PROMPT="Sei sync-doctor, il guardiano della sincronizzazione fra le due macchine (Linux hub + Mac). Il report deterministico di oggi è in $STATE_DIR/report.txt (rossi marcati RED). I processi coinvolti: git-sync-rs su ~/.agents (log: $SYNC_LOG), Syncthing cartella chezmoi-sync su ~/.local/share/chezmoi, mem-sync (audit fallito = memoria incoerente). Le trappole note sono nella memoria L1 (gitleaks blocca le commit sui payload skill: rigenera ~/.agents/.gitleaksignore; branch git-sync/* attivo = stallo silenzioso: merge esplicito di origin/main, MAI reset --hard né force-push). Analizza ogni voce RED, diagnostica con i comandi che la trappola indica e ripara con gli strumenti esistenti: la sessione headless con modello flash DEVE tentare la risoluzione autonoma del conflitto. Se un fix richiede una decisione umana o credenziali che non hai, scrivi $STATE_DIR/ESCALATION.md con la diagnosi e fermati lì: il wrapper aprirà automaticamente una sessione «Unread» per l'intervento umano, non aprirla tu. Alla fine appendi una riga a $STATE_DIR/history.log nel formato: '<data> fix <problema> -> <azione> <esito>'. Non riscrivere la memoria: aggiungi solo se trovi una trappola nuova. Prima di concludere, cerca in $STATE_DIR/history.log le righe 'fix' con lo stesso problema: se la famiglia RED e' gia' classificata, apri il turno con una riga 'RED identico a <data> (<n>a volta): vedi history.log/ESCALATION.md' e riusa la diagnosi esistente invece di ri-derivarla dal log grezzo."
 
 log "rossi=$RED_COUNT: invoco sessione headless (modello $MODEL)"
+ESCALATION="$STATE_DIR/ESCALATION.md"
+UNREAD_SENT="$STATE_DIR/unread-escalation.sha"
+RUN_START="$STATE_DIR/escalation-run.start"
+: > "$RUN_START"
 # bound portabile (niente `timeout` su macOS): guardia che uccide dopo 25 min,
 # come l'unità systemd (TimeoutStartSec=1500).
 opencode run "$PROMPT" --model "$MODEL" --format json --auto --archived \
