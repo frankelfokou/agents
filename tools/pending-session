@@ -110,51 +110,12 @@ def flash_model() -> str:
     return ""
 
 
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(
-        prog="pending-session",
-        description="Apre una sessione OpenCode non letta per le decisioni parked.",
-    )
-    group = parser.add_mutually_exclusive_group(required=True)
-    group.add_argument("--check", action="store_true", help="elenca le decisioni, senza lanciare")
-    group.add_argument("--open", action="store_true", help="apre una sessione non letta")
-    parser.add_argument("--title", default="", help="titolo della sessione")
-    parser.add_argument("--model", default="", help="modello (default: builder.md)")
-    args = parser.parse_args(argv)
-
-    decisions = open_decisions()
-    if args.check:
-        if not decisions:
-            print("pending-session: nessuna decisione parked")
-        for oid, title, until in decisions:
-            print(f"  {oid}: {title}")
-            print(f"     attende: {until}")
-        return 0
-
-    if not decisions:
-        print("pending-session: nessuna decisione parked, nessuna sessione aperta")
-        return 0
-
+def launch_unread(title: str, prompt: str, model: str, label: str) -> int:
+    """Apre una sessione non archiviata e non letta (pallino blu «Unread»)."""
     opencode = shutil.which("opencode") or str(home_dir() / ".local/bin/opencode")
     if not Path(opencode).exists():
         print("pending-session: binario opencode non trovato", file=sys.stderr)
         return 0
-
-    title = args.title or f"Decisioni skill parked ({len(decisions)}): chiedi all'utente"
-    model = args.model or flash_model()
-    lines = [
-        "Ci sono decisioni dell'utente rimaste parked e irrisolte nelle osservazioni di task-observer.",
-        "Presentale in una tabella compatta (id, cosa chiede, opzione raccomandata) e FERMATI:",
-        "non scegliere al posto dell'utente e non toccare file.",
-        "",
-        "| Id | Domanda | Attesa |",
-        "| --- | --- | --- |",
-    ]
-    for oid, t, until in decisions:
-        lines.append(f"| {oid} | {t} | {until} |")
-    lines.append("")
-    lines.append(f"Contesto: {pending_path()}")
-    prompt = "\n".join(lines)
 
     # Nessun --archived: la sessione resta visibile nella lista; non viene
     # chiamato /view, quindi rimane «Unread» con il pallino blu nella GUI.
@@ -182,9 +143,81 @@ def main(argv: list[str] | None = None) -> int:
             sid = obj["sessionID"]
     print(
         f"pending-session: sessione non letta aperta '{title}' "
-        f"({len(decisions)} decisioni" + (f", id {sid}" if sid else "") + ")"
+        f"({label}" + (f", id {sid}" if sid else "") + ")"
     )
     return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        prog="pending-session",
+        description="Apre una sessione OpenCode non letta per decisioni parked o escalation di sync-doctor.",
+    )
+    group = parser.add_mutually_exclusive_group(required=True)
+    group.add_argument("--check", action="store_true", help="elenca le decisioni, senza lanciare")
+    group.add_argument("--open", action="store_true", help="apre una sessione non letta")
+    parser.add_argument("--title", default="", help="titolo della sessione")
+    parser.add_argument("--model", default="", help="modello (default: builder.md)")
+    parser.add_argument(
+        "--escalation",
+        default="",
+        help="file ESCALATION.md di sync-doctor: apre la sessione anche senza osservazioni parked",
+    )
+    args = parser.parse_args(argv)
+    if args.escalation and not args.open:
+        parser.error("--escalation richiede --open")
+
+    decisions = open_decisions()
+    if args.check:
+        if not decisions:
+            print("pending-session: nessuna decisione parked")
+        for oid, title, until in decisions:
+            print(f"  {oid}: {title}")
+            print(f"     attende: {until}")
+        return 0
+
+    model = args.model or flash_model()
+    if args.escalation:
+        esc = Path(args.escalation).expanduser()
+        if not esc.is_file():
+            print(f"pending-session: escalation assente: {esc}", file=sys.stderr)
+            return 2
+        diagnosis = esc.read_text(encoding="utf-8", errors="replace").strip()
+        if not diagnosis:
+            print(f"pending-session: escalation vuota: {esc}", file=sys.stderr)
+            return 2
+        title = args.title or "Conflitto di sincronizzazione: intervento utente richiesto"
+        prompt = "\n".join(
+            [
+                "Il guardiano sync-doctor ha riscontrato un conflitto di sincronizzazione che richiede una tua decisione.",
+                f"Diagnosi completa: {esc}",
+                "",
+                diagnosis[:6000],
+                "",
+                "Presenta la diagnosi in modo compatto (opzioni e raccomandazione) e FERMATI:",
+                "non scegliere al posto dell'utente e non modificare file.",
+            ]
+        )
+        return launch_unread(title, prompt, model, "escalation sync-doctor")
+
+    if not decisions:
+        print("pending-session: nessuna decisione parked, nessuna sessione aperta")
+        return 0
+
+    title = args.title or f"Decisioni skill parked ({len(decisions)}): chiedi all'utente"
+    lines = [
+        "Ci sono decisioni dell'utente rimaste parked e irrisolte nelle osservazioni di task-observer.",
+        "Presentale in una tabella compatta (id, cosa chiede, opzione raccomandata) e FERMATI:",
+        "non scegliere al posto dell'utente e non toccare file.",
+        "",
+        "| Id | Domanda | Attesa |",
+        "| --- | --- | --- |",
+    ]
+    for oid, t, until in decisions:
+        lines.append(f"| {oid} | {t} | {until} |")
+    lines.append("")
+    lines.append(f"Contesto: {pending_path()}")
+    return launch_unread(title, "\n".join(lines), model, f"{len(decisions)} decisioni")
 
 
 if __name__ == "__main__":
