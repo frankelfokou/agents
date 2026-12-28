@@ -168,9 +168,17 @@ class SyncDoctorCase(unittest.TestCase):
     def history(self) -> str:
         return (self.state / "sync-doctor/history.log").read_text()
 
+    def sync_log_path(self) -> Path:
+        # sync-doctor usa ~/Library/Logs su Darwin e $XDG_STATE_HOME su Linux.
+        return (
+            self.home / "Library/Logs/git-sync-rs.log"
+            if sys.platform == "darwin"
+            else self.state / "git-sync-rs.log"
+        )
+
     def write_sync_log(self, minutes_ago: int, message: str) -> None:
         stamp = time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime(time.time() - minutes_ago * 60))
-        (self.state / "git-sync-rs.log").write_text(
+        self.sync_log_path().write_text(
             f"{stamp}Z ERROR git_sync_rs::watch: Sync failed; will retry error={message}\n"
         )
 
@@ -182,7 +190,7 @@ class SyncDoctorCase(unittest.TestCase):
             f"{stamp}Z ERROR git_sync_rs::watch: perform_sync finished with error error=Git command failed: {message}\n"
             for _ in range(count)
         )
-        (self.state / "git-sync-rs.log").write_text(body)
+        self.sync_log_path().write_text(body)
 
     def age_marker(self, minutes: int) -> None:
         p = self.state / "sync-doctor/paused.since"
