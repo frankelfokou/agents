@@ -123,3 +123,35 @@ Tutte le decisioni aperte sono state chiuse e applicate:
 | Round interattivo 2026-12-21 (3 bundle + 5 patch) | **INSTALLA TUTTO** | unpack `datadog.skill`, `superproductivity.skill`, `dashboards.skill` (tutti IDENTICAL); 4 patch applicati ai sorgenti chezmoi; `sync-doctor.patch` parzialmente superato: Hunk 2 (pausa) già sostituito da `paused.since`/`PAUSE_GRACE_MIN=30`, applicati Hunk 1 (PATH ssh Mac) e Hunk 3 (riga ricorrenza nel prompt) a mano sul live |
 
 Nota: il vecchio `sitecustomize.py` della prima versione del fix no-pycache è stato rimosso perché su macOS il `sitecustomize.py` di Homebrew ha precedenza sulla user-site; il `.pth` gira dopo `sitecustomize` su entrambe le macchine.
+
+## Riconciliazione review schedulata — 2026-12-28 (scheduled-autonomous, record `reviews/2026-12-28/REVIEW.md`)
+
+Nessun install eseguito in questa run; 2 osservazioni OPEN chiuse come già applicate da sessioni precedenti (0030, 0032); 2 nuovi bundle staged per gate failure del validatore.
+
+### Voci precedenti rimosse dalla coda (tutte stato (a) installed)
+
+Confermato il 2026-12-27 su Linux e riconfermato oggi su Mac:
+
+| Voce | Esito gate 2026-12-28 |
+| --- | --- |
+| `2026-12-11/diagrams` (bundle) | `diff-staged.sh` = IDENTICAL → (a) installed |
+| `2026-12-11/diagrams.skill` | bundle = directory, installed |
+| `2026-12-21/datadog`, `2026-12-21/superproductivity` (bundle) | IDENTICAL → (a) installed |
+| `2026-12-21/dashboards` (bundle) | `SKILL.md` frontmatter equal by value + body byte-equal; le 3 differenze residue sono dati runtime live (`tiers/t1-duckdb/data.json`, `tiers/t2-marimo/__marimo__/session/app.py.json`) e `.cache` staged-only → (a) per il contenuto skill |
+| `2026-12-14/_target-files/sync-doctor.patch` | SUPERSEDATO dal 12-21, già applicato a mano il 12-27 |
+| `2026-12-21/_target-files/*` (5 patch) | applicati ai sorgenti chezmoi il 12-27, confermati in `PENDING.md` §Chiusura decisioni pendenti |
+
+Le directory staging/install ancora presenti su questo tree (`2026-12-11`, `2026-12-14`, `2026-12-21`) sono (a) e prunabili per keep-two: non rimosse in run autonoma senza delete grant (4 copie skill + 2 dirs di patch pending a grant).
+
+### Nuova staging — 2026-12-28 (2 bundle, gate failure del validatore)
+
+- **Producer:** review schedulata 2026-12-28 (`Default_Opencode_Project`, scheduled-autonomous).
+- **Ids applicati:** nessuna osservazione — Step 2, due gate failure del validatore sull'intera live set (29 skill category-(a) non lock-managed su 55 installate; dopo pulizia autorizzata dei `__pycache__` residui: 27/29 verdi, 2 FAIL).
+- **Per-change:**
+  - `hallmark` — `SKILL.md` frontmatter: rimossa top-level `argument-hint:`, aggiunta `metadata.argument-hint: "<prompt> | redesign <path> | audit <path>"`. Fix del gate 4 (chiave top-level fuori dall'Agent Skills set). Skill category-(b) (provenienza Nutlope/hallmark MIT + adattamento locale): il fix resta staged, non tocca l'upstream. Regression: 0 osservazioni passate citano questa sezione, 0 re-checked, 0 handled worse.
+  - `shadcn` — `SKILL.md` frontmatter: rimossa top-level `user-invocable: false`, aggiunta `metadata.user-invocable: "false"`. Stessa classe di gate. Skill category-(b) (provenienza shadcn-ui/ui MIT + adattamento locale). Regression: 0 osservazioni passate, 0 handled worse.
+- **Verifica:** `validate-skill-bundle.py <staged> --live skills/<name> --pack <name>.skill` → OK per entrambi (hallmark 186 membri, shadcn 22 membri; round trip byte-identico; core 168 / 310 righe, ceiling none).
+- **Copy list:** unica radice skill su questa macchina `~/.agents/skills`; il tree è git-tracked e condiviso via git-sync con Linux (stessa provenienza, nessuna divergenza).
+- **depends_on_unverified:** none.
+- **upstream:** not checked (no opt-in) — la correzione è locale al frontmatter adattato, non inviata upstream.
+- **Install:** estrai `2026-12-28/hallmark.skill` su `~/.agents/skills/hallmark` e `2026-12-28/shadcn.skill` su `~/.agents/skills/shadcn` (i file vivono nel repo `~/.agents` git-synced; nessuna pausa Syncthing).
