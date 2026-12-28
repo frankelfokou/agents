@@ -156,6 +156,12 @@ origin/main". Se la sonda torna ok, il burst è un NOTE ("guasto già risolto").
 I due RED autostabilizzanti (commit bloccata, `unsafe/Merging`) restano
 invariati: la sonda live non li contraddice.
 
+Test: 3 casi nuovi in `tools/tests/test_sync_doctor.py` (burst con sonda ok =
+NOTE; burst con sonda rotta = RED; burst con repo indietro = RED). Suite 10/10
+verde. Verificato sul tool reale con burst iniettato: 33 fallimenti con sonda
+ok → NOTE; con sonda rotta → RED. Commit `2b4a04d`, osservazione `0031`
+marcata `actioned`.
+
 **Limite della sonda (`d'`)**: la prova `git fetch` dal vivo è vera solo quando
 la rete *già* funziona. In un burst DNS con resolver ancora down fallisce su
 tutti i repo, il RED resta acceso e la diagnosi costa comunque una sessione:
@@ -166,9 +172,3 @@ resolver==gateway e riduce i burst, quindi i rossi genuini futuri; `d'` riduce
 solo le sessioni spese sui rossi falsi residui. Con **b+d'** il risparmio
 atteso sui burst viene da **b**, non da `d'`, e va detto per iscritto perché
 la sonda non è un risparmio gratuito sui rossi veri.
-
-Test: 3 casi nuovi in `tools/tests/test_sync_doctor.py` (burst con sonda ok =
-NOTE; burst con sonda rotta = RED; burst con repo indietro = RED). Suite 10/10
-verde. Verificato sul tool reale con burst iniettato: 33 fallimenti con sonda
-ok → NOTE; con sonda rotta → RED. Commit `2b4a04d`, osservazione `0031`
-marcata `actioned`.
