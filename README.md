@@ -19,9 +19,13 @@ Fonte unica, versionata su GitHub, degli elementi **cross-agent** delle mie macc
 │   ├── opencode-cred-guard  # compatta le credenziali opencode multi-linea
 │   ├── worker-partitions    # gate deterministico di indipendenza dei contesti worker
 │   ├── karabiner-keyboards-sync  # tiene valide le impostazioni Karabiner per ogni tastiera
+│   ├── sync-doctor                  # guardiano orario della sincronizzazione fra macchine
+│   ├── pending-session              # apre una sessione «Unread» per decisioni umane
 │   ├── tests/test_mem_sync.py        # test esaustivi della fusione
 │   ├── tests/test_karabiner_keyboards_sync.py  # test del sync tastiere Karabiner
-│   └── tests/test_worker_partitions.py  # test del gate worker
+│   ├── tests/test_worker_partitions.py  # test del gate worker
+│   ├── tests/test_sync_doctor.py     # 16 casi: verdetto RED, prova dal vivo, modello flash, escalation
+│   └── tests/test_pending_session.py # 4 casi: Unread per escalation e per decisioni parked
 └── skills/
     └── <id>/
         └── SKILL.md
