@@ -199,7 +199,69 @@ OPENCODE_DB=/tmp/copia/opencode.db ~/.agents/tools/opencode-cred-guard --dry-run
 
 `pending-session --open` senza `--escalation` continua ad aprire la sessione «Unread» per le osservazioni `parked` con `parked_until` (usato da `weekly-skill-review`). `--check` elenca le decisioni senza lanciare nulla.
 
-Verifica: `python3 tools/tests/test_sync_doctor.py -v` (16 casi) e `python3 tools/tests/test_pending_session.py -v` (4 casi), verdi su Linux e macOS.
+```mermaid
+flowchart LR
+  T[sync-doctor.timer: 1/ora] --> D[report deterministico]
+  D -->|verde o NOTE| G[RED=0: nessuna sessione]
+  D -->|RED| H["opencode run --model &lt;flash da builder.md&gt; --archived"]
+  H -->|risolve| F[history.log: fix → OK]
+  H -->|scrive ESCALATION.md| S["pending-session --open --escalation &lt;file&gt;"]
+  S --> U["sessione «Unread»: pallino blu, dedup sha256"]
+```
+
+La scelta del **modello flash** per la diagnosi e' una decisione economica misurata il 2026-12-27: il RED di sync-doctor consumava il **17,9%** della spesa pro (`$2,056` su `$11,464` di quota mensile, 33 sessioni in 7 giorni); il flash `hy4-flash` costa ~3–5× meno per la stessa attivita' di lettura di log e comandi. Con il fix `sync-doctor-guard` (che elimina i RED dei burst DNS gia' risolti) e il flash, il costo atteso scende nell'ordine di `$1–2/mese`.
+
+Verifica: `python3 tools/tests/test_sync_doctor.py -v` (16 casi) e `python3 tools/tests/test_pending_session.py -v` (4 casi), 20 test verdi su Linux e macOS.
+
+## Capability OpenSpec `sync-doctor-guard`
+
+Il contratto del verdetto e' formalizzato in `~/openspec/specs/sync-doctor-guard/spec.md`, nato dalla change archiviata `~/openspec/changes/archive/2026-12-27-sync-doctor-probe-stallo/`.
+
+Il principio: il log di `git-sync-rs` e' **error-only**, quindi l'ultimo errore non si cancella e non porta alcun segnale di guarigione. Una finestra temporale misura "quando e' successo l'ultimo errore", non "sta succedendo adesso": il probe emetteva ROSSO anche a rete gia' tornata (misurato: rosso alle 15:01, ancora rosso alle 15:04 con `git fetch` rc=0 su 6 repo, NOTE alle 15:11). Il ramo fetch/push richiede quindi **anche** una prova di stato dal vivo (`git fetch` rc=0 e repo allineato), calcolata una sola volta e riusata per la riga di allineamento; i due guasti autostabilizzanti (commit bloccata, stato `unsafe`/`Merging`) restano rossi a prescindere.
+
+## Resolver DNS con backup pubblico (`dns-fallback`)
+
+I burst ricorrenti di `Could not resolve host: github.com` venivano dal **resolver unico del gateway** (`10.104.165.56`), senza fallback. Il tool `~/.local/bin/dns-fallback` (sorgente chezmoi `dot_local/bin/private_executable_dns-fallback`, hook `run_onchange_after_dns-fallback.sh.tmpl`) mette in coda `1.1.1.1` e `9.9.9.9` lasciando il gateway primario, su Linux via `nmcli` e su macOS via `networksetup`.
+
+| Opzione | Effetto |
+| --- | --- |
+| `dns-fallback` | applica/verifica il fallback (idempotente, scarta resolver che non rispondono) |
+| `dns-fallback --check` | segnala la deriva senza modificare nulla |
+
+Tre trappole misurate e codificate nel tool:
+
+1. `FallbackDNS=` in `resolved.conf` e' **inerte** quando esiste un resolver per-link (`resolved.conf.5`: «only used if no other DNS server information is known»): il fallback va messo nello stesso elenco per-link del DHCP.
+2. `nmcli -t -f IP4.DNS device show` elenca i DNS di **tutti** i device: il primo e' `100.100.100.100` (Tailscale MagicDNS), che risolve i nomi `~ts.net` e **non** quelli pubblici — non va mai messo in testa.
+3. `nmcli con modify` cambia il profilo ma non la connessione attiva: serve `nmcli con up`, e la lista effettiva va letta da `resolvectl dns <device>` (profilo + DHCP).
+
+Suite: `test/test_dns_fallback.py` (14 casi in sandbox) e `test/test_dns_fallback_e2e.py` (2 casi reali, opt-in `DNS_FALLBACK_E2E=1`, ripristina sempre lo stato). Fallover verificato: con `192.0.2.1` (TEST-NET-1) come primario, la risoluzione pubblica regge via `1.1.1.1`.
+
+## Prevenzione strutturale dei `__pycache__`
+
+Il gate `validate-skill-bundle.py` scansiona la tree **fisica**, non git: i `.pyc` gitignored restano sul disco e fanno fallire il gate (osservazioni 0011/0012/0016, 22 `.pyc` in 4 directory). La pulizia una tantum non basta: `run_onchange_after_no-pycache.sh.tmpl` scrive `no_pycache.pth` (`sys.dont_write_bytecode = True`) nella user-site di Python.
+
+Si usa un `.pth` e **non** `sitecustomize.py`: su macOS il `sitecustomize.py` di Homebrew ha precedenza su quello della user-site e lo rende inerte, mentre i `.pth` girano dopo `sitecustomize`. Verificato su Linux 3.15 e macOS 3.14.
+
+## Cadenza e modelli dei controlli automatici
+
+| Servizio | Cadenza | Modello LLM | Costo misurato |
+| --- | --- | --- | --- |
+| `sync-doctor.timer` | 1/ora; headless solo su RED | flash (`builder.md`) | `$5,258` storico (65 sessioni col pro), `$2,056` ultimi 7 gg (33 sessioni) |
+| `weekly-skill-review.timer` | lunedì 09:00 (+10 min random) | flash (`builder.md`) | ~`$0,2–0,5`/corsa |
+| `opencode-model-autoswitch.timer` | lunedì 08:15 (era 2×/giorno) | `classifier` (flash) | ~`$0,06` su 26 sessioni |
+| `opencode-cred-guard`, `mem-sync`, `auto-annesso`, watcher | 1–15 min | nessuno | `$0` |
+
+Le sessioni headless di diagnosi usano il **flash**, mai il pro: il pro (`planner.md`) e' per architettura e pianificazione, non per leggere log ed eseguire comandi.
+
+## GUI Rune: perché non si pinna una sessione dal codice
+
+La GUI desktop (`/usr/bin/opencode`, store `~/.local/share/rune-opencode.stable/opencode.sqlite`) e' un processo diverso dal servizio CLI (`127.0.0.1:49374`, `~/.local/share/opencode/opencode.db`). Indagazione del 2026-12-27/28, con evidenze riproducibili:
+
+- la GUI tiene `state` (`navigation.pins`, `session_preview`, `tabs`, `lastProjectID`) **in memoria** e sovrascrive il DB quando chiude/riavvia: qualunque `UPDATE` a GUI aperta viene perso;
+- `navigation.pins` scritto a GUI chiusa **sopravvive al riavvio**, ma la sezione **Pinned** e' filtrata sul progetto attivo (`lastProjectID.local`) e puo' non aggiornare la renderizzazione fino a un'azione Pin/Unpin dall'UI;
+- non esiste una route HTTP per il pin (l'azione `session.pin.toggle`, `ctrl+f`, e' TUI-side), ne' tool di input Wayland installati per automatizzarla.
+
+**Decisione**: non pinnare. `pending-session --open` crea una sessione visibile, non archiviata e **non letta** nel progetto attivo: compare in **Unread** con il pallino blu, che cattura l'attenzione senza dipendere dalla renderizzazione di Pinned.
 
 ## Cosa non c'è (di proposito)
 
