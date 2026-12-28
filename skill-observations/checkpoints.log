@@ -568,3 +568,4 @@
 2026-12-28 09:51 [Defaul_Opencode_Project] none logged — follow-up su pending-session/Unread: comportamento atteso (0 parked), nessuna frizione di metodologia skill
 2026-12-28 09:54 [Defaul_Opencode_Project] 0033 conflicti-automazioni-non-promossi-unread (open) — correzione utente: i conflitti ricorrenti non emergono in Unread senza richiesta esplicita
 2026-12-28 10:18 [Defaul_Opencode_Project] none logged — documentazione automazione escalation in automazioni-sistema/{AGENTS.md,README.md} e ~/.agents/README.md; nessuna frizione di metodologia skill
+2026-12-28 10:33 [Default_Opencode_Project] none logged — offline-first fix + health stack check, no skill methodology friction
