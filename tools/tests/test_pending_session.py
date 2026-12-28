@@ -33,6 +33,7 @@ class PendingSessionCase(unittest.TestCase):
         for d in (
             self.home / ".agents/skill-observations/observation-log",
             self.home / ".config/opencode/agents",
+            self.home / "Documents/Default_Opencode_Project",
             self.bin,
         ):
             d.mkdir(parents=True, exist_ok=True)
