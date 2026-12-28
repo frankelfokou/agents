@@ -1,0 +1,174 @@
+# ESCALATION — sync-doctor 2026-12-26, run 16:01 CET (RED=1)
+
+## RED analizzato: git-sync fetch/push — 150 fallimenti in 45 min, DNS esterno
+
+Firma della trappola nota `mem:715510f9d89df423` (famiglia 1 di 3 del fetch-RED):
+`fatal: Could not resolve host: github.com` con **zero errori commit/push** e
+branch `main` sano. Non è stallo branch (2) né gitleaks (3): il campione ERROR
+del log è al 100% "Could not resolve host" (2 814 occorrenze cumulative, nessun
+errore push/commit nel burst odierno).
+
+## Censimento (fresco, non a occhio)
+
+| Voce | Valore | Nota |
+| --- | --- | --- |
+| Ultimo errore nel log | `15:43:31Z` | burst da ~15:16 a ~15:44 UTC (~28 min), più lungo dei soliti 1-12 min |
+| `getent hosts github.com` | `140.82.121.4` | risolve ora, 3/3 |
+| `curl https://github.com` | HTTP 200 in 0,44 s | rete tornata |
+| `git fetch origin main` (live) | FETCH_HEAD ok | nessuna riparazione repo dovuta |
+| HEAD vs origin/main | `b5f1e74` = `b5f1e74` | 0 ahead / 0 behind, nessun dato a rischio |
+| Errori dopo 15:43:31Z | 0 | autorecupero confermato |
+| Resolver attivo | `100.100.100.100` (Tailscale MagicDNS, link tailscale0) | resolver unico senza fallback — stessa firma dei burst 15/12 e 17/12 |
+
+## Diagnosi
+
+Transiente DNS esterno auto-risolto (famiglia 1). Nessuna riparazione del repo
+né del processo: `git-sync-rs` è vivo (pid 1432, watch), `main` è allineato a
+origin, i commit locali (ultimo `b5f1e74` auto 16:44) rientreranno in push al
+primo ciclo utile. Recidivo noto: ennesima occorrenza della stessa firma vista
+12-12, 12-13, 12-16, 12-20, 12-21, 12-22, 12-23, 12-24.
+
+## Decisione umana richiesta — DNS a resolver unico senza fallback
+
+Il pattern comune a tutti i burst è **un solo nameserver senza fallback**
+(oggi Tailscale MagicDNS 100.100.100.100; prima il DNS DHCP unico). Opzioni:
+
+- **a — accettare**: i burst si auto-risolvono in minuti e non perdono dati;
+  costo = ogni burst che coincide con la run oraria invoca una sessione LLM
+  a vuoto (decine da dicembre).
+- **b — fallback DNS pubblico**: aggiungere un nameserver secondario
+  (es. `1.1.1.1`/`8.8.8.8`) a systemd-resolved o a Tailscale.
+- **c — resolver locale**: unbound/dnsmasq con cache e fallback multipli.
+- **d — hint nel check v4**: far riconoscere a sync-doctor la firma
+  "Could not resolve host" + 0 commit-error e declassarla a NOTE auto-risolvente,
+  così il burst non invoca una sessione LLM (proposta già avanzata, in attesa).
+
+Nessuna di queste è eseguibile da questa sessione senza scelta del proprietario.
+
+## Note collaterali (non RED, non bloccanti)
+
+- **Mac offline** (riga 6 = NOTE): stato transitorio lid-closed, nessuna
+  escalation né azione (`mem:6c548adb08583800`); riparte da solo al wake.
+- **mem-sync audit coerente** (riga 9 = OK): il briefing «audit fallito» non
+  trova riscontro nel report odierno; nessun intervento.
+- Branch `git-sync/frankengard-2026-12-22-093806` già merged in `main`: non è
+  lo stallo (2), nessuna azione.
+
+---
+
+# ESCALATION — sync-doctor 2026-12-27, run 15:01 CET (RED=1)
+
+## RED analizzato: git-sync fetch/push — 21 fallimenti in 45 min, DNS esterno
+
+Stessa firma della famiglia 1 (`mem:715510f9d89df423`): il campione ERROR è
+al 100% `Could not resolve host: github.com`, zero errori commit/push, zero
+`unsafe/Merging`, `main` sano su tutti e 6 i repo. Non è lo stallo (2) né
+gitleaks (3).
+
+## Censimento (fresco, non a occhio)
+
+| Voce | Valore | Nota |
+| --- | --- | --- |
+| Ultimo errore nel log | `13:59:24Z` | burst da `12:05:49Z` a `13:59:24Z`, con chiusura mista (`Connection reset by peer` alle 13:59:24) |
+| Errori dopo `13:59:24Z` | 0 | il log è error-only: l'ultimo errore resta, non si cancella |
+| `getent hosts github.com` | `140.82.121.4` | risolve ora, 3/3 |
+| `curl https://github.com` | HTTP 200, dns 0,008–0,048 s | rete tornata, 3/3 |
+| `resolvectl query github.com` | `140.82.121.4` via `wlp0s20f3`, 8,2 ms | risoluzione dal resolver del gateway |
+| Resolver attivo | `10.104.165.56` (DHCP del gateway `wlp0s20f3`) | **secondo resolver unico**, diverso da Tailscale MagicDNS del 26/12 |
+| `git fetch origin main` (live) | rc=0 su tutti e 6 i repo | nessuna riparazione repo dovuta |
+| HEAD vs origin/main | 0 ahead / 0 behind su tutti e 6 i repo | nessun dato a rischio |
+| `gitleaks dir .agents` | rc=0, *no leaks found* | la trappola gitleaks non è attiva |
+| `mem-sync audit` | 182 fatti, 44 link, coerente, rc=0 | nessun intervento |
+| Mac via ssh | `0 0` vs origin/main | raggiungibile e allineato |
+| Branch `git-sync/*` attivi | 1 locale + 7 su origin, tutti datati 2026-11-29 → 2026-12-26 | **residuo**, non stallo: `main` è 308 commit avanti; i 2 commit del branch locale (`git-sync/frankengard-2026-12-21-152042`) corrispondono al trasferimento in `openspec/changes/archive/` dei 5 file del change `2026-12-21-opencode-model-autoswitch-go-monthly`, tutti **byte-identici** (md5) a quanto già in `main` → nessun lavoro perso |
+| `sync-doctor --no-agent` alle 15:04 | **ancora RED** (`n45=21`, `a10=1`) | con la rete già sana: il flag `a10` non si spegne, resta legato all'ultimo errore mai scritto (log error-only) |
+
+## Diagnosi
+
+Transiente DNS esterno auto-risolto (famiglia 1), identica al 26/12: nessuna
+riparazione di repo, processo o credenziali. `git-sync-rs` vivo, `main`
+allineato su tutti e 6 i repo, nessun commit bloccato.
+
+## Rilievo nuovo — il resolver unico non è sempre lo stesso
+
+Il 26/12 il resolver era `100.100.100.100` (Tailscale MagicDNS); oggi era
+`10.104.165.56` (DHCP del gateway Wi-Fi). Sono **due resolver unici diversi**:
+l'opzione **b** (fallback DNS pubblico) va applicata a *chiunque configuri il
+resolver*, non a una sola sorgente, altrimenti il burst torna cambiando
+uplink. Dato che il resolver odierno è quello del gateway, il fallback andrebbe
+impostato su systemd-resolved in modo da valere per qualunque uplink.
+
+## Difetto del check (non è decisione umana: è codice)
+
+Il check fetch-RED considera "stallo attivo" una **finestra temporale**, non
+uno stato: `a10` si accende se un errore git qualsiasi ha timestamp entro
+`ACTIVE_MIN` (10 min) e **non si spegne quando i fallimenti cessano**, perché il
+log di `git-sync-rs` è error-only e non ha un marker di guarigione. Misurato:
+alle 15:01 il probe ha emesso RED con 21 fallimenti, alle 15:04 (3 min dopo,
+rete già sana, fetch rc=0 ovunque) il probe ha emesso **RED lo stesso**. Il
+rosso si spegnerà da solo quando l'orizzonte scivola oltre `13:59:24Z`
+(osservato: alle 15:11 la riga è passata a NOTE e `RED=0`).
+
+Fix proposto (in `~/.agents/tools/sync-doctor`, righe 154-181): la riga 176
+scatta solo se, oltre a `n45 >= STALE_FAILS` e `a10 = 1`, anche la sonda dal
+vivo (il `git fetch` già presente alla riga 183) fallisce o il repo è indietro;
+in alternativa, separare l'errore di trasporto (auto-risolvente) dall'errore di
+stato (commit bloccata, `unsafe/Merging`, già separati in `cf10`/`us10`).
+Loggato come osservazione `0031` in `~/.agents/skill-observations/`.
+
+## Risolto nella sessione del 2026-12-27 — opzione **b** applicata
+
+Il proprietario ha scelto **b** (fallback DNS pubblico). Applicato e verificato
+sulla connessione Wi-Fi dell'hub:
+
+| Voce | Prima | Dopo |
+| --- | --- | --- |
+| `resolvectl dns wlp0s20f3` | `10.104.165.56` (unico) | `10.104.165.56 1.1.1.1 9.9.9.9` |
+| `ipv4.dns-priority` NM | `0` (solo DHCP) | `50` (DHCP resta primario, i pubblici sono backup) |
+| Persistenza | — | `/etc/NetworkManager/system-connections/Frankel's S24 Ultra.nmconnection` (mtime 15:32) |
+
+Prova del failover: con il primario reso irraggiungibile (`192.0.2.1`,
+TEST 192.0.2.1), la risoluzione è **riuscita lo stesso** tramite `1.1.1.1`
+(`github.com` → 140.82.121.3) — prima l'intero burst bloccava tutto. Il
+resolver Tailscale MagicDNS è rimasto intatto (`100.100.100.100` +
+`fd7a:115c:a1e0::53`, dominio `~ts.net`).
+
+**Nota su `FallbackDNS=`**: la man page di systemd-resolved 262 dice che
+`FallbackDNS=` è usato «only if no other DNS server information is known», e che
+i server per-link (da NetworkManager) hanno precedenza: su questa macchina
+`FallbackDNS=` in `/etc/systemd/resolved.conf` sarebbe **inerte**, perché NM
+fornisce già un DNS per-link. Per questo il fallback è stato messo **a
+livello di link**, dove compete con il DHCP.
+
+**Mac**: stessa firma (`10.104.165.56` per i nomi pubblici, MagicDNS a parte) →
+stesso fallback applicato e verificato:
+`networksetup -setdnsservers "Wi-Fi" 10.104.165.56 1.1.1.1 9.9.9.9`
+(il servizio Wi-Fi non aveva DNS impostati: tutto da DHCP). Verificato sul Mac:
+`networksetup -getdnsservers "Wi-Fi"` → i tre server, `dscacheutil` risolve
+`github.com` → 140.82.121.3, repo `~/.agents` 0/0 con origin.
+
+## Difetto del check — FIX APPLICATO
+
+Fix applicato a `~/.agents/tools/sync-doctor` (righe 154-205): il fetch/push RED
+richiede ora **anche** la prova di stato dal vivo (sonda `git fetch` rc=0 **e**
+repo allineato), calcolata una volta e riusata dalla riga "allineato a
+origin/main". Se la sonda torna ok, il burst è un NOTE ("guasto già risolto").
+I due RED autostabilizzanti (commit bloccata, `unsafe/Merging`) restano
+invariati: la sonda live non li contraddice.
+
+**Limite della sonda (`d'`)**: la prova `git fetch` dal vivo è vera solo quando
+la rete *già* funziona. In un burst DNS con resolver ancora down fallisce su
+tutti i repo, il RED resta acceso e la diagnosi costa comunque una sessione:
+`d'` filtra i **falsi positivi** (log error-only, rete già guarita), non i
+rossi genuini. I due costi vanno separati nella raccomandazione: il fallback
+DNS pubblico (opzione **b**, applicata il 27/12) spezza l'accoppiamento
+resolver==gateway e riduce i burst, quindi i rossi genuini futuri; `d'` riduce
+solo le sessioni spese sui rossi falsi residui. Con **b+d'** il risparmio
+atteso sui burst viene da **b**, non da `d'`, e va detto per iscritto perché
+la sonda non è un risparmio gratuito sui rossi veri.
+
+Test: 3 casi nuovi in `tools/tests/test_sync_doctor.py` (burst con sonda ok =
+NOTE; burst con sonda rotta = RED; burst con repo indietro = RED). Suite 10/10
+verde. Verificato sul tool reale con burst iniettato: 33 fallimenti con sonda
+ok → NOTE; con sonda rotta → RED. Commit `2b4a04d`, osservazione `0031`
+marcata `actioned`.
