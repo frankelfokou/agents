@@ -582,3 +582,4 @@
 2026-12-29 17:30 [devel/report] checkpoint: no observations logged — prova_mail.py: copia a MAIL_ERROR_TO a ogni invio di test (dedupe), 18 test, suite 173 in 8 suite: nessuna correzione utente né skill da aggiornare
 2026-12-29 16:30 loaded task-observer — 0 open observations
 2026-12-29 16:30 [grafana] session-start scan: files=3 parsed=3 principles=13
+2026-12-29 17:45 [grafana] checkpoint: none logged (TCC Documents read denial for shell, not a skill observation)
