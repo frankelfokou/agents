@@ -581,3 +581,4 @@
 2026-12-29 17:05 [devel/report] checkpoint: no observations logged — prova_mail.py: mittente del test = MAIL_ERROR_TO (scelta utente), richieste e test aggiornati, 161/169 test verdi: nessuna correzione utente né skill da aggiornare
 2026-12-29 17:30 [devel/report] checkpoint: no observations logged — prova_mail.py: copia a MAIL_ERROR_TO a ogni invio di test (dedupe), 18 test, suite 173 in 8 suite: nessuna correzione utente né skill da aggiornare
 2026-12-29 16:30 loaded task-observer — 0 open observations
+2026-12-29 16:30 [grafana] session-start scan: files=3 parsed=3 principles=13
