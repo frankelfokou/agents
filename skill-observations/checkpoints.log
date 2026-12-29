@@ -578,3 +578,4 @@
 2026-12-28 15:33 [devel] session-start scan: files=3 parsed=3 principles=13
 2026-12-28 15:50 [devel/report] checkpoint: no observations logged — confronti-senza-domenica (previous_workday: domenica→sabato precedente su w7/m1, nota aggiornata, 155 test verdi, archiviato): nessuna correzione utente né skill da aggiornare
 2026-12-29 16:20 [devel/report] checkpoint: no observations logged — prova_mail.py (script di prova posta: un destinatario alla volta con prompt s/N/q, 14 test, suite 169 in 8 suite): nessuna correzione utente né skill da aggiornare
+2026-12-29 17:05 [devel/report] checkpoint: no observations logged — prova_mail.py: mittente del test = MAIL_ERROR_TO (scelta utente), richieste e test aggiornati, 161/169 test verdi: nessuna correzione utente né skill da aggiornare
