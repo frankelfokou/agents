@@ -7,9 +7,9 @@
       "source": "archify.si",
       "sourceBaseUrl": "https://archify.si",
       "sourceType": "well-known",
-      "sourceUrl": "https://archify.si/.well-known/agent-skills/archify.556c969cc9fbf10e7a3197d1ce0591f9f627af3d2eb3a426b8f10b06e48b7ff3.zip",
-      "updatedAt": "2026-12-19T14:50:48.827Z",
-      "wellKnownDigest": "sha256:556c969cc9fbf10e7a3197d1ce0591f9f627af3d2eb3a426b8f10b06e48b7ff3"
+      "sourceUrl": "https://archify.si/.well-known/agent-skills/archify.9b2797616a07f7de2deafdb2642510af92bb0e9c3fe11ae41a471582d78facdc.zip",
+      "updatedAt": "2026-12-29T08:28:23.325Z",
+      "wellKnownDigest": "sha256:9b2797616a07f7de2deafdb2642510af92bb0e9c3fe11ae41a471582d78facdc"
     },
     "archify-pr": {
       "installedAt": "2026-12-11T19:56:46.223Z",
@@ -17,9 +17,9 @@
       "source": "archify.si",
       "sourceBaseUrl": "https://archify.si",
       "sourceType": "well-known",
-      "sourceUrl": "https://archify.si/.well-known/agent-skills/archify-pr.ed54abcadd593165c95973a05f84c6a6eab048fd8e50d53221be36aed1c50686.zip",
-      "updatedAt": "2026-12-19T14:50:48.832Z",
-      "wellKnownDigest": "sha256:ed54abcadd593165c95973a05f84c6a6eab048fd8e50d53221be36aed1c50686"
+      "sourceUrl": "https://archify.si/.well-known/agent-skills/archify-pr.342cbb5bd4be3146fb69802ab7e3d7419ec02eaf5f3e5b94dfae5f400e42c58e.zip",
+      "updatedAt": "2026-12-29T08:28:23.358Z",
+      "wellKnownDigest": "sha256:342cbb5bd4be3146fb69802ab7e3d7419ec02eaf5f3e5b94dfae5f400e42c58e"
     },
     "canvas-design": {
       "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
