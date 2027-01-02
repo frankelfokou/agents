@@ -231,9 +231,10 @@ def transfer(target, snap, a):
     finish = (
         f"set -e; cd {shlex.quote(a.dest)}; "
         f"mv {shlex.quote('.incoming-' + STAMP)} {shlex.quote(STAMP)}; "
-        f"ln -sfn {shlex.quote(STAMP)} latest.tmp; mv -Tf latest.tmp latest; "
-        f"find {shlex.quote(a.dest)} -maxdepth 1 -type d -name '20[0-9][0-9]-*' "
-        f"-mtime +{a.retention_days} -exec rm -rf -- {{}} +"
+        f"ln -sfn {shlex.quote(STAMP)} latest.tmp; rm -f latest; mv -f latest.tmp latest; "
+        f"find . -maxdepth 1 -type d -name '20[0-9][0-9]-*' "
+        f"-mtime +{a.retention_days} -exec rm -rf -- {{}} +; "
+        f"find . -maxdepth 1 -type d -name '.incoming-*' -mtime +1 -exec rm -rf -- {{}} +"
     )
     r2 = run(ssh_cmd([remote, finish], a.key, a.probe_timeout), timeout=300)
     if r2.returncode != 0:
