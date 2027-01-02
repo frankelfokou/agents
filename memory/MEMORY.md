@@ -9,6 +9,8 @@
 
 - **sync-doctor: un log error-only non ha segnale di guarigione, quindi il RED vuole una prova di stato** — sync-doctor: il log di git-sync-rs è ERROR-ONLY — l'ultimo errore non si cancella e non c'è segnale di guarigione, quindi una finestra temporale misura "quando è successo l'ultimo errore", non "sta succedendo adesso": un guasto appena risolto restava ROSSO (misurato 27/12: rosso alle 15:01, ancora rosso alle 15:04 con fetch rc=0, NOTE alle 15:11). Regola: un check che dichiara un guasto in corso d ... <!-- mem:ef276b920acdae56 -->
 - **Conflitti di sincronizzazione: sempre headless flash, Unread solo per decisione umana** — Conflitti di sincronizzazione: sempre sessione headless con modello flash (builder.md, non pro) per risolvere; sessione «Unread» solo se l'agente scrive ESCALATION.md per decisione umana (pending-session --open --escalation, dedup per sha256). Implementato in sync-doctor + pending-session, 20 test verdi. <!-- mem:acb696d1e59081cc -->
+- **Conflitti di sincronizzazione: sempre risoluzione permanente, mai solo diagnosi ricorrente** — Conflitti di sincronizzazione: ogni intervento e ogni sessione aperta deve puntare a una risoluzione permanente della causa, per ridurre nel tempo il numero di sessioni aperte (famiglia git-sync-dns: 7 sessioni LLM spese); non basta l'autoripristino né accumulare escalation. <!-- mem:e3281074863c0a94 -->
+
 
 
 ## Convenzioni
