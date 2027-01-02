@@ -59,7 +59,7 @@ def parse_args():
     p.add_argument("--source", default=str(Path.home() / "health"))
     p.add_argument("--targets", default="frankengard.tail9a3cf1.ts.net,macbook-frankel.tail9a3cf1.ts.net")
     p.add_argument("--remote-user", default="frankel")
-    p.add_argument("--dest", default="Documents/health-backups")
+    p.add_argument("--dest", default="Documents/health/health-backups")
     p.add_argument("--key", default=str(Path.home() / ".ssh" / "health_backup_ed25519"))
     p.add_argument("--retention-days", type=int, default=14)
     p.add_argument("--backoff-initial", type=int, default=60)
