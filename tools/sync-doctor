@@ -232,7 +232,7 @@ if [ "$FAIL_CF10" = 1 ]; then
   red "git-sync: commit bloccata negli ultimi ${ACTIVE_MIN} min — probabile gitleaks (rigenera ~/.agents/.gitleaksignore, trappola L1; l'hook sta in core.hooksPath ~/.config/git/hooks, non nel repo)"
 elif [ "$FAIL_US10" = 1 ]; then
   red "git-sync: repo in stato unsafe/Merging negli ultimi ${ACTIVE_MIN} min — merge o rebase non concluso: git -C ~/.agents status e chiudilo"
-elif [ "$FAIL_N45" -ge "$STALE_FAILS" ] && [ "$FAIL_A10" = 1 ] && [ "$LIVE_OK" = 0 ] && [ "$NET_DOWN" = 0 ]; then
+elif [ "$FAIL_N45" -ge "$STALE_FAILS" ] && [ "$FAIL_A10" = 1 ] && [ "$LIVE_OK" = 0 ] && [ "$NET_DOWN" = 1 ]; then
   printf 'NOTE %s\n' "git-sync: $FAIL_N45 fallimenti fetch/push negli ultimi ${STALE_MIN} min con sonda rotta, MA outage di rete verificato (nessun resolver pubblico risponde) — non e' un conflitto di sincronizzazione: nessuna sessione LLM, si rivaluta al prossimo tick" | tee -a "$STATE_DIR/report.txt"
 elif [ "$FAIL_N45" -ge "$STALE_FAILS" ] && [ "$FAIL_A10" = 1 ] && [ "$LIVE_OK" = 0 ]; then
   red "git-sync: $FAIL_N45 fallimenti fetch/push negli ultimi ${STALE_MIN} min, ultimo fresco E sonda dal vivo ancora rotta — stallo attivo, vedi $SYNC_LOG"
