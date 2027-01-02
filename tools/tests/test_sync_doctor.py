@@ -81,6 +81,18 @@ esac
 exec /bin/sleep 0.05
 """
 
+DNS_FALLBACK_SHIM = """#!/usr/bin/env bash
+printf '%s\\n' "dns-fallback $*" >>"${SIM_DNS_CALLS:-/dev/null}"
+exit 0
+"""
+
+DIG_SHIM = """#!/usr/bin/env bash
+printf '%s\\n' "dig $*" >>"${SIM_DNS_CALLS:-/dev/null}"
+if [ "${SIM_DNS_OK:-1}" = 0 ]; then exit 9; fi
+printf '%s\\n' "140.82.121.4"
+exit 0
+"""
+
 
 class SyncDoctorCase(unittest.TestCase):
     def setUp(self) -> None:
