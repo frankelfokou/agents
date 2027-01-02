@@ -1,0 +1,287 @@
+#!/usr/bin/env python3
+"""health-container-backup — backup dei dati dei container health su PC Linux e Mac.
+
+Produce uno snapshot locale coerente (pg_dump dei tre Postgres + bind mount e
+configurazioni), poi lo invia via Tailscale a ciascun target. Prima di ogni
+trasferimento verifica raggiungibilità SSH/rsync; se il target è offline applica
+backoff esponenziale con jitter e ritenta fino a --max-wait-minutes.
+
+Nessuna chiave né segreto viene stampato nei log. Uso:
+  health-container-backup [--once] [--dry-run] [--self-test]
+"""
+
+import argparse
+import hashlib
+import logging
+import os
+import random
+import shlex
+import signal
+import subprocess
+import sys
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+
+STOP = False
+STAMP = datetime.now().strftime("%Y-%m-%d-%H%M%S")
+LOG_DIR = Path.home() / ".local" / "state" / "health-backup"
+
+# (cartella stack, servizio compose, utente Postgres, database)
+DB_STACKS = (
+    ("openNutrition", "db", "opennutrition", "opennutrition"),
+    ("HealthLog", "db", "healthlog", "healthlog"),
+    ("Endurain", "postgres", "endurain", "endurain"),
+)
+
+CONFIG_FILES = (
+    "apps.tsv",
+    "openGym/.env", "openGym/docker-compose.override.yml",
+    "openNutrition/.env", "openNutrition/docker-compose.override.yml", "openNutrition/.seeded",
+    "HealthLog/.env", "HealthLog/docker-compose.override.yml",
+    "Endurain/.env", "Endurain/docker-compose.yml", "Endurain/docker-compose.override.yml",
+    "opencode-go-bridge/.env",
+)
+
+DATA_DIRS = (
+    "openGym/data", "openGym/coach-auth", "openNutrition/imports",
+    "Endurain/data/backend",
+)
+
+
+def handle_signal(_signum, _frame):
+    global STOP
+    STOP = True
+
+
+def parse_args():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--source", default=str(Path.home() / "health"))
+    p.add_argument("--targets", default="frankengard.tail9a3cf1.ts.net,macbook-frankel.tail9a3cf1.ts.net")
+    p.add_argument("--remote-user", default="frankel")
+    p.add_argument("--dest", default="Documents/health-backups")
+    p.add_argument("--key", default=str(Path.home() / ".ssh" / "health_backup_ed25519"))
+    p.add_argument("--retention-days", type=int, default=14)
+    p.add_argument("--backoff-initial", type=int, default=60)
+    p.add_argument("--backoff-max", type=int, default=1800)
+    p.add_argument("--max-wait-minutes", type=int, default=1440)
+    p.add_argument("--probe-timeout", type=int, default=8)
+    p.add_argument("--dry-run", action="store_true")
+    p.add_argument("--once", action="store_true", help="esegue un ciclo e termina (default)")
+    p.add_argument("--self-test", action="store_true")
+    a = p.parse_args()
+    for name, val, lo in (("--retention-days", a.retention_days, 1),
+                          ("--backoff-initial", a.backoff_initial, 5),
+                          ("--backoff-max", a.backoff_max, 10),
+                          ("--max-wait-minutes", a.max_wait_minutes, 1),
+                          ("--probe-timeout", a.probe_timeout, 2)):
+        if val < lo:
+            p.error(f"{name} deve essere >= {lo}")
+    if a.backoff_max < a.backoff_initial:
+        p.error("--backoff-max deve essere >= --backoff-initial")
+    a.targets = [t.strip() for t in a.targets.split(",") if t.strip()]
+    return a
+
+
+def setup_logging():
+    LOG_DIR.mkdir(parents=True, exist_ok=True)
+    LOG_DIR.chmod(0o700)
+    log_path = LOG_DIR / "backup.log"
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s %(levelname)s %(message)s",
+        handlers=[logging.StreamHandler(sys.stdout), logging.FileHandler(log_path)],
+    )
+    return log_path
+
+
+def run(cmd, timeout=120, capture=True, stdin_data=None):
+    return subprocess.run(
+        [str(c) for c in cmd],
+        input=stdin_data,
+        stdout=subprocess.PIPE if capture else None,
+        stderr=subprocess.PIPE if capture else None,
+        timeout=timeout,
+        check=False,
+    )
+
+
+def compute_delay(attempt, initial, maximum, rng=None):
+    """Backoff esponenziale con jitter ≤20%, limitato a maximum."""
+    rng = rng or random
+    base = min(initial * (2 ** attempt), maximum)
+    return base * (1 + rng.uniform(0, 0.2))
+
+
+def sleep_interruptible(seconds):
+    deadline = time.monotonic() + seconds
+    while not STOP and time.monotonic() < deadline:
+        time.sleep(min(1.0, max(0.0, deadline - time.monotonic())))
+
+
+def ssh_cmd(args, key, timeout):
+    return [
+        "timeout", str(timeout + 10), "ssh",
+        "-o", f"ConnectTimeout={timeout}",
+        "-o", "BatchMode=yes",
+        "-o", "StrictHostKeyChecking=accept-new",
+        "-o", "ServerAliveInterval=10",
+        "-o", "ServerAliveCountMax=3",
+        "-i", key,
+    ] + list(args)
+
+
+def probe(target, a):
+    dest = f"{a.dest}/.incoming"
+    remote = f"{a.remote_user}@{target}"
+    cmd = ssh_cmd(
+        [remote, f"mkdir -p {shlex.quote(dest)} && command -v rsync >/dev/null"],
+        a.key, a.probe_timeout,
+    )
+    try:
+        r = run(cmd, timeout=a.probe_timeout + 15)
+    except subprocess.TimeoutExpired:
+        return False, "timeout"
+    if r.returncode == 0:
+        return True, "ok"
+    err = (r.stderr or b"").decode(errors="replace").strip().splitlines()
+    reason = err[-1][:160] if err else f"rc={r.returncode}"
+    return False, reason
+
+
+def make_snapshot(a):
+    src = Path(a.source)
+    snap = LOG_DIR / "snapshots" / STAMP
+    if snap.exists():
+        raise RuntimeError(f"snapshot già esistente: {snap}")
+    (snap / "db").mkdir(parents=True)
+    (snap / "data").mkdir(parents=True)
+    snap.chmod(0o700)
+
+    for stack, service, user, db in DB_STACKS:
+        out = snap / "db" / f"{stack}.dump"
+        cmd = ["docker", "compose", "exec", "-T", service,
+               "pg_dump", "-h", "127.0.0.1", "-U", user, "-Fc", db]
+        r = subprocess.run(cmd, cwd=str(src / stack), stdout=open(out, "wb"),
+                           stderr=subprocess.PIPE, check=False)
+        if r.returncode != 0 or out.stat().st_size < 1000:
+            raise RuntimeError(f"pg_dump fallito per {stack}: {r.stderr.decode(errors='replace').strip()[:200]}")
+        out.chmod(0o600)
+        logging.info("snapshot db %s (%d byte)", stack, out.stat().st_size)
+
+    present_files = [f for f in CONFIG_FILES if (src / f).exists()]
+    present_dirs = [d for d in DATA_DIRS if (src / d).exists()]
+    # Root legge i bind mount root-owned (openGym/data); la pipeline scrive come utente corrente.
+    tar_cmd = ["sudo", "tar", "-C", str(src), "-cf", "-"] + present_files + present_dirs
+    with subprocess.Popen(tar_cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE) as tar:
+        r = subprocess.run(["tar", "-C", str(snap / "data"), "-xf", "-"],
+                           stdin=tar.stdout, stderr=subprocess.PIPE, check=False)
+        tar.stderr.close()
+        if tar.wait() != 0 or r.returncode != 0:
+            raise RuntimeError("copia bind mount/configurazioni fallita")
+    logging.info("snapshot configurazioni: %d file, %d cartelle", len(present_files), len(present_dirs))
+
+    manifest = snap / "manifest.sha256"
+    with open(manifest, "w", encoding="utf-8") as mh:
+        for path in sorted(snap.rglob("*")):
+            if path.is_file() and path.name != "manifest.sha256":
+                digest = hashlib.sha256(path.read_bytes()).hexdigest()
+                mh.write(f"{digest}  {path.relative_to(snap)}\n")
+    manifest.chmod(0o600)
+    logging.info("snapshot pronto: %s", snap)
+    return snap
+
+
+def send_with_retry(target, snap, a):
+    deadline = time.monotonic() + a.max_wait_minutes * 60
+    attempt = 0
+    while not STOP:
+        ok, reason = probe(target, a)
+        if ok:
+            logging.info("target %s raggiungibile, invio %s", target, STAMP)
+            return transfer(target, snap, a)
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            logging.warning("target %s non raggiungibile dopo %d tentativi (ultimo: %s): differito al prossimo ciclo",
+                            target, attempt, reason)
+            return False
+        delay = min(compute_delay(attempt, a.backoff_initial, a.backoff_max), remaining)
+        attempt += 1
+        logging.warning("target %s non raggiungibile (%s); tentativo %d, attesa %.0fs",
+                        target, reason, attempt, delay)
+        sleep_interruptible(delay)
+    return False
+
+
+def transfer(target, snap, a):
+    remote = f"{a.remote_user}@{target}"
+    incoming = f"{a.dest}/.incoming-{STAMP}"
+    final = f"{a.dest}/{STAMP}"
+    ssh_base = ssh_cmd([], a.key, a.probe_timeout)
+    rsync = [
+        "timeout", "3600", "rsync", "-a", "--delete",
+        "-e", " ".join(shlex.quote(x) for x in ssh_base),
+        str(snap) + "/", f"{remote}:{incoming}/",
+    ]
+    r = run(rsync, timeout=3700)
+    if r.returncode != 0:
+        logging.error("rsync fallito verso %s: %s", target,
+                      (r.stderr or b"").decode(errors="replace").strip()[-300:])
+        return False
+    finish = (
+        f"set -e; cd {shlex.quote(a.dest)}; "
+        f"mv {shlex.quote('.incoming-' + STAMP)} {shlex.quote(STAMP)}; "
+        f"ln -sfn {shlex.quote(STAMP)} latest.tmp; mv -Tf latest.tmp latest; "
+        f"find {shlex.quote(a.dest)} -maxdepth 1 -type d -name '20[0-9][0-9]-*' "
+        f"-mtime +{a.retention_days} -exec rm -rf -- {{}} +"
+    )
+    r2 = run(ssh_cmd([remote, finish], a.key, a.probe_timeout), timeout=300)
+    if r2.returncode != 0:
+        logging.error("finalizzazione fallita su %s: %s", target,
+                      (r2.stderr or b"").decode(errors="replace").strip()[-300:])
+        return False
+    logging.info("backup completato su %s -> %s/%s", target, a.dest, STAMP)
+    return True
+
+
+def self_test(a):
+    delays = [compute_delay(i, 60, 1800, rng=type("R", (), {"uniform": lambda _s, lo, hi: 0.0})()) for i in range(8)]
+    assert delays == [60, 120, 240, 480, 960, 1800, 1800, 1800], delays
+    assert 1800 <= compute_delay(20, 60, 1800) <= 2160
+    ok, reason = probe("192.0.2.1", a)  # TEST-NET-1, non instradabile
+    assert not ok, "probe su indirizzo non instradabile dovrebbe fallire"
+    logging.info("self-test OK: backoff=%s, probe negativo=%s", delays, reason)
+    return 0
+
+
+def main():
+    a = parse_args()
+    signal.signal(signal.SIGTERM, handle_signal)
+    signal.signal(signal.SIGINT, handle_signal)
+    setup_logging()
+    if a.self_test:
+        return self_test(a)
+    if not Path(a.key).exists():
+        logging.error("chiave SSH backup assente: %s", a.key)
+        return 1
+    if not Path(a.source).is_dir():
+        logging.error("cartella sorgente assente: %s", a.source)
+        return 1
+    if a.dry_run:
+        for t in a.targets:
+            ok, reason = probe(t, a)
+            logging.info("[dry-run] %s: %s", t, reason)
+        return 0
+    snap = make_snapshot(a)
+    results = {}
+    for t in a.targets:
+        results[t] = send_with_retry(t, snap, a)
+    ok_n = sum(1 for v in results.values() if v)
+    logging.info("fine ciclo %s: %d/%d target aggiornati", STAMP, ok_n, len(a.targets))
+    # Stato 0 se almeno un target ricevuto (il timer riproverà domani per gli altri);
+    # 2 se nessun target raggiungibile, così systemd segnala il fallimento senza loop infinito.
+    return 0 if ok_n > 0 else 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())
