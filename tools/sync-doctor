@@ -5,6 +5,10 @@
 # il report e risolva.
 #
 # Parte DETERMINISTICA (questo script, zero LLM):
+#   0. dns-fallback: ripara preventivamente il resolver DNS (primario morto o
+#      mancante fallback) prima dei check, e declassa a NOTE i burst con
+#      outage di rete verificata: risoluzione permanente famiglia git-sync-dns
+#      (7 sessioni LLM spese fino al 02/01), nessuna sessione per DNS già rotto;
 #   1. git-sync-rs: processo vivo, branch su main (non git-sync/*), nessun
 #      fallimento col timestamp fresco (finestra temporale sui due orizzonti:
 #      il log è error-only, un log muto è sano e vale solo NOTE), non
