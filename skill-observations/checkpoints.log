@@ -603,3 +603,4 @@
 2026-12-31 12:01 none logged; incidente: TCC nega al shell la lettura della directory grafana_tool (file singoli leggibili), verifiche eseguite direttamente sul JSON — permesso di sistema, non metodo
 2027-01-02 04:03 loaded task-observer — 0 open observations
 2027-01-02 04:03 [Defaul_Opencode_Project] session-start scan: files=3 parsed=3 principles=13
+2027-01-02 none logged — no observations (sync-doctor RED DNS ricorrente, famiglia già classificata; nessuna correzione utente né incidente metodologico)
