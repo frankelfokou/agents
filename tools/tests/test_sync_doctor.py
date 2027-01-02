@@ -124,6 +124,10 @@ class SyncDoctorCase(unittest.TestCase):
         (self.home / ".agents/tools/mem-sync").chmod(0o755)
         (self.home / ".agents/tools/pending-session").write_text(PENDING_SESSION_SHIM)
         (self.home / ".agents/tools/pending-session").chmod(0o755)
+        (self.home / ".local/bin").mkdir(parents=True, exist_ok=True)
+        dns_fallback = self.home / ".local/bin/dns-fallback"
+        dns_fallback.write_text(DNS_FALLBACK_SHIM)
+        dns_fallback.chmod(0o755)
         for name, body in (
             ("pgrep", PGREP_SHIM),
             ("git", GIT_SHIM),
@@ -132,6 +136,7 @@ class SyncDoctorCase(unittest.TestCase):
             ("mem-sync", MEMSYNC_SHIM),
             ("opencode", OPENCODE_SHIM),
             ("sleep", SLEEP_SHIM),
+            ("dig", DIG_SHIM),
         ):
             p = self.bin / name
             p.write_text(body)
@@ -298,6 +303,30 @@ class SyncDoctorCase(unittest.TestCase):
         self.write_sync_log_many(2, 6, "git fetch origin main")
         res = self.run_doctor(SIM_FETCH_RC="1", SIM_BEHIND="0")
         self.assertIn("RED  git-sync:", res.stdout)
+
+    def test_dns_fallback_runs_before_live_probe(self) -> None:
+        """sync-doctor ripara il DNS prima della sonda live (famiglia git-sync-dns)."""
+        calls = self.base / "dns-calls.log"
+        self.write_sync_log_many(2, 6, "git fetch origin main")
+        self.run_doctor(SIM_FETCH_RC="0", SIM_BEHIND="0", SIM_DNS_CALLS=str(calls))
+        lines = calls.read_text().splitlines()
+        self.assertTrue(any(l.startswith("dns-fallback") for l in lines), lines)
+        self.assertLess(
+            next(i for i, l in enumerate(lines) if l.startswith("dns-fallback")),
+            next(i for i, l in enumerate(lines) if l.startswith("dig")),
+            "dns-fallback deve girare prima della verifica di rete",
+        )
+
+    def test_verified_network_outage_is_note_not_red(self) -> None:
+        """Outage di rete verificato (nessun resolver pubblico risponde) = NOTE.
+
+        Non e' un conflitto di sincronizzazione: non deve aprire una sessione
+        LLM a vuoto (7 sessioni spese sulla famiglia git-sync-dns fino al 02/01).
+        """
+        self.write_sync_log_many(2, 6, "git fetch origin main")
+        res = self.run_doctor(SIM_FETCH_RC="1", SIM_DNS_OK="0")
+        self.assertNotIn("RED  git-sync:", res.stdout)
+        self.assertIn("outage di rete", res.stdout)
 
     def test_burst_with_repo_behind_is_red(self) -> None:
         """Il fetch torna rc=0 ma il repo e' indietro: il sync non e' guarito."""
