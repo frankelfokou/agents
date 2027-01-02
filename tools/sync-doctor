@@ -205,6 +205,25 @@ BEHIND=$(git -C "$AGENTS" rev-list --count HEAD..origin/main 2>/dev/null || echo
 LIVE_OK=0
 if [ "$LIVE_FETCH_RC" = 0 ] && [ "$BEHIND" = 0 ]; then LIVE_OK=1; fi
 
+# Outage di rete VERIFICATO (nessun resolver pubblico risponde): non e' un
+# conflitto di sincronizzazione e non si ripara con un agente. Si misura solo
+# quando serve, cioe' sul percorso RED dei fetch/push con sonda rotta.
+NET_DOWN=0
+if [ "$LIVE_OK" = 0 ] && [ "$FAIL_N45" -ge "$STALE_FAILS" ] && [ "$FAIL_A10" = 1 ]; then
+  DNS_OK=0
+  if command -v dig >/dev/null 2>&1; then
+    for r in 1.1.1.1 9.9.9.9; do
+      if dig +short +time=2 +tries=1 "@$r" github.com 2>/dev/null | grep -q .; then
+        DNS_OK=1
+        break
+      fi
+    done
+  else
+    DNS_OK=1   # senza dig non si puo' provare un outage: non si declassa il RED
+  fi
+  if [ "$DNS_OK" = 0 ]; then NET_DOWN=1; fi
+fi
+
 if [ "$FAIL_CF10" = 1 ]; then
   red "git-sync: commit bloccata negli ultimi ${ACTIVE_MIN} min — probabile gitleaks (rigenera ~/.agents/.gitleaksignore, trappola L1; l'hook sta in core.hooksPath ~/.config/git/hooks, non nel repo)"
 elif [ "$FAIL_US10" = 1 ]; then
