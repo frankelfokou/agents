@@ -63,6 +63,18 @@ case "$(uname -s)" in
 esac
 mkdir -p "$STATE_DIR"
 
+# --- 0. Riparazione DNS preventiva (risoluzione permanente git-sync-dns) -----
+# Il resolver DHCP puo' morire o restare l'unico senza fallback: un primario
+# morto in testa fa fallire i fetch anche con i pubblici in coda, e la sonda
+# live di sotto resta rotta -> RED -> sessione LLM a vuoto (caso 02/01:
+# 10.104.165.56 morto in testa, 7 sessioni spese dalla famiglia).
+# `dns-fallback` e' idempotente e tocca solo la lista dei resolver: girarlo
+# PRIMA dei check ripara la deriva alla radice, non il sintomo. L'output va
+# su un log dedicato: nessun fallimento silenzioso.
+if [ -x "$HOME/.local/bin/dns-fallback" ]; then
+  "$HOME/.local/bin/dns-fallback" >>"$STATE_DIR/dns-fallback.log" 2>&1 || true
+fi
+
 FORCE_AGENT=0; NO_AGENT=0; QUIET=0
 for arg in "$@"; do
   case $arg in
