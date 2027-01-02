@@ -308,7 +308,7 @@ class SyncDoctorCase(unittest.TestCase):
         """sync-doctor ripara il DNS prima della sonda live (famiglia git-sync-dns)."""
         calls = self.base / "dns-calls.log"
         self.write_sync_log_many(2, 6, "git fetch origin main")
-        self.run_doctor(SIM_FETCH_RC="0", SIM_BEHIND="0", SIM_DNS_CALLS=str(calls))
+        self.run_doctor(SIM_FETCH_RC="1", SIM_DNS_OK="1", SIM_DNS_CALLS=str(calls))
         lines = calls.read_text().splitlines()
         self.assertTrue(any(l.startswith("dns-fallback") for l in lines), lines)
         self.assertLess(
